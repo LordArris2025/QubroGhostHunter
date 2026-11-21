@@ -8,21 +8,22 @@ warm handwritten notes.
 
 Built with Kiro, Three.js, Vite, TypeScript and the Web Audio API. Static site, no backend, no data collected.
 
-## Status (2026-11-21, version v1)
+## Status (2026-11-21, version v4)
 
-Early. Done: pure game logic with 44 tests, and a Three.js bootstrap (fog, first-person walking) with
-placeholder geometry. Planned: manor geometry, lighting, sound, phone HUD, handwritten notes
+Early. Done: pure game logic with 56 tests, and a walkable manor in Three.js (seven rooms with their own
+heights and surfaces, collision, locked doors) lit by a flashlight (`F`), candles and moonlight. Planned: echoing 3D sound, phone HUD, handwritten notes
 (see [tasks.md](.kiro/specs/qubro-ghost-hunter/tasks.md)). The documents say clearly what exists and what is planned.
 
 ## Run
 
 ```sh
 npm install
-./run.sh          # stops any old server of this project, then starts Vite in the background
+./run.sh          # stops any old server, starts Vite, opens the game in Chrome (or your default browser)
+./run.sh --no-open # same, without opening a browser
 ./run.sh stop     # stop only
 ```
 
-Open http://localhost:5173/QubroGhostHunter/ (the base path is required). Click the game, move with
+The browser opens by itself. The address is http://localhost:5173/QubroGhostHunter/ (the base path is required). Click the game, move with
 `W A S D`, look with the mouse, `Esc` releases the mouse.
 
 Other commands: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run check:submission`.

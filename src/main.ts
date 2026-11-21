@@ -1,4 +1,9 @@
+import { createGame, move } from './game/game';
+import { openDoorways, resolveMovement, roomAt } from './game/layout';
+import { ITEM_IDS } from './game/manor';
 import { createFirstPersonControls } from './render/controls';
+import { createLighting } from './render/lights';
+import { createManor } from './render/manor';
 import { createRenderContext } from './render/scene';
 
 const app = document.getElementById('app');
@@ -7,18 +12,56 @@ if (!app) throw new Error('#app not found');
 app.style.cssText = 'position:fixed;inset:0;background:#050507;';
 
 const ctx = createRenderContext(app);
+const manor = createManor();
+ctx.scene.add(manor.group);
+
+// Game state is the source of truth. The renderer only reads it and reports which room you are in.
+let game = createGame();
+// Testing aid: add ?items=all to the address to start holding every item, so locked doors can be tried.
+if (new URLSearchParams(window.location.search).get('items') === 'all') {
+  game = { ...game, inventory: [...ITEM_IDS] };
+}
+manor.setHeldItems(game.inventory);
+
+const lighting = createLighting(ctx.scene, ctx.camera);
+lighting.setLantern(game.inventory.includes('lantern'));
 
 // Temporary prompt. The real title and pause screens come in task 13.
 const prompt = document.createElement('div');
-prompt.textContent = 'Click to start. WASD to move, mouse to look, Esc to release.';
+prompt.textContent = 'Click to start. WASD to move, mouse to look, F flashlight, Esc to release.';
 prompt.style.cssText =
   'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;' +
   'color:#cfd8dc;font:16px system-ui,sans-serif;pointer-events:none;';
 app.appendChild(prompt);
 
-const controls = createFirstPersonControls(ctx.camera, ctx.renderer.domElement, (locked) => {
-  prompt.style.display = locked ? 'none' : 'flex';
+// Temporary room label. The phone HUD replaces it in task 9.
+const roomLabel = document.createElement('div');
+roomLabel.style.cssText =
+  'position:absolute;left:12px;top:10px;color:#7f8c93;font:12px system-ui,sans-serif;' +
+  'pointer-events:none;letter-spacing:0.08em;text-transform:uppercase;';
+app.appendChild(roomLabel);
+const showRoom = () => {
+  const flash = lighting.flashlightOn ? 'flashlight on' : 'flashlight off';
+  roomLabel.textContent = `${game.room} · ${game.inventory.length} item(s) · ${flash} (F)`;
+};
+showRoom();
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyF' && !e.repeat) {
+    lighting.toggleFlashlight();
+    showRoom();
+  }
 });
+
+const controls = createFirstPersonControls(
+  ctx.camera,
+  ctx.renderer.domElement,
+  (locked) => {
+    prompt.style.display = locked ? 'none' : 'flex';
+  },
+  // Walls and locked doors decide where you can stand.
+  (from, to) => resolveMovement(from, to, openDoorways(game.inventory)),
+);
 
 let last = performance.now();
 function frame(now: number) {
@@ -26,6 +69,15 @@ function frame(now: number) {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
   controls.update(dt);
+  lighting.update(dt);
+
+  // Crossing a doorway changes the room in the game state.
+  const room = roomAt(ctx.camera.position.x, ctx.camera.position.z);
+  if (room && room !== game.room) {
+    game = move(game, room);
+    showRoom();
+  }
+
   ctx.render();
   requestAnimationFrame(frame);
 }

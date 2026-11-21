@@ -34,17 +34,18 @@ Rules source: https://kiroween.devpost.com/rules (deadline 4 Dec 2026, 2:00 PM P
 - [x] 3. Three.js bootstrap
   - Renderer, resize handling, game loop, pointer-lock first-person camera, WASD
   - _Requirements: R6.1_
-- [ ] 4. Manor geometry
-  - Box rooms and doorways matching the manor graph, room-to-room transitions call `move`
+- [x] 4. Manor geometry
+  - Pure floor plan and collision (`src/game/layout.ts`), procedural rooms with their own height and surfaces, faceless portraits, bookshelves, windows, chandeliers, locked doors; crossing a doorway calls `move`
   - _Requirements: R1_
-- [ ] 5. Fog and lighting
-  - Exponential fog, low ambient, flickering candles, window moonlight
+- [x] 5. Fog and lighting
+  - Exponential fog, low ambient, flickering candles in four rooms, faint moonlight in four rooms (`src/render/lights.ts`); reduced-motion lowers the flicker
   - _Requirements: R6.1, R6.3_
-- [ ] 6. Flashlight and lantern
-  - Spot light cone, lantern item effect on lighting and sanity
+- [x] 6. Flashlight and lantern
+  - Spot light cone toggled with `F`; the lantern adds a warm light around the player. Its sanity effect is already in `sanity.ts` and starts to matter when time runs (task 12)
   - _Requirements: R6.2, R3.3_
 - [ ] 7. Web Audio engine
   - Context on first gesture, ambience, footsteps, creaks, master volume and mute
+  - Reverb that changes per room (convolver with a synthetic impulse), 3D positioned ghost and house sounds (panner), muffling through walls, fear curve by ghost mode (drone, heartbeat), master limiter
   - _Requirements: R7_
 - [ ] 8. Interaction
   - Raycast pick-up of items and notes, door use, locked-door feedback

@@ -11,10 +11,17 @@ export interface FirstPersonControls {
 }
 
 /** Pointer-lock mouse look with WASD movement on the ground plane. */
+/** Turns a wanted move on the floor into the move that is allowed (walls, locked doors). */
+export type Constrain = (
+  from: { x: number; z: number },
+  to: { x: number; z: number },
+) => { x: number; z: number };
+
 export function createFirstPersonControls(
   camera: PerspectiveCamera,
   element: HTMLElement,
   onLockChange: (locked: boolean) => void,
+  constrain: Constrain = (_from, to) => to,
 ): FirstPersonControls {
   const keys = new Set<string>();
   let yaw = 0;
@@ -59,8 +66,14 @@ export function createFirstPersonControls(
       const step = (MOVE_SPEED * dt) / len;
       const sin = Math.sin(yaw);
       const cos = Math.cos(yaw);
-      camera.position.x += (-sin * forward + cos * right) * step;
-      camera.position.z += (-cos * forward - sin * right) * step;
+      const from = { x: camera.position.x, z: camera.position.z };
+      const wanted = {
+        x: from.x + (-sin * forward + cos * right) * step,
+        z: from.z + (-cos * forward - sin * right) * step,
+      };
+      const allowed = constrain(from, wanted);
+      camera.position.x = allowed.x;
+      camera.position.z = allowed.z;
     },
   };
 }

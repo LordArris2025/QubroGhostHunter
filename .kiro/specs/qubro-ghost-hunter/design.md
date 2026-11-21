@@ -55,9 +55,24 @@ Planned design: exponential fog, near-black clear colour, hemisphere ambient at 
 light as flashlight, flickering point lights. Rooms are simple box geometry. Pointer lock
 for look, WASD for move.
 
-## Audio (later tasks)
+## Audio (task 7, not built yet)
 Noise buffers through filters for wind and room tone, oscillators for drone, scheduled
 envelopes for creaks and footsteps. Master gain node. Context created on first gesture.
+
+Echo and fear (requirements R7.4 to R7.7):
+- **Reverb per room:** one `ConvolverNode` with a synthetic impulse response (decaying noise).
+  The tail length and brightness follow the room: ballroom about 3.5 s and airy, cellar and
+  kitchen short and wet on stone, attic dry and close, library damped by books. The impulse
+  changes when the player crosses a doorway, with a short crossfade.
+- **3D position:** ghost and house sounds (creaks, knocks, whispers, far footsteps, a door
+  somewhere) play through `PannerNode` (HRTF) at a point in the manor. The listener follows the camera.
+- **Through walls:** when the ghost is in another room its sounds go through a low-pass filter
+  and lose level, so you hear it behind the wall. Position comes from the ghost room centre.
+- **Fear curve:** wander is room tone and rare creaks. Stalk adds a low drone and a slow
+  heartbeat. Hunt raises the heartbeat rate and level and shortens the gaps between sounds.
+  Silence is used on purpose: sound drops for a moment before a scare.
+- **Safety:** no sudden loud peaks (limiter on the master), volume and mute controls, no strobing
+  visual paired with sound.
 
 ## Testing
 Vitest unit tests per module. fast-check properties: sanity stays in 0..100, manor is

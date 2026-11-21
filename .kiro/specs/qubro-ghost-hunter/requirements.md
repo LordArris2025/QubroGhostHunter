@@ -40,6 +40,10 @@ Requirements use EARS syntax. "The game" is the browser application.
 1. WHEN the player first interacts with the page, THE game SHALL start the audio context.
 2. THE game SHALL synthesize ambience, footsteps and a ghost-proximity drone with the Web Audio API.
 3. THE game SHALL provide a master volume control and a mute option.
+4. THE game SHALL add reverb to every sound, and THE reverb SHALL differ by room size and surface (a long tail in the ballroom, a short wet tail in the cellar).
+5. THE game SHALL play ghost and house sounds (creaks, knocks, whispers, distant footsteps) from a position in 3D space, so that the player can tell the direction.
+6. WHILE the ghost is in another room, THE game SHALL muffle its sounds as if heard through a wall.
+7. WHEN the ghost's mode changes to stalk or hunt, THE game SHALL change the soundscape (heartbeat, closer drone) without a full-screen flash.
 
 ## R8 HUD and notes
 1. THE game SHALL show a phone-style HUD with sanity and a ghost proximity scanner.

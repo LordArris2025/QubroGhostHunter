@@ -1,6 +1,6 @@
 # User guide
 
-For judges and players. Status: describes the build as of v1 (2026-11-21). Features that are not
+For judges and players. Status: describes the build as of v4 (2026-11-21). Features that are not
 built yet are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
@@ -17,9 +17,10 @@ built yet are marked **Planned**; the honest status of the whole project is in [
 | Click the game | Capture the mouse and start |
 | Mouse | Look around |
 | `W A S D` | Walk |
+| `F` | Flashlight on or off |
 | `Esc` | Release the mouse |
 
-**Planned:** flashlight toggle, pick up and use (task 8), phone HUD (task 9), handwritten notes
+**Planned:** pick up and use (task 8), phone HUD (task 9), handwritten notes
 (task 10), pause and settings (task 13).
 
 ## 3. Goal
@@ -30,8 +31,16 @@ while it hunts, you lose. The exact rules are in [ARCHITECTURE.md](ARCHITECTURE.
 
 ## 4. What is playable today
 
-The game rules exist and are tested, but they are not connected to the 3D view yet. Today you can
-walk around a dark, foggy test space with a few pillars. The full loop arrives with tasks 4 to 12.
+You can walk through the whole manor: seven rooms (foyer, library, study, kitchen, cellar, ballroom,
+attic) with walls you cannot pass and two doors that stay shut. Crossing a doorway updates the room
+shown in the top-left corner. It is dark and foggy on purpose: your flashlight (`F`) is the main light, with a few
+flickering candles and faint moonlight. Look for faceless portraits, bookshelves, moonlit windows and a slipped chandelier.
+
+Not connected yet: picking up items (task 8), so the two locked doors cannot be opened in normal
+play, and time (sanity and the ghost, task 12). To try the locked doors, add `?items=all` to the
+address; you then start holding every item and the doors open as you walk up to them.
+If the house is too dark or too bright on your screen, add `?light=1.5` (brighter) or `?light=0.7`
+(darker) to the address.
 
 ## 5. Run it from source
 
@@ -44,7 +53,9 @@ npm run dev
 
 Open the address that Vite prints. Because the site is built for GitHub Pages, it is served under
 `/QubroGhostHunter/`, so the address is http://localhost:5173/QubroGhostHunter/.
-There is also `./run.sh` (starts the dev server in the background) and `./run.sh stop`.
+There is also `./run.sh`, which starts the dev server in the background and opens the game in
+Chrome (or the default browser if Chrome is not installed). Use `./run.sh --no-open` to skip the
+browser and `./run.sh stop` to stop the server.
 
 ## 6. Verify the project
 
@@ -52,7 +63,7 @@ There is also `./run.sh` (starts the dev server in the background) and `./run.sh
 |---|---|
 | `npm run typecheck` | TypeScript strict mode |
 | `npm run lint` | ESLint, including the rule that `src/game/` stays free of Three.js and the DOM |
-| `npm test` | 44 unit and property-based tests |
+| `npm test` | 56 unit and property-based tests |
 | `npm run build` | Production build into `dist/` |
 | `npm run check:submission` | Kiroween 2026 rules that a script can check (see [COMPLIANCE.md](../COMPLIANCE.md)) |
 

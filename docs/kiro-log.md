@@ -97,3 +97,27 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
   - MIT was chosen over GPL-3.0: it is the common, simple choice, GitHub detects it, and the libraries are all MIT or Apache-2.0. GPL-3.0 is the alternative if the owner wants reuse to stay open.
   - The earlier pushed commit (v0.4.3) still contains the old root scripts in git history. They hold no secrets. The next push removes them from the current tree. Entries above this one mention those old script names as history.
   - Owner tooling is not in the repository, so public documents no longer reference it.
+
+## v2: Task 4, manor geometry
+- **Asked:** Continue with the next task. Also: make the house the scariest on earth, and do not forget echoing, scary sound effects (that is task 7; the request is now in the spec).
+- **Files:** `src/game/layout.ts`, `src/game/layout.test.ts`, `src/render/manor.ts` (new); `src/render/scene.ts`, `src/render/controls.ts`, `src/main.ts` (changed); `.kiro/specs/.../requirements.md` (R7.4 to R7.7), `design.md` (audio design), `tasks.md` (task 4 done, task 7 detail); README, JUDGES, COMPLIANCE, ARCHITECTURE, USER_GUIDE, KIRO_USAGE, CHANGELOG.
+- **Hard:** Keeping collision correct. The player is a circle; a doorway has to connect two wall margins, so the opening is `2 x radius` long and `width - 2 x radius` wide. Moves are split into small steps so a long frame cannot tunnel through a wall. Props such as portraits and shelves are kept shallow, because free-standing furniture would need its own collision. Scary is mostly lighting and sound (tasks 5 to 7); this task builds geometry that those can work on: different ceiling heights (low cellar and attic, a tall ballroom), blank-faced portraits, a slipped chandelier.
+- **Disagreed / notes:**
+  - I cannot see the screen, so how the manor actually looks is unchecked. Typecheck, lint, 56 tests and the build pass. The owner should run `./run.sh` and look.
+  - "Scariest on earth" is a goal, not something I can promise or measure. The honest plan is lighting (flashlight cone, flicker), spatial echoing sound, and a ghost that responds to sanity. Gore and sudden full-screen flashes are avoided by design (style steering and accessibility).
+  - Two interrupted turns lost edits again; I re-checked each file before relying on it.
+
+## v3: run.sh opens the browser (not a numbered task)
+- **Asked:** The script should open Chrome after it starts, or another browser if Chrome is not there, so there is no copy and paste.
+- **Files:** `run.sh`, `CHANGELOG.md`, `package.json` (3.0.0), `README.md`, `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, owner guide.
+- **Hard:** Chrome detection on macOS is a check for the app folder (`/Applications` or `~/Applications`), then `open -a "Google Chrome"`; otherwise `open` uses the default browser. The browser opens only after the server answers, so the page is never blank. Added `--no-open` for cases where the browser is not wanted. Tested the start and stop with `--no-open`; the browser opening itself was not tested by the agent.
+- **Disagreed / notes:** None.
+
+## v4: Tasks 5 and 6, light, flashlight and lantern
+- **Asked:** The owner opened v3 in Chrome and saw an almost black screen with only two windows ("0 lux?").
+- **Files:** `src/render/lights.ts` (new), `src/render/scene.ts`, `src/render/manor.ts`, `src/main.ts`; `tasks.md` (5 and 6 ticked); README, JUDGES, COMPLIANCE, ARCHITECTURE, USER_GUIDE, CHANGELOG, owner guide.
+- **Hard:** Three.js uses physical light units, so values are not intuitive. I estimated them by hand: with dark albedo (about 0.04) a dim ambient light gives under 10 percent brightness, which matches the owner's screenshot. The flashlight needs a high intensity (220 candela) to light a wall 4 m away. To verify without guessing, I took a screenshot with headless Chrome (software GL) and read it: the flashlight cone, wallpaper and floor were visible and the windows were too bright, so I darkened the glass. I could not check how it looks with real GPU colour on the owner's monitor, so `?light=` is provided for tuning.
+- **Disagreed / notes:**
+  - The darkness was my mistake: in v2 I said lighting was a later task, but a house that cannot be seen is not a usable build. I should have added a basic light with the geometry.
+  - There are about ten lights. That is fine on a desktop GPU, but it is not measured yet (task 14). I did not turn lights on and off per room, because changing the number of lights makes Three.js recompile shaders and causes a hitch.
+  - Task 6 says the lantern affects sanity. That rule already exists in `sanity.ts`; it will only show when time runs in task 12.

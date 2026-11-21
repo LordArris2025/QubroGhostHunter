@@ -1,6 +1,6 @@
 # Architecture
 
-Status: matches the code as of v1 (2026-11-21). Parts that are not built are marked **Planned**.
+Status: matches the code as of v4 (2026-11-21). Parts that are not built are marked **Planned**.
 
 ## 1. Overview
 
@@ -33,9 +33,12 @@ ESLint enforces this: `src/game/**` may not import `three` or use `window`, `doc
 | `src/game/sanity.ts` | Sanity drain and restore per second, clamped to 0..100 | Yes |
 | `src/game/ghost.ts` | Ghost state machine: wander, stalk, hunt | Yes |
 | `src/game/game.ts` | `GameState`, `move`, `pickUp`, `tick`, win and lose rules | Yes |
-| `src/render/scene.ts` | Renderer, scene, camera, exponential fog, resize, placeholder world | Yes (placeholder world) |
-| `src/render/controls.ts` | Pointer-lock mouse look and WASD | Yes |
-| `src/main.ts` | Entry point and frame loop | Yes (not linked to game state) |
+| `src/game/layout.ts` | Floor plan (room rectangles, doorways), `roomAt`, collision (`isWalkable`, `resolveMovement`), which doorways are open for the items held. Pure, no Three.js | Yes |
+| `src/render/scene.ts` | Renderer, scene, camera, exponential fog, dim ambient light, resize | Yes |
+| `src/render/lights.ts` | Scarce light: flashlight (spot light on the camera, `F`), lantern light, flickering candles in four rooms, faint cool moonlight in four rooms. `?light=1.5` scales all light for tuning | Yes |
+| `src/render/manor.ts` | The manor as procedural meshes: rooms of different heights, textures drawn on a canvas, faceless portraits, bookshelves, windows, chandeliers, beams, locked doors | Yes |
+| `src/render/controls.ts` | Pointer-lock mouse look and WASD. Every move is passed through a constrain function (walls, locked doors) | Yes |
+| `src/main.ts` | Entry point and frame loop. Holds the `GameState`; crossing a doorway calls `move` | Yes |
 | `src/audio/` | Synthesized ambience, footsteps, ghost drone | Planned (task 7) |
 | `src/ui/` | Phone HUD, handwritten notes, menus | Planned (tasks 9, 10, 13) |
 
@@ -60,6 +63,11 @@ flowchart TD
 
 `isSolvable()` collects items from reachable rooms until nothing new is found, then checks that
 every item and every room is reachable. A test also checks that a broken layout is rejected.
+
+Floor plan (`layout.ts`, metres, x east, z south): the foyer is the 8 m by 8 m hub at the centre.
+The library (west) leads north to the study, the kitchen (east) leads north to the cellar, and
+the ballroom (south, 12 m by 10 m) leads south to the attic. A doorway is 1.4 m wide.
+Locked doors are real door meshes that disappear once the key is held.
 
 ## 4. Game state and rules
 
@@ -105,14 +113,27 @@ cause a burst of moves. All randomness comes from the seeded RNG, so a run is re
 - `FogExp2` density 0.12, near-black background, very low ambient light.
 - Camera uses `YXZ` rotation order. Mouse look changes yaw and pitch (pitch clamped).
 - `dt` is clamped to 0.1 s per frame so a background tab cannot teleport the player.
-- Placeholder floor and five pillars. **Planned:** manor geometry (task 4), real lighting
-  (tasks 5, 6), collision (task 4).
+- The manor (`src/render/manor.ts`) is built from `layout.ts`. Each room has its own height
+  (cellar 2.3 m, attic 2.4 m, ballroom 6.2 m) and its own surfaces: wallpaper, stone, planks,
+  checkerboard, flagstone, all drawn on a canvas and tinted per room. Details: faceless portraits
+  hung slightly crooked, bookshelves, windows with faint moonlight (the only cool colour),
+  chandeliers (one has slipped), ceiling beams, doors that stay shut until you hold the key.
+- Collision is pure logic in `layout.ts`: the player is a circle of radius 0.3 m. A move is made in
+  small steps so a long frame cannot pass through a wall, and it slides along walls. A locked door
+  is a wall until the key is held. When the player crosses a doorway, `main.ts` calls `move`.
+- Decoration uses the seeded RNG, so the manor looks the same every time.
+- Light (`lights.ts`): a very dim ambient light so shapes are never pure black; a flashlight
+  (spot light, about 24 degrees, with a slight shiver); a lantern light when the lantern is held;
+  candles (warm, flickering) in the foyer, library, kitchen and study; faint blue moonlight in the
+  foyer, library, ballroom and attic. The other rooms are lit only by your flashlight. Flicker is
+  gentle, never goes to black, and drops to a quarter when the browser asks for reduced motion.
+  There are about ten lights, which is fine on a desktop GPU but is measured in task 14.
 
 ## 6. Build, test and deploy
 
 | Step | Command | Notes |
 |---|---|---|
-| Develop | `./run.sh` | Starts Vite in the background on port 5173. `./run.sh stop` stops it |
+| Develop | `./run.sh` | Starts Vite in the background on port 5173 and opens the game in Chrome, or the default browser if Chrome is missing (`--no-open` skips that). `./run.sh stop` stops it |
 | Check | `npm run typecheck`, `npm run lint`, `npm test` | CI runs the same |
 | Build | `npm run build` | Output in `dist/`, base path `/QubroGhostHunter/` |
 | Deploy | Push to `main` | `.github/workflows/deploy.yml` builds and publishes to GitHub Pages |
@@ -124,11 +145,19 @@ cause a burst of moves. All randomness comes from the seeded RNG, so a run is re
 - Property-based tests (fast-check) for invariants: sanity range, manor solvability, ghost
   moves only to adjacent rooms, same seed gives the same ghost path, inventory has no
   duplicates, finished runs never change, items are conserved under random action sequences.
+- Layout and collision (`layout.test.ts`): rooms do not overlap, every doorway lies on the shared
+  wall of its two rooms and matches `DOORS`, and a property test walks random paths: the player
+  always stays on walkable floor and only changes room through an open doorway.
 - Rendering, audio and UI are not covered by automated tests yet. They are checked by eye.
 
 ## 8. Known limitations
 
-- The renderer and the game logic are not connected yet.
-- No collision, so the player can walk through pillars.
+- Only the walls and doors stop the player. Furniture and portraits are decoration and have no
+  collision yet, so they are kept shallow and against the walls.
+- Items cannot be picked up yet (task 8), so locked doors cannot be opened in normal play.
+  `?items=all` in the address starts with every item, as a testing aid.
+- Light levels were set from calculation and one headless screenshot, not tuned on a real display.
+  If it is too dark or too bright, use `?light=` and tell the maintainer the value that looks right.
+- The flashlight does not yet affect the game state (the `lit` input of `tick`); that comes with task 12.
 - The bundle is over 500 kB because of Three.js. Code splitting is not done.
 - No performance measurement yet (task 14).

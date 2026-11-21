@@ -39,7 +39,9 @@ duplicates, conservation of items and "finished runs never change" under random 
 sequences.
 Did it catch bugs the unit tests would miss? **Not so far.** The one failing test in this
 build was a mistake in a scripted test, not in the rules. The property tests did give
-confidence that the invariants hold over random inputs. We will update this section if PBT
+confidence that the invariants hold over random inputs. The v2 walking and collision property
+(the player always stays on walkable floor and changes room only through an open doorway) also
+passed on its first run, so it has not found a bug either. We will update this section if PBT
 finds a real bug later.
 
 ## Agent hooks

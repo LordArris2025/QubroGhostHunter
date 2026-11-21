@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
-# ./run.sh        stop any running server for this project, then start the dev server
-# ./run.sh stop   only stop
+# ./run.sh            stop any running server for this project, start the dev server,
+#                     then open the game in Chrome (or the default browser if Chrome is missing)
+# ./run.sh --no-open  same, but do not open a browser
+# ./run.sh stop       only stop
 # Log: .dev-server.log
 set -u
+
+NO_OPEN=0
+for arg in "$@"; do
+  [ "$arg" = "--no-open" ] && NO_OPEN=1
+done
 
 cd "$(dirname "$0")"
 ROOT="$(pwd -P)"
@@ -44,6 +51,30 @@ stop_all() {
   done
 }
 
+# Opens the game in Chrome if it is installed, otherwise in the default browser.
+open_browser() {
+  case "$(uname -s)" in
+    Darwin)
+      if [ -d "/Applications/Google Chrome.app" ] || [ -d "$HOME/Applications/Google Chrome.app" ]; then
+        open -a "Google Chrome" "$URL"
+      else
+        open "$URL"
+      fi
+      ;;
+    *)
+      if command -v google-chrome >/dev/null 2>&1; then
+        (google-chrome "$URL" >/dev/null 2>&1 &)
+      elif command -v chromium >/dev/null 2>&1; then
+        (chromium "$URL" >/dev/null 2>&1 &)
+      elif command -v xdg-open >/dev/null 2>&1; then
+        (xdg-open "$URL" >/dev/null 2>&1 &)
+      else
+        echo "No browser found. Open $URL yourself."
+      fi
+      ;;
+  esac
+}
+
 stop_all
 
 if [ "${1:-}" = "stop" ]; then
@@ -65,6 +96,7 @@ for _ in $(seq 1 30); do
   if curl -s -o /dev/null "$URL"; then
     echo "Ready: $URL"
     echo "Stop with: ./run.sh stop"
+    if [ "$NO_OPEN" = "0" ]; then open_browser; fi
     exit 0
   fi
   kill -0 "$(cat "$PID_FILE")" 2>/dev/null || break
