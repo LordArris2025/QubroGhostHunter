@@ -1,52 +1,25 @@
 # Changelog
 
-Rule: every change gets an entry here and the version in `package.json` is kept in step.
-Docs are updated in the same change (see "Definition of done" in `.kiro/specs/qubro-ghost-hunter/tasks.md`).
+Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, gets the next
+number, a matching top entry here, and updated documents (see "Definition of done" in
+`.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
-## v0.4.3 (2026-11-21, git update script and real repo links)
+## v1 (2026-11-21, whole-number versions, MIT license, owner tools out of the repo)
 
-- `git-update.sh`: checks version against CHANGELOG, runs typecheck, lint and tests, refuses `.kiro` in `.gitignore`, scans staged files for secrets (`key.json`, `.env`, `.pem`, zips, `node_modules`), commits as `vX.Y.Z: <summary>`, tags `vX.Y.Z` and pushes to `LordArris2025/QubroGhostHunter` on `main`. `--no-push` stops before the push. Never changes git config, never force-pushes, refuses an existing tag.
-- Replaced the `ADD_GITHUB_USER` placeholder with the real account in `README.md`, `JUDGES.md`, `docs/DEVPOST_SUBMISSION.md`.
-- `COMPLIANCE.md`: repository row updated (created, still private).
+- Versioning: whole numbers from now on. `package.json` is `1.0.0`. The earlier 0.x numbers are summarised below.
+- `LICENSE`: standard MIT License text, copyright 2026 LordArris2025. `package.json` has `"license": "MIT"`. GitHub detects a license by matching its text, so the file is kept unmodified.
+- Owner-only tools (backup zip, GitHub update and status checks, owner guide) moved into `owner/`. That folder is in the backup zip but is in `.gitignore`, so it is not pushed to GitHub. Everything else in the repo is standard for the competition.
+- `docs/USER_GUIDE.md` rewritten for judges and players: two-minute path, controls, run from source, how to verify.
+- `COMPLIANCE.md`: license row verified; new row stating the repository must hold the full source, not a compiled build; repository row updated.
+- `tools/submission-check.mjs`: checks the MIT text, the `package.json` license field, whole-number versions, and that `owner/` is ignored.
+- `CREDITS.md`, `docs/DEVPOST_SUBMISSION.md`, `README.md`, `docs/ARCHITECTURE.md`, `tasks.md`: updated to match.
 
-## v0.4.2 (2026-11-21, zip location)
+## Before v1 (summary of 0.1.0 to 0.4.4, all 2026-11-21)
 
-- `release.sh` now writes zips to `~/Downloads/QubroGhostHunter_releases/` (override with `RELEASE_DIR`). v0.4.1 had put them next to the project folder.
-- `tasks.md` and `docs/ARCHITECTURE.md` updated to the new path.
-
-## v0.4.1 (2026-11-21, versioning and backup zips)
-
-- `release.sh`: makes `../QubroGhostHunter_releases/QubroGhostHunter-vX.Y.Z.zip` (no `node_modules`, `dist`, `.git`, logs). Refuses if the version differs from the top CHANGELOG entry, and refuses to overwrite an existing zip, so every zip is a new version.
-- Versioning rule: patch for fixes and docs, minor for a task or feature. Every change gets a version, a CHANGELOG entry and a zip. Added to "Definition of done" in `tasks.md`.
-- `docs/ARCHITECTURE.md` and `docs/USER_GUIDE.md`: release step added.
-
-## v0.4.0 (2026-11-21, documentation and compliance pass)
-
-- Added `COMPLIANCE.md` (Kiroween 2026 rule to evidence), `JUDGES.md`, `PRIVACY.md`, `CHANGELOG.md`.
-- Added `docs/README.md`, `docs/ARCHITECTURE.md`, `docs/USER_GUIDE.md`, `docs/KIRO_USAGE.md`, `docs/DEVPOST_SUBMISSION.md`.
-- Added `tools/submission-check.mjs` and `npm run check:submission`.
-- Spec: new requirement R10 (Kiroween rules), "Definition of done" and task 17 checklist in `tasks.md`.
-- `.gitignore`: removed a comment that mentioned `.kiro`. The rules say not to put `.kiro` in `.gitignore`, and an automatic scan could misread the comment.
-- README rewritten with the documentation table and run instructions.
-- No game or renderer code changed.
-
-## v0.3.1 (2026-11-21, dev tooling)
-
-- `run.sh`: one script. `./run.sh` stops any server of this project and starts Vite in the background; `./run.sh stop` only stops. Uses `.dev-server.pid` and `.dev-server.log`. Only kills processes that belong to this folder.
-- `.gitignore`: `.dev-server.pid`.
-
-## v0.3.0 (2026-11-21, task 3)
-
-- Three.js bootstrap: `src/render/scene.ts` (renderer, scene, camera, fog, resize, placeholder floor and pillars), `src/render/controls.ts` (pointer lock, mouse look, WASD), `src/main.ts` (loop, temporary start prompt).
-- No collision and no link to `GameState` yet.
-
-## v0.2.0 (2026-11-21, tasks 2, 2b, 2c)
-
-- Pure game logic in `src/game/`: `rng`, `manor`, `inventory`, `sanity`, `ghost`, `game`.
-- 44 tests (unit and fast-check property tests).
-- ESLint rule bans `three` imports and DOM globals inside `src/game/`.
-
-## v0.1.0 (2026-11-21, task 1)
-
-- Steering docs, spec (requirements, design, tasks).
-- Scaffold: Vite, strict TypeScript, Vitest, fast-check, ESLint, GitHub Pages deploy workflow, LICENSE placeholder, README, CREDITS.
+- 0.1.0 (task 1): steering docs, spec (requirements, design, tasks), scaffold: Vite, strict TypeScript, Vitest, fast-check, ESLint, GitHub Pages deploy workflow, README, CREDITS.
+- 0.2.0 (tasks 2, 2b, 2c): pure game logic in `src/game/` (`rng`, `manor`, `inventory`, `sanity`, `ghost`, `game`), 44 tests, ESLint rule that bans `three` and DOM globals in `src/game/`.
+- 0.3.0 (task 3): Three.js bootstrap in `src/render/` (renderer, fog, camera, pointer-lock controls, WASD) and `src/main.ts`.
+- 0.3.1: `run.sh` to stop and start the dev server.
+- 0.4.0: documentation and compliance pass: `COMPLIANCE.md`, `JUDGES.md`, `PRIVACY.md`, `CHANGELOG.md`, `docs/` set, `tools/submission-check.mjs`, spec requirement R10, `.gitignore` comment removed.
+- 0.4.1 to 0.4.4: backup zips, GitHub update tooling, real repository links.
+- 0.4.3 is the version currently pushed to GitHub (tag `v0.4.3`).

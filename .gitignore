@@ -6,3 +6,5 @@ coverage/
 .DS_Store
 .env
 .env.*
+# Owner-only tools and guide: kept in the backup zip, never pushed to GitHub.
+owner/

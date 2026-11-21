@@ -79,3 +79,21 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
   - The commit identity (`LordArris2025` and the GitHub noreply email) comes from the sample the user pasted. The script uses it only when git has no identity, and passes it per command, so git config is not changed.
   - The first push needs a GitHub login that this agent cannot supply. If the push fails, the commit and tag stay local and the script prints the command to run in the user's terminal.
   - The repo is private. The Kiroween rules need it public. GitHub Pages on a private repo may need a paid plan (not verified).
+
+## v0.4.4: zip as the source for GitHub, remote check (not a numbered task)
+- **Asked:** A `.sh` to check that GitHub is updated. Then: every update must come from the latest zip version, so committing and pushing always read from it. Every change by the agent must be a new version in both the zip and the local folder; the owner syncs GitHub.
+- **Files:** `git-update.sh` (new `check` mode, zip match check), `CHANGELOG.md`, `package.json` (0.4.4), `tasks.md` (working rule), `docs/ARCHITECTURE.md`, `docs/USER_GUIDE.md`.
+- **Hard:** The folder is the thing that gets committed, so "read from the zip" is done as a guarantee: `git-update.sh` unpacks the zip of the current version to a temporary folder and compares it to the project folder. If they differ, it stops. I did not unpack the zip over the repo (the sample script the user pasted earlier did that for another project).
+- **Disagreed / notes:**
+  - The zip must be the last step. Editing a file after `./release.sh` makes the check fail, which is the point: bump the version and make a new zip.
+  - The previous attempt to add the `check` mode was cancelled before approval, so its syntax was not tested then. It was tested in this version.
+  - `check` also tests whether the repo is public and whether the live game answers, using plain unauthenticated web requests.
+
+## v1: whole-number versions, MIT license, owner tools out of the repo (not a numbered task)
+- **Asked:** (1) Versions start at v1 and go v2, v3 ...; every change updates the changelog and all affected documents. (2) A standard license that complies with Kiroween. (3) Whether Kiroween wants full source or a compiled build (full source). (4) Two guides: one only for the owner (Malay, in the zip, not on GitHub), one for judges (USER_GUIDE). Tools such as the GitHub update script and status checks stay in the zip, not in git. Everything else is English.
+- **Files:** `LICENSE` (MIT), `package.json` (license, 1.0.0), `CHANGELOG.md` (rewritten: whole numbers, 0.x summarised), `.gitignore` (`owner/`), new `owner/release.sh`, `owner/git-update.sh`, `owner/PANDUAN.txt` (old root `release.sh`, `git-update.sh` and `GUIDELINE.txt` removed), `docs/USER_GUIDE.md` (rewritten for judges), `COMPLIANCE.md`, `CREDITS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/DEVPOST_SUBMISSION.md`, `tasks.md`, `tools/submission-check.mjs`.
+- **Hard:** Several edits in interrupted turns were not saved (scripts, license text, owner folder). I re-listed the folder and searched the files before trusting any earlier message, then redid the work. I also fixed a bug in the GitHub script: on macOS bash 3.2, an empty array under `set -u` fails when git has no identity configured.
+- **Disagreed / notes:**
+  - MIT was chosen over GPL-3.0: it is the common, simple choice, GitHub detects it, and the libraries are all MIT or Apache-2.0. GPL-3.0 is the alternative if the owner wants reuse to stay open.
+  - The earlier pushed commit (v0.4.3) still contains the old root scripts in git history. They hold no secrets. The next push removes them from the current tree. Entries above this one mention those old script names as history.
+  - Owner tooling is not in the repository, so public documents no longer reference it.

@@ -11,7 +11,10 @@ const read = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : '');
 const license = read('LICENSE');
 if (!license) add('FAIL', 'LICENSE', 'missing');
 else if (/PLACEHOLDER/i.test(license)) add('FAIL', 'LICENSE', 'still the placeholder: replace with an OSI-approved license');
-else add('PASS', 'LICENSE', 'present');
+else if (/^MIT License/.test(license) && license.includes('Permission is hereby granted, free of charge')) add('PASS', 'LICENSE', 'standard MIT text');
+else add('WARN', 'LICENSE', 'present but not the standard MIT text: GitHub may not detect it');
+const pkgLicense = JSON.parse(read('package.json') || '{}').license;
+add(pkgLicense ? 'PASS' : 'WARN', 'package.json license field', pkgLicense ?? 'missing');
 
 // .kiro must exist and must never be mentioned in .gitignore (even in a comment).
 for (const p of ['.kiro/steering', '.kiro/specs']) {
@@ -51,8 +54,19 @@ for (const f of placeholderFiles) {
 
 // package.json version should match the latest CHANGELOG entry.
 const pkg = JSON.parse(read('package.json') || '{}');
-const top = /^## v(\d+\.\d+\.\d+)/m.exec(read('CHANGELOG.md'))?.[1];
-add(top === pkg.version ? 'PASS' : 'WARN', 'version matches CHANGELOG', `package ${pkg.version}, changelog ${top}`);
+const top = /^## v(\d+)/m.exec(read('CHANGELOG.md'))?.[1];
+const major = String(pkg.version ?? '').split('.')[0];
+add(
+  top === major && pkg.version === `${major}.0.0` ? 'PASS' : 'WARN',
+  'whole-number version matches CHANGELOG',
+  `package ${pkg.version}, changelog v${top}`,
+);
+
+// Owner-only files must never go to GitHub.
+if (existsSync('owner')) {
+  const ignored = read('.gitignore').split('\n').some((l) => l.trim() === 'owner/');
+  add(ignored ? 'PASS' : 'FAIL', 'owner/ is in .gitignore', ignored ? 'ok' : 'owner files would be pushed');
+}
 
 const icon = { PASS: 'PASS', WARN: 'WARN', FAIL: 'FAIL' };
 for (const r of results) process.stdout.write(`${icon[r.level]}  ${r.name}: ${r.detail}\n`);

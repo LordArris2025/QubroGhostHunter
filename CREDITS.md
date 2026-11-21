@@ -1,5 +1,9 @@
 # Credits
 
+## This project
+
+Qubro Ghost Hunter is released under the [MIT License](LICENSE). All the libraries below are MIT or Apache-2.0, which are compatible with it.
+
 ## Libraries
 
 - [Three.js](https://threejs.org/) (MIT)

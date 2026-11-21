@@ -1,6 +1,6 @@
 # Architecture
 
-Status: matches the code as of v0.4.0 (2026-11-21). Parts that are not built are marked **Planned**.
+Status: matches the code as of v1 (2026-11-21). Parts that are not built are marked **Planned**.
 
 ## 1. Overview
 
@@ -117,8 +117,6 @@ cause a burst of moves. All randomness comes from the seeded RNG, so a run is re
 | Build | `npm run build` | Output in `dist/`, base path `/QubroGhostHunter/` |
 | Deploy | Push to `main` | `.github/workflows/deploy.yml` builds and publishes to GitHub Pages |
 | Submission check | `npm run check:submission` | Kiroween rule checks, see [COMPLIANCE.md](../COMPLIANCE.md) |
-| Git | `./git-update.sh` | Checks, commit `vX.Y.Z`, tag, push to `LordArris2025/QubroGhostHunter` (`--no-push` to skip the push) |
-| Release | `./release.sh` | Backup zip in `~/Downloads/QubroGhostHunter_releases/`, one per version |
 
 ## 7. Testing strategy
 

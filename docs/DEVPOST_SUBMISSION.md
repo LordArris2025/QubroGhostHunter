@@ -44,6 +44,7 @@ mouse. No login, no install.
   only, listed in [CREDITS.md](../CREDITS.md).
 - No third-party art, music or trademarks. Audio is synthesized.
 - No backend, no data collected ([PRIVACY.md](../PRIVACY.md)).
+- Open source under the MIT License ([LICENSE](../LICENSE)).
 
 ## Optional bonus entries
 

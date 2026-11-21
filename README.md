@@ -8,7 +8,7 @@ warm handwritten notes.
 
 Built with Kiro, Three.js, Vite, TypeScript and the Web Audio API. Static site, no backend, no data collected.
 
-## Status (2026-11-21)
+## Status (2026-11-21, version v1)
 
 Early. Done: pure game logic with 44 tests, and a Three.js bootstrap (fog, first-person walking) with
 placeholder geometry. Planned: manor geometry, lighting, sound, phone HUD, handwritten notes
@@ -51,4 +51,4 @@ Enable Pages once: repository Settings, Pages, Source: GitHub Actions. Keep the 
 
 ## License
 
-See [LICENSE](LICENSE). **Placeholder: must be replaced with an OSI-approved license before submitting.**
+[MIT](LICENSE) (OSI-approved). Libraries and their licenses are in [CREDITS.md](CREDITS.md).

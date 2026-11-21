@@ -12,10 +12,10 @@
    - `COMPLIANCE.md` (status of any rule the task touches) and `CREDITS.md` for new assets, fonts or libraries
    - `docs/DEVPOST_SUBMISSION.md` if the feature list changed
 4. Run `npm run check:submission` and note any new FAIL.
-5. Every change gets a new version: `npm version patch|minor --no-git-tag-version` (patch for fixes
-   and docs, minor for a task or feature), a matching top entry in `CHANGELOG.md`, then `./release.sh`
-   to make the backup zip in `~/Downloads/QubroGhostHunter_releases/`, then `./git-update.sh` to
-   commit, tag `vX.Y.Z` and push.
+5. Every change gets the next whole version number (v1, v2, v3 ...): bump `package.json`
+   (`npm version major --no-git-tag-version`), add a matching top entry `## vN (date, summary)` to
+   `CHANGELOG.md`, update the documents, then make the backup zip. Nothing is edited after the zip.
+   The zip and GitHub update tooling is owner-only and is not part of the repository.
 
 Rules source: https://kiroween.devpost.com/rules (deadline 4 Dec 2026, 2:00 PM PT).
 
