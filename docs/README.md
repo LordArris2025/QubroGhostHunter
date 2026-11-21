@@ -1,0 +1,17 @@
+# Documentation index
+
+| Document | What it covers |
+|---|---|
+| [../README.md](../README.md) | Overview, run instructions |
+| [../JUDGES.md](../JUDGES.md) | One page for judges: links, criteria, honest status |
+| [../COMPLIANCE.md](../COMPLIANCE.md) | Kiroween 2026 rule to evidence table and pre-submit checklist |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Modules, manor, game rules, rendering, build and deploy |
+| [USER_GUIDE.md](USER_GUIDE.md) | How to run and play |
+| [KIRO_USAGE.md](KIRO_USAGE.md) | How Kiro was used (write-up for the form) |
+| [kiro-log.md](kiro-log.md) | Per-task log |
+| [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md) | Draft of the Devpost text |
+| [../PRIVACY.md](../PRIVACY.md) | Data handling |
+| [../CREDITS.md](../CREDITS.md) | Libraries, assets, licenses |
+| [../CHANGELOG.md](../CHANGELOG.md) | Version history |
+| [../.kiro/steering/](../.kiro/steering/) | Steering docs |
+| [../.kiro/specs/qubro-ghost-hunter/](../.kiro/specs/qubro-ghost-hunter/) | Requirements, design, tasks |

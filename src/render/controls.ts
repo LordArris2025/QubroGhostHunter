@@ -1,0 +1,66 @@
+import type { PerspectiveCamera } from 'three';
+
+const MOVE_SPEED = 3; // metres per second
+const LOOK_SENSITIVITY = 0.0022; // radians per pixel
+const MAX_PITCH = Math.PI / 2 - 0.05;
+
+export interface FirstPersonControls {
+  /** Advances movement by dt seconds. */
+  update(dt: number): void;
+  readonly isLocked: boolean;
+}
+
+/** Pointer-lock mouse look with WASD movement on the ground plane. */
+export function createFirstPersonControls(
+  camera: PerspectiveCamera,
+  element: HTMLElement,
+  onLockChange: (locked: boolean) => void,
+): FirstPersonControls {
+  const keys = new Set<string>();
+  let yaw = 0;
+  let pitch = 0;
+  let locked = false;
+
+  element.addEventListener('click', () => {
+    if (!locked) void element.requestPointerLock();
+  });
+
+  document.addEventListener('pointerlockchange', () => {
+    locked = document.pointerLockElement === element;
+    if (!locked) keys.clear();
+    onLockChange(locked);
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!locked) return;
+    yaw -= e.movementX * LOOK_SENSITIVITY;
+    pitch -= e.movementY * LOOK_SENSITIVITY;
+    pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, pitch));
+  });
+
+  window.addEventListener('keydown', (e) => keys.add(e.code));
+  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('blur', () => keys.clear());
+
+  return {
+    get isLocked() {
+      return locked;
+    },
+    update(dt) {
+      camera.rotation.set(pitch, yaw, 0);
+      if (!locked) return;
+
+      const forward = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
+      const right = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
+      if (forward === 0 && right === 0) return;
+
+      // Normalise so diagonals are not faster.
+      const len = Math.hypot(forward, right);
+      const step = (MOVE_SPEED * dt) / len;
+      const sin = Math.sin(yaw);
+      const cos = Math.cos(yaw);
+      camera.position.x += (-sin * forward + cos * right) * step;
+      camera.position.z += (-cos * forward - sin * right) * step;
+    },
+  };
+}
