@@ -8,4 +8,7 @@ no advertising and no cookies.
   you click. The microphone is never used.
 - **Storage:** none yet. If settings (volume, reduced motion) are saved later, they will stay in
   your browser's `localStorage` and this file will be updated.
+- **Development tools (not part of the game):** the developer uses the Chrome DevTools MCP server
+  to test the game on `localhost`. It runs with a throwaway browser profile, and its usage statistics and
+  CrUX lookups are turned off (`.kiro/settings/mcp.json`). Players are not affected.
 - **Hosting:** GitHub Pages serves the files. GitHub may log requests under its own policy.

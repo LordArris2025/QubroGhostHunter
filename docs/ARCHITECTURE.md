@@ -1,6 +1,6 @@
 # Architecture
 
-Status: matches the code as of v9 (2026-11-22). Parts that are not built are marked **Planned**.
+Status: matches the code as of v10 (2026-11-22). Parts that are not built are marked **Planned**.
 
 ## 1. Overview
 
@@ -196,4 +196,5 @@ flowchart LR
   If it is too dark or too bright, use `?light=` and tell the maintainer the value that looks right.
 - The flashlight does not yet affect the game state (the `lit` input of `tick`); that comes with task 12.
 - The bundle is over 500 kB because of Three.js. Code splitting is not done.
-- No performance measurement yet (task 14).
+- Performance: measured once (v10): 60 fps, the display cap, in four rooms on a MacBook Air M1, dev server.
+  Production build, other machines and the full game are not measured yet (task 14).

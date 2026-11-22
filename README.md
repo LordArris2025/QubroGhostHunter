@@ -8,7 +8,7 @@ warm handwritten notes.
 
 Built with Kiro, Three.js, Vite, TypeScript and the Web Audio API. Static site, no backend, no data collected.
 
-## Status (2026-11-22, version v9)
+## Status (2026-11-22, version v10)
 
 Early. Done: pure game logic with 56 tests, and a walkable manor in Three.js (seven rooms with their own
 heights and surfaces, collision, locked doors) lit by a flashlight (`F`), candles and moonlight. Original art for the next phase

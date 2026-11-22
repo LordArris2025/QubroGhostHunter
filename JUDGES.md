@@ -35,7 +35,7 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 | Criterion | Where the evidence is |
 |---|---|
 | Potential Impact | A short, replayable horror game with a clear goal (find the talisman and return to the foyer). See [docs/USER_GUIDE.md](docs/USER_GUIDE.md) |
-| Technological Implementation (use of Kiro) | Steering docs in `.kiro/steering/`, an EARS spec in `.kiro/specs/qubro-ghost-hunter/`, property-based tests with fast-check, a requirement-to-test table in `docs/TRACEABILITY.md`, four hooks in `.kiro/hooks/`, a custom `docs-keeper` agent in `.kiro/agents/`, a per-task log in `docs/kiro-log.md`, the Kiro CLI run headless as an independent reproducibility check (`docs/evidence/`), all art generated as seeded code by the agent and checked by the agent reading its own renders (`tools/art/`), and lint rules that enforce the "pure logic" architecture. Details and gaps: [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) |
+| Technological Implementation (use of Kiro) | Steering docs in `.kiro/steering/`, an EARS spec in `.kiro/specs/qubro-ghost-hunter/`, property-based tests with fast-check, a requirement-to-test table in `docs/TRACEABILITY.md`, four hooks in `.kiro/hooks/`, a custom `docs-keeper` agent in `.kiro/agents/`, a per-task log in `docs/kiro-log.md`, the Kiro CLI run headless as an independent reproducibility check, the Chrome DevTools MCP driving a real browser to measure frame rate (`docs/evidence/`), all art generated as seeded code by the agent and checked by the agent reading its own renders (`tools/art/`), and lint rules that enforce the "pure logic" architecture. Details and gaps: [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) |
 | Design | Style rules in [style-and-atmosphere.md](.kiro/steering/style-and-atmosphere.md). Built so far: fog, a manor with rooms of different heights and surfaces, details such as faceless portraits and a slipped chandelier. Lighting is built: a flashlight cone, flickering candles in some rooms and cool moonlight (the only blue). Not built yet: echoing sound, HUD and notes (tasks 7 to 10) |
 | Innovation / Idea | Phone HUD versus handwritten notes as the central contrast, and sanity driven by darkness and ghost distance |
 | Presentation | Demo video (pending), this page, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
@@ -56,7 +56,11 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 ## Numbers we measured
 
 - `npm test`: 56 tests in 7 files, all passing (2026-11-21).
-- No frame-rate measurement yet. It will be recorded in task 14.
+- Frame rate (2026-11-22, v10): 60 fps, the display's cap, in the foyer, library, ballroom and cellar on a
+  MacBook Air M1 in Chrome (1280 × 573 at pixel ratio 2, dev server). 300 frames in 5 s per room,
+  p95 frame time at most 17.6 ms, worst frame 17.8 ms. Measured by the Kiro CLI through the Chrome
+  DevTools MCP; raw results in [docs/evidence/kiro-cli-mcp-fps.txt](docs/evidence/kiro-cli-mcp-fps.txt).
+  Not yet measured: the production build, other machines, and the game once ghosts and sound are in.
 
 ## Honest limits
 

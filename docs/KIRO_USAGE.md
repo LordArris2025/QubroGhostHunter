@@ -4,7 +4,7 @@ Write-up for the Kiroween 2026 submission form. It follows the questions in the 
 what was used and what was not. Update it after every change (the per-task record is in
 [kiro-log.md](kiro-log.md)).
 
-Status: v9, 2026-11-22.
+Status: v10, 2026-11-22.
 
 ## Which Kiro apps
 
@@ -89,9 +89,24 @@ Kimi K3 for the backdrops.
 
 ## MCP and Kiro powers
 
-Not used. We did not find a need that justified one. A browser or screenshot MCP is under
-consideration, because the agent cannot see the screen; it would add a dependency, so the owner
-decides. Until then, visual checks use headless Chrome screenshots that the agent takes and reads itself (game rooms via `?room=`, art via `tools/art/render.sh`).
+**MCP (v10): Chrome DevTools MCP**, configured in `.kiro/settings/mcp.json`. Why: the agent could
+take still screenshots but could not run the game in a real browser or time it. The owner chose this
+server over Playwright MCP because it can also measure performance.
+
+- Pinned to `chrome-devtools-mcp@1.13.0` (Apache-2.0), started with `npx`. Development only; not in `package.json`.
+- Privacy settings: `--isolated` (throwaway Chrome profile, the owner's accounts are never touched),
+  `--no-usage-statistics` and `CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS=1` (Google's tool statistics are on
+  by default), `--no-performance-crux` (do not send URLs to Google's CrUX API). Not headless, so frame
+  times come from the real GPU.
+- The agent was not allowed to write `.kiro/settings/` (a Kiro safety rule), so the owner created the file himself.
+- First real use: the Kiro CLI (`claude-haiku-5.5`, trusting only `fs_read` and `@chrome-devtools`) opened
+  four rooms with `?room=` and ran a timing script in the page. Result: 60 fps (the display cap) in
+  every room, no console errors. Prompt: `tools/perf/fps-prompt.txt`. Transcript: `docs/evidence/kiro-cli-mcp-fps.txt`.
+- Credits: screenshots and performance traces were forbidden in the prompt, because their output is large.
+- Problems: on the first run the page closed after the first navigation and the CLI reopened it; the
+  model's table was checked against the raw tool results of a second run (stream-json output), and they agree.
+
+**Kiro powers:** not used. We did not find a need for one, and adding one only for the list would not be honest.
 
 ## Property-based testing (fast-check)
 

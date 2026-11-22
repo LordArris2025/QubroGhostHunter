@@ -172,3 +172,14 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
   - `--trust-all-tools` was suggested by the CLI's error message but not used: it would let the model write or delete files without asking. A short allow-list is safer.
   - The CLI's answer was checked by the IDE agent (clean `git status`), not just trusted.
   - The local home path in the transcripts was replaced by `<repo>` before committing.
+## v10: Chrome DevTools MCP and the first frame-rate measurement (not a numbered task)
+- **Asked:** The owner asked whether MCP is needed. It is not a rule, but the write-up asks about it and the agent had a real gap (it could not run or time the game in a real browser). The owner chose the Chrome DevTools MCP, asked about hidden costs, and then said to go ahead.
+- **Files:** `.kiro/settings/mcp.json` (created by the owner), `tools/perf/fps-prompt.txt`, `docs/evidence/kiro-cli-mcp-fps.txt`, CHANGELOG, KIRO_USAGE, JUDGES, PRIVACY, COMPLIANCE, ARCHITECTURE, README, `package.json`.
+- **Hard:**
+  - Hidden costs were checked before installing. The tool is free, but Google's usage statistics are on by default, and performance tools can send page URLs to the CrUX API. Both were turned off, and `--isolated` keeps the owner's Chrome profile out of it. The real cost is Kiro credits, so the prompt forbids screenshots and traces.
+  - A Kiro safety rule blocks the agent from writing `.kiro/settings/`. The agent did not look for a way round it; the owner pasted the file in himself.
+  - The first CLI call started before the prompt file existed (two tool calls ran at the same time), so the CLI got an empty task and only said hello. Fixed by keeping the prompt in the repo.
+  - On the next run the page closed after the first navigation, and the CLI reopened it by itself. The model's summary table was checked against the raw `evaluate_script` results from a second run (`--output-format stream-json`): same rooms in the same order, same numbers to within 0.8 ms.
+- **Disagreed / notes:**
+  - 60 fps is the display's refresh cap, so the result says "no dropped frames", not how much headroom there is. It was measured on the dev server, on one machine, before ghosts and sound exist.
+  - Kiro powers are still not used, because no need came up.

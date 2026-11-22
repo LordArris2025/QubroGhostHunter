@@ -1,0 +1,55 @@
+# Kiro CLI + Chrome DevTools MCP: frame rate check (2026-11-22)
+# kiro-cli 3.5.0, model claude-haiku-5.5, chrome-devtools-mcp 1.13.0 (--isolated, --no-usage-statistics, --no-performance-crux), not headless
+# Command: kiro-cli chat --no-interactive --model claude-haiku-5.5 --trust-tools=fs_read,@chrome-devtools "$(cat tools/perf/fps-prompt.txt)"
+# Dev server (./run.sh), MacBook Air M1, Chrome window 1280x573 CSS px at devicePixelRatio 2
+
+## Run A: CLI transcript
+[tool] Running: @chrome-devtools/list_pages
+[tool] status: Completed
+[tool] Running: @chrome-devtools/navigate_page
+[tool] status: Completed
+[tool] Running: @chrome-devtools/evaluate_script
+[tool] status: Completed
+[tool] Running: @chrome-devtools/list_pages
+[tool] status: Completed
+The page closed after the navigation, so I'll open the foyer room in a new page.
+[tool] Running: @chrome-devtools/new_page
+[tool] status: Completed
+[tool] Running: @chrome-devtools/evaluate_script
+[tool] status: Completed
+[tool] Running: @chrome-devtools/navigate_page
+[tool] Running: @chrome-devtools/list_pages
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: @chrome-devtools/evaluate_script
+[tool] status: Completed
+[tool] Running: @chrome-devtools/navigate_page
+[tool] status: Completed
+[tool] Running: @chrome-devtools/evaluate_script
+[tool] status: Completed
+[tool] Running: @chrome-devtools/navigate_page
+[tool] status: Completed
+[tool] Running: @chrome-devtools/evaluate_script
+[tool] status: Completed
+[tool] Running: @chrome-devtools/list_console_messages
+[tool] Running: @chrome-devtools/close_page
+[tool] status: Completed
+[tool] status: Completed
+| room | fps | p50 ms | p95 ms | max ms | visible |
+|---|---|---|---|---|---|
+| foyer | 59.8 | 16.7 | 17.3 | 17.8 | visible |
+| library | 59.9 | 16.7 | 17.6 | 17.8 | visible |
+| ballroom | 59.9 | 16.7 | 17.6 | 17.7 | visible |
+| cellar | 60 | 16.7 | 17.6 | 17.7 | visible |
+
+gpu: ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version), dpr: 2, size: 1280x573
+
+Console: no errors or warnings. Only two debug messages from Vite (`[vite] connecting...`, `[vite] connected.`).
+
+The browser page stays open because it was the last page and could not be closed.
+
+## Run B: raw evaluate_script results from --output-format stream-json (rooms in order foyer, library, ballroom, cellar)
+{"frames":300,"fps":59.9,"p50ms":16.7,"p95ms":16.9,"maxms":17.7,"visible":"visible","gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)","dpr":2,"w":1280,"h":573}
+{"frames":300,"fps":59.9,"p50ms":16.7,"p95ms":16.8,"maxms":17.6,"visible":"visible","gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)","dpr":2,"w":1280,"h":573}
+{"frames":300,"fps":59.9,"p50ms":16.7,"p95ms":16.8,"maxms":17.7,"visible":"visible","gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)","dpr":2,"w":1280,"h":573}
+{"frames":300,"fps":60,"p50ms":16.7,"p95ms":17.6,"maxms":17.7,"visible":"visible","gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)","dpr":2,"w":1280,"h":573}

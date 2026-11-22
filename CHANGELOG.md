@@ -4,6 +4,11 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v10 (2026-11-22, Chrome DevTools MCP: first frame-rate measurement)
+- New `.kiro/settings/mcp.json`: the Chrome DevTools MCP server (`chrome-devtools-mcp` 1.13.0, Apache-2.0, pinned), run with `npx` for development only. It is not a game dependency and is not in `package.json`. Data collection is off: `--no-usage-statistics` (plus the matching environment variable) and `--no-performance-crux`; `--isolated` uses a throwaway Chrome profile.
+- First measured frame rate: the Kiro CLI drove a real Chrome window through the MCP and timed 5 seconds of frames in four rooms. All four ran at the display's 60 Hz (300 frames, p95 frame time 16.8 to 17.6 ms, worst 17.8 ms) on a MacBook Air M1, with no console errors. Two runs agreed. Prompt in `tools/perf/fps-prompt.txt`, transcript in `docs/evidence/kiro-cli-mcp-fps.txt`.
+- Limits: dev server, not the production build; one machine; 60 Hz is the display cap, so spare headroom is not known.
+- Docs: KIRO_USAGE, JUDGES (numbers), PRIVACY, COMPLIANCE, ARCHITECTURE, README, kiro-log.
 ## v9 (2026-11-22, Kiro CLI used for a real check)
 - Kiro CLI 3.5.0 installed on the developer machine (a tool on the machine, not a project dependency; `package.json` dependencies unchanged).
 - The CLI ran headless (`kiro-cli chat --no-interactive`, model `claude-haiku-5.5`, only read and shell tools trusted) to check that the art is reproducible: it ran `tools/art/build.sh` and confirmed with git that all files in `public/art/` are byte-identical to tag v8. The agent in the IDE checked the same result independently (clean `git status`).
