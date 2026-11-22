@@ -22,7 +22,7 @@ playable run from the prologue to the ending. Smallest useful steps first, polis
 6. Every change gets the next whole version number (v1, v2, v3 ...): bump `package.json`
    (`npm version major --no-git-tag-version`), add a matching top entry `## vN (date, summary)` to
    `CHANGELOG.md`, update the documents, then make the backup zip. Nothing is edited after the zip.
-   The zip and GitHub update tooling is owner-only and is not part of the repository.
+   The zip and GitHub update tooling is owner-only and is not part of the repository. The GitHub update reads the zip, not the working folder, and never includes `owner/`.
 
 ## Schedule and cut rule
 

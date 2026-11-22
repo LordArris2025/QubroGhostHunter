@@ -1,6 +1,6 @@
 # User guide
 
-For judges and players. Status: describes the build as of v16 (2026-11-22). The game itself has not changed since v6; v7 to v16 added art, tools, the new spec and docs; v16 renamed the study to the bathroom and changed the items in the game logic. Features that are not
+For judges and players. Status: describes the build as of v17 (2026-11-22). The game itself has not changed since v6; v7 to v17 added art, tools, the new spec and docs; v16 renamed the study to the bathroom and changed the items in the game logic. Features that are not
 built yet are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path

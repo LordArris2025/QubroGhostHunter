@@ -4,7 +4,7 @@ Write-up for the Kiroween 2026 submission form. It follows the questions in the 
 what was used and what was not. Update it after every change (the per-task record is in
 [kiro-log.md](kiro-log.md)).
 
-Status: v16, 2026-11-22.
+Status: v17, 2026-11-22.
 
 ## Which Kiro apps
 
@@ -158,6 +158,8 @@ update this section if PBT finds a real bug later.
 - Per-task log in `docs/kiro-log.md`: what was asked, files changed, what was hard, what the agent disagreed with.
 - Every change gets a whole version number and a changelog entry; documents are updated in the same pass.
 - Models: a stronger model for building features, a small model for documentation work.
+- Rules that must survive a change of model: the owner's standing rules live in a private user-level steering file (`~/.kiro/steering/owner-rules.md`, not in the repository). It is injected at the start of each session, so it applies to any model. Whether a model follows it is not guaranteed.
+- Release flow (v17): bump the version, update the documents, make the zip with the owner's `release.sh` as the last edit, then the owner's `git-update.sh` commits and tags from that zip (never from the working folder, and never with `owner/`). The scripts are owner-only and are not in the repository.
 - `npm run check:submission` checks the Kiroween rules that a script can check.
 - A lesson from the log: several interrupted turns lost edits without a warning, so files are re-read before trusting an earlier message.
 

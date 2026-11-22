@@ -4,6 +4,11 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v17 (2026-11-22, release flow: zip first, GitHub update reads the zip)
+- Owner tooling (not on GitHub): `owner/git-update.sh` was rewritten at the owner's request. The zip of the version must exist first. The commit content is read from the zip, not from the working folder, and `owner/` is removed from that copy so it never reaches git. It also checks that the zip's `package.json` and `CHANGELOG` match the version, and that the folder equals the zip (except `owner/`). The old script is kept as `owner/git-update.sh.before-zip-rewrite`.
+- v16 was committed and tagged locally with the new script (`--no-push`) but not pushed. v17 is made to test the whole flow end to end.
+- The owner's standing rules (zip first, language, conda env, `owner/`, hooks) were written to a private user-level steering file, `~/.kiro/steering/owner-rules.md`, so they survive a change of model. It is outside the repository.
+- Docs: KIRO_USAGE (working process), tasks.md (Definition of done, step 6), kiro-log, and the status lines. No game code, project steering or hook files changed.
 ## v16 (2026-11-22, task 7: new design in the pure model)
 - `manor.ts`: the study is now the bathroom; items are `nail`, `sweets`, `thorn`, `mirror`, `cellarKey`, `atticKey` (lantern and talisman removed), placed as in design section 3. Until task 13 the nail lies on the kitchen floor.
 - `game.ts`: `GameState.bottles`, starting at 3 (R4.1). The old win (return to the foyer with the talisman) is replaced by a placeholder: enter the attic holding the nail (task 10 replaces it). `sanity.ts` and `render/lights.ts` lose the lantern input and light.
