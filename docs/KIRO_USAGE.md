@@ -4,7 +4,7 @@ Write-up for the Kiroween 2026 submission form. It follows the questions in the 
 what was used and what was not. Update it after every change (the per-task record is in
 [kiro-log.md](kiro-log.md)).
 
-Status: v13, 2026-11-22.
+Status: v14, 2026-11-22.
 
 ## Which Kiro apps
 
@@ -62,7 +62,7 @@ Four hooks in `.kiro/hooks/`, created with Kiro's hook tool:
 | `post-task-docs` | PostTaskExec (agent) | Reminds the agent of the Definition of done: new whole version, changelog, all affected documents |
 | `test-game-logic-on-save` | PostFileSave on `src/game/*.ts` | Runs the tests when game logic is saved |
 
-Honest status (v11, first session after the hooks were added):
+Honest status (v11 to v13, the first session after the hooks were added):
 
 - `protect-steering` (checked in the Kiro IDE log, v12): the session log shows all four hooks loaded
   (`hooks.reload.loaded {"read":4,"registered":4}`). Each of the four steering writes got the policy result

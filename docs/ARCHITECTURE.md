@@ -1,6 +1,6 @@
 # Architecture
 
-Status: matches the code as of v11 (2026-11-22). Parts that are not built are marked **Planned**.
+Status: matches the code as of v14 (2026-11-22). Parts that are not built are marked **Planned**.
 
 **Note (v11):** the spec was rewritten for the approved new design (see
 [design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built
@@ -177,6 +177,8 @@ flowchart LR
 | Build | `npm run build` | Output in `dist/`, base path `/QubroGhostHunter/` |
 | Deploy | Push to `main` | `.github/workflows/deploy.yml` builds and publishes to GitHub Pages |
 | Submission check | `npm run check:submission` | Kiroween rule checks, see [COMPLIANCE.md](../COMPLIANCE.md) |
+| Art | `bash tools/art/build.sh` | Rebuilds `public/art/` from the seeded generators, see section 5a |
+| Kiro hook guard | `bash tools/hooks/test-protect-steering.sh` | Tests `tools/hooks/protect-steering.sh`, the PreToolUse hook that blocks changes to `.kiro/steering/` until the owner unlocks them |
 
 ## 7. Testing strategy
 

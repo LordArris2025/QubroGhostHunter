@@ -1,7 +1,7 @@
 # Traceability: requirement to code and tests
 
 Each requirement in `.kiro/specs/qubro-ghost-hunter/requirements.md` is mapped to the module that
-implements it and to how it is checked. Status as of v11 (2026-11-22). Update it with every task.
+implements it and to how it is checked. Status as of v14 (2026-11-22). No requirement changed status since v11. Update it with every task.
 
 v11 rewrote the requirements for the approved new design (R1 to R23; the old R1 to R10 are
 replaced). Code built before the redesign is mapped to the new numbers where it still applies.

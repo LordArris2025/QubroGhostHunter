@@ -1,6 +1,6 @@
 # User guide
 
-For judges and players. Status: describes the build as of v4 (2026-11-21). Features that are not
+For judges and players. Status: describes the build as of v14 (2026-11-22). The game itself has not changed since v6; v7 to v14 added art, tools, the new spec and docs. Features that are not
 built yet are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
@@ -82,6 +82,8 @@ browser and `./run.sh stop` to stop the server.
 | `npm test` | 56 unit and property-based tests |
 | `npm run build` | Production build into `dist/` |
 | `npm run check:submission` | Kiroween 2026 rules that a script can check (see [COMPLIANCE.md](../COMPLIANCE.md)) |
+| `bash tools/art/build.sh` | Rebuilds every file in `public/art/` from its seeded generator (byte for byte) |
+| `bash tools/hooks/test-protect-steering.sh` | The Kiro hook that guards the steering docs, with simulated input |
 
 ## 7. Troubleshooting
 

@@ -4,6 +4,11 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v14 (2026-11-22, documentation brought up to date)
+
+- Every document checked for stale versions and status after v11 to v13. Updated: README and JUDGES (status v14, hook findings, test numbers re-run, hook test result), COMPLIANCE (Kiro write-up row), USER_GUIDE (status line was still "v4"; new verify rows for the art build and the hook test), ARCHITECTURE (status, build table rows for the art and hook scripts), TRACEABILITY (status line), `docs/README.md` (index row for `tools/hooks/`), KIRO_USAGE (status).
+- Not changed, still correct: CREDITS, PRIVACY, DEVPOST_SUBMISSION. No game code, spec, steering or hooks changed.
+
 ## v13 (2026-11-22, steering hook fixed for the Kiro IDE)
 
 - `protect-steering` now blocks with exit code 2 and a message telling the agent to ask the owner, instead of the "ask" output that the Kiro docs describe only for the CLI. Logic moved to `tools/hooks/protect-steering.sh`.

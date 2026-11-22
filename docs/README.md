@@ -7,11 +7,12 @@
 | [../COMPLIANCE.md](../COMPLIANCE.md) | Kiroween 2026 rule to evidence table and pre-submit checklist |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Modules, manor, game rules, rendering, art pipeline, build and deploy |
 | [../tools/art/](../tools/art/) | Seeded generators for all art in `public/art/` (`bash tools/art/build.sh`) |
+| [../tools/hooks/](../tools/hooks/) | Script behind the steering-guard Kiro hook, and its test |
 | [TRACEABILITY.md](TRACEABILITY.md) | Each requirement mapped to code and tests |
 | [USER_GUIDE.md](USER_GUIDE.md) | How to run and play |
 | [KIRO_USAGE.md](KIRO_USAGE.md) | How Kiro was used (write-up for the form) |
 | [kiro-log.md](kiro-log.md) | Per-task log |
-| [evidence/](evidence/) | Raw transcripts of Kiro CLI runs |
+| [evidence/](evidence/) | Raw transcripts of Kiro CLI and MCP runs |
 | [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md) | Draft of the Devpost text |
 | [../PRIVACY.md](../PRIVACY.md) | Data handling |
 | [../CREDITS.md](../CREDITS.md) | Libraries, assets, licenses |

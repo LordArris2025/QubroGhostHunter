@@ -229,3 +229,11 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
   - Guarding the shell is coarse: any shell command that names a steering path is blocked, including reads such as `cat`. The message says to use the read tool for reading.
 - **Hooks (did they fire?):** the simulated tests pass (5 of 5). Live: a harmless `echo` naming `.kiro/steering/tech.md` ran and was not blocked. The IDE log shows hooks were loaded only at session start (10:49) and no reload after the hook file changed (14:43), so the new hook is most likely not active until a new session. Not proven either way.
 - **Disagreed / notes:** I also moved `timeout` in two other hooks, because it is the same defect; their commands did not change.
+
+## v14: documentation brought up to date (not a numbered task)
+
+- **Asked:** before starting a new session, update all the documentation as usual.
+- **Files:** README, JUDGES, COMPLIANCE, `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/TRACEABILITY.md`, `docs/README.md`, `docs/KIRO_USAGE.md`, CHANGELOG, `package.json` (14.0.0).
+- **Hard:** telling stale text from history. Lines such as "MCP (v10)" or "Art pipeline (v8)" record when something happened and stay; status lines and indexes were brought to v14. The USER_GUIDE still said "as of v4", missed in earlier passes.
+- **Hooks:** none fired in this pass (no spec task, no steering or `src/game/` change). The steering guard still waits for its live re-test in a new session.
+- **Disagreed / notes:** CREDITS, PRIVACY and DEVPOST_SUBMISSION needed no change: no new libraries, assets or data handling, and the feature list is unchanged.
