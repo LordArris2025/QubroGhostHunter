@@ -205,3 +205,27 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
   - Rank "Pawang Rumah" comes from the plan. A pawang is a traditional Malay shaman-like specialist, close to the bomoh that the respect rules keep out of the mechanics. It is used only as a rank title, not a ritual or mechanic, but the owner may want a different word.
   - Playtest 2 is fixed at 27 Nov 15:00 Malaysia time, and whatever is unfinished then is cut. That makes the cut decision automatic instead of a late-night call.
   - All numbers in the design are starting values for the playtests, not tested values.
+
+## v12: where was the steering hook's confirmation? (not a numbered task)
+
+- **Asked:** "kat mana pengesahan itu" (where is that confirmation), then "continue": record the result and look for the cause without changing the hook files.
+- **Files:** `docs/KIRO_USAGE.md`, `docs/kiro-log.md`, CHANGELOG, `package.json` (12.0.0).
+- **Evidence (Kiro IDE log, `Kiro Logs.log`, window2):**
+  - 10:49:37 `hooks.reload.loaded {"read":4,"registered":4}` for this session.
+  - 10:58 to 10:59: four steering writes, each `acp.policy-eval.complete {"effect":"ask"}`, a chat approval and a native notification, then `ui.resolve {"optionId":"accept"}` within 2 to 6 s. Writes to the spec and docs got `"effect":"allow"`.
+  - 2026-11-21 15:41: steering writes also got `"effect":"ask"` while `hooks.reload.loaded` showed `registered: 0`. So the prompt is Kiro's built-in policy for steering files.
+  - No log line mentions a hook running. Hook runs may simply not be logged, so this does not prove the hook never ran, but nothing shows that it did.
+- **Answer for the owner:** the confirmation you approved was Kiro's own approval prompt in the chat, not our hook's message ("This changes a steering doc...").
+- **Likely causes (kiro.dev/docs/hooks, read through the introspect agent):** `hookSpecificOutput.permissionDecision` is documented only for the Kiro CLI 3.4.0+; in the IDE a PreToolUse command hook blocks with exit code 2 (STDERR goes to the model). Our file also has `timeout` inside `action`; the docs put it on the hook.
+- **Disagreed / notes:** I did not change the hook. Two fixes to choose from: (a) make it block with exit code 2 and a message, so the agent must stop and ask the owner in the chat; (b) keep it as is and rely on Kiro's built-in steering prompt, and say so in the write-up. Either way `timeout` should move. Writes to `.kiro/hooks/` always need the owner's approval.
+
+## v13: steering hook fixed (not a numbered task)
+
+- **Asked:** "baiki hook" (fix the hook), option (a): make the steering guard really work in the Kiro IDE.
+- **Files:** `.kiro/hooks/protect-steering.json`, `.kiro/hooks/post-task-checks.json`, `.kiro/hooks/test-game-logic-on-save.json` (timeout moved), new `tools/hooks/protect-steering.sh` and `tools/hooks/test-protect-steering.sh`, KIRO_USAGE, CHANGELOG, `package.json` (13.0.0).
+- **Design:** a block alone would stop every steering change, even approved ones, so the owner needs a way to say yes. The owner runs `touch owner/steering-unlock`; the guard allows steering writes for 15 minutes after that. `owner/` is ignored by git, and the `.gitignore` must not mention `.kiro`, so the unlock file cannot live in `.kiro/`.
+- **Hard:**
+  - Any guard that the agent's own shell can reach can in principle be bypassed by the agent (it could create the unlock file). The guard forces a stop and a message; the rule that only the owner creates the file is a rule, not a lock. Kiro's built-in approval prompt on steering writes stays as the second layer.
+  - Guarding the shell is coarse: any shell command that names a steering path is blocked, including reads such as `cat`. The message says to use the read tool for reading.
+- **Hooks (did they fire?):** the simulated tests pass (5 of 5). Live: a harmless `echo` naming `.kiro/steering/tech.md` ran and was not blocked. The IDE log shows hooks were loaded only at session start (10:49) and no reload after the hook file changed (14:43), so the new hook is most likely not active until a new session. Not proven either way.
+- **Disagreed / notes:** I also moved `timeout` in two other hooks, because it is the same defect; their commands did not change.

@@ -4,6 +4,21 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v13 (2026-11-22, steering hook fixed for the Kiro IDE)
+
+- `protect-steering` now blocks with exit code 2 and a message telling the agent to ask the owner, instead of the "ask" output that the Kiro docs describe only for the CLI. Logic moved to `tools/hooks/protect-steering.sh`.
+- It also guards shell commands (`run_command`) that name `.kiro/steering/`, which closes the gap found in v11. The matcher is anchored.
+- The owner approves a steering change by running `touch owner/steering-unlock` (valid 15 minutes; `owner/` is not on GitHub). Agents must not create that file.
+- `timeout` moved from `action` to the hook level in `protect-steering`, `post-task-checks` and `test-game-logic-on-save`, as in the Kiro docs.
+- New `tools/hooks/test-protect-steering.sh`: five simulated cases, all pass. A live test in the same session was not blocked (no hook reload in the log), so it must be re-tested in a new session.
+- Docs: KIRO_USAGE, kiro-log. No game code, spec or steering changed.
+
+## v12 (2026-11-22, why the steering hook's confirmation was not seen: checked in the Kiro log)
+
+- The owner asked where the `protect-steering` confirmation was. The Kiro IDE log was checked: the four hooks were loaded for this session, and each steering write in v11 raised an approval prompt that the owner accepted. The same prompt also appeared on 2026-11-21 when no hooks existed, so it is Kiro's built-in permission policy, and there is no log record that our hook ran.
+- Likely causes from the Kiro docs: `permissionDecision: "ask"` is documented only for the Kiro CLI, and `timeout` sits inside `action` instead of on the hook. Hook files not changed; the fix waits for the owner.
+- Docs: KIRO_USAGE (hook status), kiro-log. No game code, spec or steering changed.
+
 ## v11 (2026-11-22, steering and spec rewritten for the approved design, no game code changed)
 
 - The owner approved all 14 decisions of the design plan on 2026-11-22 and approved changing the steering docs.

@@ -8,9 +8,9 @@
       "matcher": "src/game/.*\\.ts$",
       "action": {
         "type": "command",
-        "command": "npm test --silent",
-        "timeout": 120
-      }
+        "command": "npm test --silent"
+      },
+      "timeout": 120
     }
   ]
 }

@@ -4,7 +4,7 @@ Write-up for the Kiroween 2026 submission form. It follows the questions in the 
 what was used and what was not. Update it after every change (the per-task record is in
 [kiro-log.md](kiro-log.md)).
 
-Status: v11, 2026-11-22.
+Status: v13, 2026-11-22.
 
 ## Which Kiro apps
 
@@ -57,19 +57,28 @@ Four hooks in `.kiro/hooks/`, created with Kiro's hook tool:
 
 | Hook | Trigger | What it does |
 |---|---|---|
-| `protect-steering` | PreToolUse on file-writing tools | Asks for confirmation when a tool targets `.kiro/steering/`. Enforces the owner's rule "never change steering without asking" |
+| `protect-steering` | PreToolUse on file-writing tools and shell commands | Blocks (exit code 2) any call that targets `.kiro/steering/` and tells the agent to ask the owner in the chat; the owner unlocks with `touch owner/steering-unlock` (15 minutes). Script: `tools/hooks/protect-steering.sh`, tests: `tools/hooks/test-protect-steering.sh` |
 | `post-task-checks` | PostTaskExec | Runs typecheck, lint and tests after a task |
 | `post-task-docs` | PostTaskExec (agent) | Reminds the agent of the Definition of done: new whole version, changelog, all affected documents |
 | `test-game-logic-on-save` | PostFileSave on `src/game/*.ts` | Runs the tests when game logic is saved |
 
 Honest status (v11, first session after the hooks were added):
 
-- `protect-steering`: the agent wrote the four steering files with the file-write tool. Each write went
-  through with no sign of the hook in the tool result. If the hook asked, the confirmation is shown to the
-  owner, not to the agent, so from the agent's side it cannot be confirmed that it fired; the owner was asked.
-  The hook command itself still works: run by hand with simulated input it prints the "ask" decision for a
-  steering path and nothing for other paths. A gap was found: a later formatting pass edited the same files
-  with a shell command, and the hook only watches file tools, so a shell edit is not guarded.
+- `protect-steering` (checked in the Kiro IDE log, v12): the session log shows all four hooks loaded
+  (`hooks.reload.loaded {"read":4,"registered":4}`). Each of the four steering writes got the policy result
+  `ask`, and the owner approved it in the chat within 2 to 6 seconds. Writes to the spec and docs got `allow`
+  and no prompt. But the same `ask` on steering writes also appears on 2026-11-21, when no hooks existed
+  (`registered: 0`). So the prompt comes from Kiro's own permission policy, and the log has no line showing
+  that our hook ran. Result: steering was protected, but we cannot credit the hook for it.
+  Likely reasons from the Kiro docs (kiro.dev/docs/hooks): the `permissionDecision: "ask"` output is documented
+  only for the Kiro CLI, not the IDE; and our file puts `timeout` inside `action`, where the docs put it on the
+  hook.
+- `protect-steering` fixed in v13: it now blocks with exit code 2 (the documented IDE way) instead of the
+  CLI-only "ask" output, it also watches shell commands (`run_command`), `timeout` moved to the hook level, and
+  the owner approves with a short-lived unlock file in the private `owner/` folder. Five simulated cases pass
+  (`bash tools/hooks/test-protect-steering.sh`). Not yet seen working live: a harmless shell command naming a
+  steering path was not blocked in the same session, and the log shows no hook reload after the file changed, so
+  the new version should take effect in a new session. To be re-tested there.
 - `post-task-checks` and `post-task-docs`: did not fire. They trigger on a spec task run, and v11 rewrote the
   spec without running a spec task. The agent ran the same checks and the Definition of done by hand.
 - `test-game-logic-on-save`: did not fire. No file in `src/game/` was saved in v11.
@@ -142,5 +151,5 @@ update this section if PBT finds a real bug later.
 
 ## Gaps to close before submitting
 
-- Record the hooks firing during the first spec task (task 7), and run the `docs-keeper` agent.
+- In a new session, re-test `protect-steering` live, record the hooks firing during task 7, and run the `docs-keeper` agent.
 - Do not describe features that were not used.

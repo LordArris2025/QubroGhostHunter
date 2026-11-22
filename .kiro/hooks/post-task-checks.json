@@ -7,9 +7,9 @@
       "description": "After a spec task is completed, run the same checks as CI so a broken task is noticed at once.",
       "action": {
         "type": "command",
-        "command": "npm run -s typecheck && npm run -s lint && npm test --silent",
-        "timeout": 180
-      }
+        "command": "npm run -s typecheck && npm run -s lint && npm test --silent"
+      },
+      "timeout": 180
     }
   ]
 }
