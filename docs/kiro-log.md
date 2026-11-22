@@ -162,3 +162,13 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
   - The generators first lived in the private `owner/` folder. They were moved to `tools/art/` because they are the evidence that the art is original and made with Kiro; the Malay review builders stay private.
   - The art is not used by the game yet. Wiring it in waits for the owner to approve the 14 design decisions in the plan, and then a rewrite of the spec.
   - Models: Claude Opus for ghosts and props, Kimi K3 for the backdrops.
+## v9: Kiro CLI used for a real check (not a numbered task)
+- **Asked:** The owner asked whether the contest needs the Kiro CLI too. The rules we read on 2026-11-21 only require "built with Kiro" (the rules page refused a fresh fetch, so this was not re-checked). The CLI still adds variety for the Technological Implementation criterion, so the owner approved installing it and using it for a real task.
+- **Files:** `docs/evidence/kiro-cli-art-check-run1.txt`, `docs/evidence/kiro-cli-art-check-run2.txt`, CHANGELOG, KIRO_USAGE, JUDGES, COMPLIANCE, README, `docs/README.md`, `package.json`.
+- **Hard:**
+  - The install script was downloaded and read before running. It installs into `~/.local/bin` without `sudo` and checks a SHA-256 checksum; it was run with `--no-modify-path` because the PATH already had that folder. The owner logged in himself (Google).
+  - Run 1 trusted `fs_read,execute_bash`. `execute_bash` is not the CLI's shell tool name, so every command was denied in non-interactive mode. Run 2 used `fs_read,shell` and worked: all 25 SVG files rebuilt, `git status` and `git diff --stat v8 -- public/art` both empty.
+- **Disagreed / notes:**
+  - `--trust-all-tools` was suggested by the CLI's error message but not used: it would let the model write or delete files without asking. A short allow-list is safer.
+  - The CLI's answer was checked by the IDE agent (clean `git status`), not just trusted.
+  - The local home path in the transcripts was replaced by `<repo>` before committing.

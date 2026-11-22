@@ -15,7 +15,7 @@ Automatic check: `npm run check:submission` (see `tools/submission-check.mjs`).
 
 | Rule | Evidence | Status |
 |---|---|---|
-| Working software application built with Kiro | Kiro IDE used for steering, spec and implementation. Write-up in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md), per-task record in [docs/kiro-log.md](docs/kiro-log.md) | IN PROGRESS |
+| Working software application built with Kiro | Kiro IDE used for steering, spec, implementation and art; Kiro CLI used headless for a reproducibility check (v9, transcripts in `docs/evidence/`). Write-up in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md), per-task record in [docs/kiro-log.md](docs/kiro-log.md) | IN PROGRESS |
 | New project, built during 30 Oct to 4 Dec 2026 | Repository started on 2026-11-21 from an empty folder. No earlier code reused. Only public libraries (see [CREDITS.md](CREDITS.md)). **Make commits early and often so the git history shows the dates.** | VERIFIED (no commits yet: PENDING) |
 | Disclose pre-existing code | None. All libraries are listed in CREDITS.md | VERIFIED |
 | Category fits: Costume Contest (haunting UI, spooky design that helps the function) | Fog, light, sound and the phone HUD versus handwritten notes are the main feature ([style-and-atmosphere.md](.kiro/steering/style-and-atmosphere.md)). Currently the manor, fog and lighting (flashlight, candles, moonlight) exist; sound, HUD and notes are not built yet | IN PROGRESS (tasks 5 to 10, 15) |

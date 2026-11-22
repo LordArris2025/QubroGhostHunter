@@ -1,6 +1,6 @@
 # Architecture
 
-Status: matches the code as of v8 (2026-11-22). Parts that are not built are marked **Planned**.
+Status: matches the code as of v9 (2026-11-22). Parts that are not built are marked **Planned**.
 
 ## 1. Overview
 

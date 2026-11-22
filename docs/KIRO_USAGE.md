@@ -4,11 +4,21 @@ Write-up for the Kiroween 2026 submission form. It follows the questions in the 
 what was used and what was not. Update it after every change (the per-task record is in
 [kiro-log.md](kiro-log.md)).
 
-Status: v8, 2026-11-22.
+Status: v9, 2026-11-22.
 
 ## Which Kiro apps
 
-Kiro IDE only so far. The CLI is planned for v9 (a real task, recorded honestly). Web and Crew were not tried.
+- **Kiro IDE:** steering, spec, code, art, docs (almost all of the work).
+- **Kiro CLI 3.5.0 (v9):** used headless as a second, independent checker. Command:
+  `kiro-cli chat --no-interactive --model claude-haiku-5.5 --trust-tools=fs_read,shell "<task>"`.
+  Task: rebuild all art with `tools/art/build.sh` and confirm with git that `public/art/` is
+  byte-identical to tag v8, without editing anything. Result: identical (25 SVG files, empty
+  `git status` and `git diff --stat v8`). The IDE agent confirmed the same. The cheapest model
+  (0.06x credits) and a short tool allow-list were chosen on purpose.
+  What went wrong first: `--trust-tools=fs_read,execute_bash` used the wrong name for the shell
+  tool, so in non-interactive mode every command was denied. The CLI did not pretend; it reported
+  that nothing had run. Transcripts: [`docs/evidence/`](evidence/).
+- **Web and Crew:** not used.
 
 ## Spec-driven development
 
@@ -104,6 +114,5 @@ update this section if PBT finds a real bug later.
 ## Gaps to close before submitting
 
 - Run the hooks and the `docs-keeper` agent in a real session and record the result here.
-- Use the Kiro CLI for a real task (v9) and record what happened.
 - Decide on a browser MCP.
 - Do not describe features that were not used.

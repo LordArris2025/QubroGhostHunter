@@ -1,7 +1,7 @@
 # Traceability: requirement to code and tests
 
 Each requirement in `.kiro/specs/qubro-ghost-hunter/requirements.md` is mapped to the module that
-implements it and to how it is checked. Status as of v8 (2026-11-22). Update it with every task.
+implements it and to how it is checked. Status as of v9 (2026-11-22). Update it with every task.
 
 How it is checked: **Test** = automated test (Vitest, property-based tests use fast-check),
 **Script** = `npm run check:submission`, **Eye** = looked at on screen, no automated test,

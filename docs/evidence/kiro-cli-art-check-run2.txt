@@ -1,0 +1,16 @@
+# Kiro CLI run 2 (2026-11-22): kiro-cli 3.5.0, model claude-haiku-5.5, --trust-tools=fs_read,shell
+# Command: kiro-cli chat --no-interactive --model claude-haiku-5.5 --trust-tools=fs_read,shell "<prompt below>"
+# Prompt: verify art is reproducible: run tools/art/build.sh, git status --porcelain public/art, git diff --stat v8 -- public/art; do not edit files.
+
+[tool] Running: bash tools/art/build.sh
+[tool] Running: git status --porcelain public/art
+[tool] Running: git diff --stat v8 -- public/art
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Every file in `public/art` is byte-identical to the v8 tag. The build rebuilt all 25 SVGs with no changes.
+
+Commands run, from the repo root:
+- `bash tools/art/build.sh` (output: 13 `ok` lines, then "public/art/ rebuilt (25 SVG files)")
+- `git status --porcelain public/art` (empty output)
+- `git diff --stat v8 -- public/art` (empty output, exit 0)

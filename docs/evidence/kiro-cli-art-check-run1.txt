@@ -1,0 +1,21 @@
+# Kiro CLI run 1 (2026-11-22): kiro-cli 3.5.0, model claude-haiku-5.5, --trust-tools=fs_read,execute_bash
+# Result: blocked. 'execute_bash' is not the CLI's shell tool name, so every command was denied.
+
+[tool] Running: cd <repo> && bash tools/art/build.sh; echo "EXIT=$?"
+[tool] Running: git status --porcelain public/art; echo "---DIFFSTAT---"; git diff --stat public/art; echo "---TAG---"; git rev-parse --verify v8 2>&1
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[tool] status: Failed: Running: cd <repo> && bash tools/art/build.sh; echo "EXIT=$?"
+[tool] status: Failed: Running: git status --porcelain public/art; echo "---DIFFSTAT---"; git diff --stat public/art; echo "---TAG---"; git rev-parse --verify v8 2>&1
+[tool] Running: bash tools/art/build.sh; echo "EXIT=$?"
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[tool] status: Failed: Running: bash tools/art/build.sh; echo "EXIT=$?"
+I could not verify reproducibility. Every shell call failed with "tool permission approval is not supported in non-interactive mode," so none of the commands ran.
+
+Commands attempted (all blocked before execution):
+- `bash tools/art/build.sh` (run three times, once with `cd` and `echo EXIT=$?`, twice without)
+- `git status --porcelain public/art`
+- `git diff --stat public/art`
+- `git rev-parse --verify v8`
+
+To finish this, restart the session with `--trust-all-tools`, or approve shell use interactively. I did not edit, create, or delete any file.
