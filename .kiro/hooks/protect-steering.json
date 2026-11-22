@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Ask before changing steering docs",
+      "trigger": "PreToolUse",
+      "description": "The owner's rule: steering docs in .kiro/steering/ must not be changed without asking first. This hook asks for confirmation whenever a file tool targets that folder.",
+      "matcher": "fs_write|str_replace|fs_append|delete_file|semantic_rename|smart_relocate",
+      "action": {
+        "type": "command",
+        "command": "if grep -q '\\.kiro/steering/'; then printf '%s' '{\"hookSpecificOutput\":{\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"This changes a steering doc. The owner requires asking before any steering change.\"}}'; fi; exit 0",
+        "timeout": 10
+      }
+    }
+  ]
+}

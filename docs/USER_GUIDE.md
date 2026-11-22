@@ -42,6 +42,19 @@ address; you then start holding every item and the doors open as you walk up to 
 If the house is too dark or too bright on your screen, add `?light=1.5` (brighter) or `?light=0.7`
 (darker) to the address.
 
+Other optional address switches, for looking at a room quickly or taking screenshots:
+
+| Switch | Effect |
+|---|---|
+| `?room=ballroom` | Start in the middle of that room (foyer, library, study, kitchen, cellar, ballroom, attic) |
+| `?yaw=90` | Start looking that way, in degrees: 0 is north, 90 is west, 180 is south, 270 is east |
+| `?pitch=-10` | Start looking up or down, in degrees |
+| `?clean=1` | Hide the on-screen text |
+| `?items=all` | Start holding every item |
+| `?light=1.5` | Scale all light |
+
+Combine them with `&`, for example `?room=cellar&yaw=0&clean=1`.
+
 ## 5. Run it from source
 
 Requirements: Node.js 20 or newer.

@@ -1,6 +1,6 @@
 import { createGame, move } from './game/game';
-import { openDoorways, resolveMovement, roomAt } from './game/layout';
-import { ITEM_IDS } from './game/manor';
+import { openDoorways, resolveMovement, ROOM_RECTS, roomAt } from './game/layout';
+import { ITEM_IDS, ROOM_IDS, type RoomId } from './game/manor';
 import { createFirstPersonControls } from './render/controls';
 import { createLighting } from './render/lights';
 import { createManor } from './render/manor';
@@ -22,6 +22,19 @@ if (new URLSearchParams(window.location.search).get('items') === 'all') {
   game = { ...game, inventory: [...ITEM_IDS] };
 }
 manor.setHeldItems(game.inventory);
+
+// Testing aids, all optional in the address:
+//   ?room=ballroom   start in the middle of that room
+//   ?yaw=90&pitch=0  start looking that way (degrees; 0 = north, 90 = west)
+//   ?clean=1         hide the on-screen text, for screenshots
+const params = new URLSearchParams(window.location.search);
+const wantedRoom = params.get('room') as RoomId | null;
+if (wantedRoom && (ROOM_IDS as readonly string[]).includes(wantedRoom)) {
+  const r = ROOM_RECTS[wantedRoom];
+  ctx.camera.position.x = (r.minX + r.maxX) / 2;
+  ctx.camera.position.z = (r.minZ + r.maxZ) / 2;
+  game = { ...game, room: wantedRoom };
+}
 
 const lighting = createLighting(ctx.scene, ctx.camera);
 lighting.setLantern(game.inventory.includes('lantern'));
@@ -62,6 +75,16 @@ const controls = createFirstPersonControls(
   // Walls and locked doors decide where you can stand.
   (from, to) => resolveMovement(from, to, openDoorways(game.inventory)),
 );
+
+if (params.has('yaw') || params.has('pitch')) {
+  const yaw = Number(params.get('yaw'));
+  const pitch = Number(params.get('pitch'));
+  controls.setLook(Number.isFinite(yaw) ? yaw : 0, Number.isFinite(pitch) ? pitch : 0);
+}
+if (params.get('clean') === '1') {
+  prompt.style.display = 'none';
+  roomLabel.style.display = 'none';
+}
 
 let last = performance.now();
 function frame(now: number) {

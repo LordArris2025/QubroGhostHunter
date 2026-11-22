@@ -121,3 +121,44 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
   - The darkness was my mistake: in v2 I said lighting was a later task, but a house that cannot be seen is not a usable build. I should have added a basic light with the geometry.
   - There are about ten lights. That is fine on a desktop GPU, but it is not measured yet (task 14). I did not turn lights on and off per room, because changing the number of lights makes Three.js recompile shaders and causes a hitch.
   - Task 6 says the lantern affects sanity. That rule already exists in `sanity.ts`; it will only show when time runs in task 12.
+
+## v5: Kiro automation (not a numbered task)
+- **Asked:** How to score on the "Technological Implementation" criterion (variety and skill in using Kiro). Then: do all of it.
+- **Files:** `.kiro/hooks/` (4 hooks), `.kiro/agents/docs-keeper.md` (made by the custom agent creator), `docs/TRACEABILITY.md`, `docs/KIRO_USAGE.md` (rewritten), `tasks.md`, JUDGES, COMPLIANCE, `docs/README.md`, CHANGELOG.
+- **Hard:** A PreToolUse hook cannot filter by file path in its matcher (it matches the tool name), so the steering guard is a small command that reads the hook input and answers "ask" only when the text contains `.kiro/steering/`. I tested that command with simulated input; I could not test it inside a live hook run, because new hooks only start with a new session. The hook for docs used to point at the owner's zip tool; that tool is not in the public repo, so the prompt now says "if it exists".
+- **Disagreed / notes:**
+  - I did not add an MCP server. A screenshot MCP would help (the agent cannot see the screen), but it adds a dependency, so it waits for the owner's decision. Adding MCP or powers only to look busy would not be honest.
+  - The `docs-keeper` agent was created but not run, and the creator reported that its tool permissions cannot be limited by path, so the limits live in its prompt. The model id in it was not checked against the owner's Kiro build.
+  - The traceability table marks audio, HUD, notes and menus as planned rather than leaving them out.
+
+## v6: testing aids and a texture seam fix
+- **Asked:** On the question of a browser MCP: do the free option first (B: a `?room=` switch for screenshots of every room), and discuss MCP again at the very end, after everything else is done.
+- **Files:** `src/main.ts`, `src/render/controls.ts`, `src/render/manor.ts`, CHANGELOG, USER_GUIDE, ARCHITECTURE, owner guide.
+- **Hard:** The screenshots found a real defect I could not have seen before: a horizontal line across the walls where the texture tiles joined (the stains were clipped at the tile edge). The fix draws each stain nine times, shifted by one tile each way, so it wraps. Verified on a second screenshot.
+- **Disagreed / notes:**
+  - The MCP discussion is parked until the end of the project, as the owner decided.
+  - The screenshots use software rendering (SwiftShader), so colours may differ a little on a real GPU. `?light=` is there for tuning on the owner's screen.
+  - Only three rooms were screenshotted (library, cellar, ballroom). The others have not been looked at yet.
+
+## v7: design planning material (not a numbered task)
+- **Asked:** After the owner was not satisfied with the empty, box-like manor, research a stronger direction (gothic mansion, Malaysian ghosts), prepare a full plan with images for approval as a PDF, and prepare a handoff so a stronger art model (GPT 5.6 Sol) can improve the concept SVGs, with the agent then rebuilding the game with the result.
+- **Files:** none in the repository changed except `CHANGELOG.md` and `package.json`. Private material was added under `owner/` (not on GitHub): the art brief and the reference SVGs. The 18-page PDF and its sources were saved in the owner's Downloads folder.
+- **Hard:** The concept images were drawn as code (SVG), then checked by rendering them: two defects were found and fixed (labels overlapping figures; a ghost's head cut off by its card). The first drawing of the pontianak looked like a hooded cloak, so the head and hair were redrawn. The concept SVGs are scene illustrations with captions baked in, so they cannot be used directly as game sprites; the art brief therefore asks for game-ready files (transparent background, no text, eyes as a separate file).
+- **Disagreed / notes:**
+  - Research notes: the Addams Family style was used only as a mood reference. Names, characters, music and set designs are protected, so only the public architectural styles (Second Empire, Gothic Revival) are used.
+  - Folklore sources are monster databases and wikis, not academic work, and the planned capture conditions for some ghosts (for example the orang minyak) are the project's own design, labelled as such in the plan.
+  - I could not choose the art model myself; the owner picks it in the model list. The brief asks for one sample first, to control the 4.4x credit cost.
+  - Version numbers in the plan will shift by one because this planning step took v7.
+## v8: original art and the code that generates it (not a numbered task)
+- **Asked:** Make game-ready art from the approved concept (six Malaysian folklore ghosts, five prologue backdrops, room props, six gadget icons): realistic in mood, traditional costumes, a scarier house. Show each group to the owner as a review PDF and wait for approval before moving on. Then make the generators public so judges can see that the art is code made with Kiro.
+- **Files:** `tools/art/` (13 generators, two shared helper modules, `build.sh`, `render.sh`), `public/art/` (25 SVG files and `manifest.json`), CHANGELOG, README, CREDITS, ARCHITECTURE (new section 5a), KIRO_USAGE, TRACEABILITY, JUDGES, COMPLIANCE, `docs/README.md`. No game code changed.
+- **Hard:**
+  - The agent cannot see a screen, so every asset was rendered to PNG with headless Chrome and the agent read the image, listed defects and fixed the code. Each asset took three rounds or more (the lane backdrop took five).
+  - Defects found this way: a manor tower finial that read as a cross (removed; steering forbids religious symbols), stone joints round a window arch that read as twigs, window tracery drawn with a closed path so a bar ran across the glass, a phone beam cut off at the icon edge, and a review page whose icon row wrapped.
+  - Long file writes were sometimes lost when a turn was interrupted, so generators were written in chunks of about 50 lines and re-read before trusting them.
+  - After moving the scripts, a full rebuild was compared by hash with the approved files: 24 of 25 matched. The manor backdrop came out 18 bytes smaller and looked identical side by side; the likely cause is a shared helper edited after the manor was approved (not proven). Two rebuilds in a row are now identical.
+- **Disagreed / notes:**
+  - The art is stylised vector illustration, not photorealistic; the review PDFs said so each time. Icons are deliberately simpler, so they read at HUD size.
+  - The generators first lived in the private `owner/` folder. They were moved to `tools/art/` because they are the evidence that the art is original and made with Kiro; the Malay review builders stay private.
+  - The art is not used by the game yet. Wiring it in waits for the owner to approve the 14 design decisions in the plan, and then a rewrite of the spec.
+  - Models: Claude Opus for ghosts and props, Kimi K3 for the backdrops.

@@ -7,6 +7,8 @@ const MAX_PITCH = Math.PI / 2 - 0.05;
 export interface FirstPersonControls {
   /** Advances movement by dt seconds. */
   update(dt: number): void;
+  /** Turns the view, in degrees. Used for the `?yaw=` testing aid. 0 faces north (-z), 90 faces west. */
+  setLook(yawDegrees: number, pitchDegrees?: number): void;
   readonly isLocked: boolean;
 }
 
@@ -52,6 +54,10 @@ export function createFirstPersonControls(
   return {
     get isLocked() {
       return locked;
+    },
+    setLook(yawDegrees, pitchDegrees = 0) {
+      yaw = (yawDegrees * Math.PI) / 180;
+      pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, (pitchDegrees * Math.PI) / 180));
     },
     update(dt) {
       camera.rotation.set(pitch, yaw, 0);

@@ -92,11 +92,19 @@ function stains(ctx: CanvasRenderingContext2D, s: number, r: Rng, count: number,
     const x = r.next() * s;
     const y = r.next() * s;
     const rad = 16 + r.next() * 60;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
-    g.addColorStop(0, `rgba(0,0,0,${strength})`);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    // Draw the stain again shifted by one tile each way, so it wraps round the edges.
+    // Without this, the texture has a visible seam where one tile meets the next.
+    for (const dx of [-s, 0, s]) {
+      for (const dy of [-s, 0, s]) {
+        const cx = x + dx;
+        const cy = y + dy;
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+        g.addColorStop(0, `rgba(0,0,0,${strength})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+      }
+    }
   }
 }
 

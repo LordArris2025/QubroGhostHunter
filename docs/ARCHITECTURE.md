@@ -1,6 +1,6 @@
 # Architecture
 
-Status: matches the code as of v4 (2026-11-21). Parts that are not built are marked **Planned**.
+Status: matches the code as of v8 (2026-11-22). Parts that are not built are marked **Planned**.
 
 ## 1. Overview
 
@@ -129,6 +129,41 @@ cause a burst of moves. All randomness comes from the seeded RNG, so a run is re
   gentle, never goes to black, and drops to a quarter when the browser asks for reduced motion.
   There are about ten lights, which is fine on a desktop GPU but is measured in task 14.
 
+## 5a. Art pipeline (v8)
+
+All art is code. `tools/art/` holds seeded Python generators (standard library only) that write
+SVG files to `public/art/`. Nothing is drawn by hand and no stock art is used.
+
+```mermaid
+flowchart LR
+  Gen["tools/art/*.py<br/>seeded generators"] --> SVG["public/art/*.svg<br/>25 files"]
+  Gen --> Man["public/art/manifest.json<br/>anchors, sizes, mounting"]
+  SVG --> Prev["tools/art/render.sh<br/>headless Chrome PNG"]
+  Prev --> Review["owner review rounds<br/>rev2 to rev5"]
+  SVG -. Planned .-> Game["src/render/<br/>sprites and backdrops"]
+```
+
+| File | Makes |
+|---|---|
+| `common.py` | Shared helpers: number formatting, smooth paths, tapered tubes, eye layers, `write()` |
+| `common_scene.py` | Scenery helpers for 1920 × 1080 backdrops: sky, stars, moon, fog bands, clouds, trees, Malay gravestones (batu nisan), red eye pairs |
+| `pontianak.py`, `toyol.py`, `penanggal.py`, `hantu_air.py`, `jiangshi.py`, `orang_minyak.py` | The six ghosts (1024 × 1536) plus a separate `-eyes.svg` glow layer for five of them |
+| `backdrop_*.py` | Five prologue backdrops: lane, moon, gate, door, manor |
+| `props.py` | Corner cobweb, faceless portrait, gothic moon window |
+| `icons.py` | Six gadget icons (256 × 256) |
+| `build.sh` | Runs every generator. Two runs give byte-identical files |
+| `render.sh` | Renders one asset to a PNG in `/tmp` for checking |
+
+- **Deterministic:** each generator seeds its own `random.Random`, so the same code always gives
+  the same file. Changing art means changing code, which shows up in a normal diff.
+- **Manifest:** `manifest.json` gives the game the points it needs without guessing: a ghost's
+  feet or anchor point, eye centre and world height; the moon centre and candle flame of the
+  window; where props are mounted. Coordinates are SVG viewBox units, origin top-left.
+- **Respect rules** (from the steering docs) are checked at review: no pocong, no religious
+  symbols, no gore, no toyol face or baby body. A tower finial that looked like a cross was
+  replaced with a plain rod.
+- **Not wired in yet.** The game does not load these files yet. That comes in the next versions.
+
 ## 6. Build, test and deploy
 
 | Step | Command | Notes |
@@ -155,7 +190,8 @@ cause a burst of moves. All randomness comes from the seeded RNG, so a run is re
 - Only the walls and doors stop the player. Furniture and portraits are decoration and have no
   collision yet, so they are kept shallow and against the walls.
 - Items cannot be picked up yet (task 8), so locked doors cannot be opened in normal play.
-  `?items=all` in the address starts with every item, as a testing aid.
+  `?items=all` in the address starts with every item, as a testing aid. `?room=`, `?yaw=`, `?pitch=` and `?clean=1` start in a
+  chosen room and view without text, which is how each room is checked with a headless screenshot.
 - Light levels were set from calculation and one headless screenshot, not tuned on a real display.
   If it is too dark or too bright, use `?light=` and tell the maintainer the value that looks right.
 - The flashlight does not yet affect the game state (the `lit` input of `tick`); that comes with task 12.

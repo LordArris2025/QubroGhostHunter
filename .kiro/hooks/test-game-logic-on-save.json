@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run the tests when game logic is saved",
+      "trigger": "PostFileSave",
+      "description": "src/game/ is the pure logic with the property-based tests. Saving a file there runs the tests at once.",
+      "matcher": "src/game/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npm test --silent",
+        "timeout": 120
+      }
+    }
+  ]
+}

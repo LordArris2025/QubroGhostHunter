@@ -15,9 +15,11 @@ Qubro Ghost Hunter is released under the [MIT License](LICENSE). All the librari
 
 ## Assets
 
-No third-party art or audio yet. Sound is synthesized with the Web Audio API.
-Add any fonts, textures or samples here with author, source URL and license.
+- **Art (`public/art/`, 25 SVG files):** original vector art made for this project, under the same MIT License. Nothing was drawn by hand or taken from a stock or CC0 library. The Kiro agent (Claude models) wrote seeded Python generators in [`tools/art/`](tools/art/), and `bash tools/art/build.sh` rebuilds every file byte for byte. The owner reviewed and approved each asset.
+- The ghosts come from Malaysian and regional folklore (pontianak, toyol, penanggal, hantu air, jiangshi, orang minyak). These are public traditions; the designs are our own. The Addams Family style was only a mood reference: no names, characters or designs from it are used.
+- No third-party audio. Sound is synthesized with the Web Audio API.
+- Add any future fonts, textures or samples here with author, source URL and license.
 
 ## Tools
 
-Built with [Kiro](https://kiro.dev/).
+Built with [Kiro](https://kiro.dev/). The art generators use only the Python 3 standard library; previews use headless Google Chrome.

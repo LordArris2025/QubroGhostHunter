@@ -1,65 +1,109 @@
 # How Kiro was used
 
-Write-up for the Kiroween 2026 submission form. It follows the questions in the rules.
-It states what was used and what was not. Update it after every task (see
-[kiro-log.md](kiro-log.md) for the raw per-task record).
+Write-up for the Kiroween 2026 submission form. It follows the questions in the rules and states
+what was used and what was not. Update it after every change (the per-task record is in
+[kiro-log.md](kiro-log.md)).
 
-Status: 2026-11-21, after tasks 1, 2, 2b, 2c and 3.
+Status: v8, 2026-11-22.
 
 ## Which Kiro apps
 
-Kiro IDE only. The CLI, Web and Crew were not tried.
+Kiro IDE only so far. The CLI is planned for v9 (a real task, recorded honestly). Web and Crew were not tried.
 
 ## Spec-driven development
 
 The spec lives in `.kiro/specs/qubro-ghost-hunter/`:
 
-- `requirements.md`: EARS requirements (R1 to R10), each testable.
-- `design.md`: architecture, manor graph, ghost and sanity rules, test strategy.
-- `tasks.md`: ordered tasks (1, 2, 2b, 2c, 3 to 15, optional 16, 17) that reference requirements.
+- `requirements.md`: EARS requirements R1 to R10, each testable.
+- `design.md`: architecture, manor graph, ghost and sanity rules, audio design, test strategy.
+- `tasks.md`: ordered tasks (1 to 17) with a "Definition of done" that every task follows.
+- [TRACEABILITY.md](TRACEABILITY.md): each requirement mapped to the module that implements it and the test that checks it.
 
-How it helped: the pure-logic modules were written against the requirements, and the
-property tests check the same rules. Writing the rules first exposed one mismatch (the design
-said sanity restores when the ghost is not in the room, the requirement said it drains when
-adjacent). It was fixed in the design before more code was built on it.
-Comparison with vibe coding: not measured. We did not build the same feature both ways.
+How it helped: the pure-logic modules were written against the requirements and the property tests
+check the same rules. Writing the rules first exposed a mismatch (the design said sanity restores
+when the ghost is not in the room, the requirement said it drains when adjacent); it was fixed in
+the design before more code was built on it. A later request (echoing, positioned sound) went into
+the requirements (R7.4 to R7.7) and the design before any audio code. Comparison with vibe coding:
+not measured. We did not build the same feature both ways.
 
 ## Steering docs
 
 `.kiro/steering/` has four files: `product.md`, `tech.md`, `structure.md`,
-`style-and-atmosphere.md`. They are always included. Strategy that mattered most: rules that
-can be checked. `tech.md` says `src/game/` must stay pure, and ESLint enforces it, so the
-rule is not only advice to the agent. `tech.md` also says to ask before adding a dependency
-and not to edit steering without asking.
-
-## Property-based testing (fast-check)
-
-Used for: sanity range, manor solvability, ghost moves, determinism by seed, inventory
-duplicates, conservation of items and "finished runs never change" under random action
-sequences.
-Did it catch bugs the unit tests would miss? **Not so far.** The one failing test in this
-build was a mistake in a scripted test, not in the rules. The property tests did give
-confidence that the invariants hold over random inputs. The v2 walking and collision property
-(the player always stays on walkable floor and changes room only through an open doorway) also
-passed on its first run, so it has not found a bug either. We will update this section if PBT
-finds a real bug later.
+`style-and-atmosphere.md`. They are always included. The strategy that mattered most was rules
+that can be checked: `tech.md` says `src/game/` must stay pure, and ESLint enforces it. `tech.md`
+also says to ask before adding a dependency. The `style-and-atmosphere.md` rules (scarce warm
+light, cool blue only from the moon, no strobing, reduced motion) shaped the lighting code.
 
 ## Agent hooks
 
-Not used yet.
+Four hooks in `.kiro/hooks/`, created with Kiro's hook tool:
 
-## Custom agents, MCP, Kiro powers
+| Hook | Trigger | What it does |
+|---|---|---|
+| `protect-steering` | PreToolUse on file-writing tools | Asks for confirmation when a tool targets `.kiro/steering/`. Enforces the owner's rule "never change steering without asking" |
+| `post-task-checks` | PostTaskExec | Runs typecheck, lint and tests after a task |
+| `post-task-docs` | PostTaskExec (agent) | Reminds the agent of the Definition of done: new whole version, changelog, all affected documents |
+| `test-game-logic-on-save` | PostFileSave on `src/game/*.ts` | Runs the tests when game logic is saved |
 
-Not used yet. Sub-agents (context gatherer and others) were not needed for this size of code.
+Honest status: the hooks were added late in the build (v5) and become active when a new session
+starts, so they have not yet run in a live session. The command in `protect-steering` was tested
+by hand with simulated input (it prints the "ask" decision for a steering path and nothing for
+other paths). We will update this section with real results.
 
-## Kiro as a working process
+## Custom agents
 
-- Per-task log in `docs/kiro-log.md`: what was asked, files changed, what was hard, what the
-  agent disagreed with.
-- Documentation (architecture, compliance, judges page, changelog) is updated with each change.
-- `npm run check:submission` checks the Kiroween rules that can be checked by script.
+One custom agent, `docs-keeper` (`.kiro/agents/docs-keeper.md`), made with Kiro's custom agent
+creator. It keeps the documents in step after a change, uses a small, cheap model to save credits,
+and has a prompt that forbids touching source code, steering and the private owner folder.
+Honest status: created in v5 and not yet run. The tool permissions cannot be limited by path, so
+the limits are enforced by its prompt, not by Kiro.
+
+## Generated art: the agent writes code that draws
+
+All 25 art files in `public/art/` (six ghosts, five backdrops, three props, six icons) were made
+by the Kiro agent writing seeded Python generators in `tools/art/`, not by an image model and not
+from stock art. The loop for each asset:
+
+1. The agent writes or changes the generator, runs it, and renders a PNG with headless Chrome (`tools/art/render.sh`).
+2. The agent looks at the image itself (it can read PNGs), names the defects, and fixes the code. Each asset had at least three rounds; the lane backdrop had five.
+3. The agent builds a review PDF (new art next to the concept sketch, honest notes on what is still weak) and the owner approves or asks for changes.
+
+Examples of defects the agent caught in its own renders: a tower finial that read as a cross
+(removed, because the steering rules forbid religious symbols), stone joints that read as twigs,
+window tracery that stuck out past the glass, a review page whose icon row wrapped.
+Because the generators are seeded, `bash tools/art/build.sh` rebuilds every file byte for byte;
+this was checked when the scripts moved to `tools/art/` in v8 (24 of 25 files identical, and
+one, the manor backdrop, came out 18 bytes smaller with no visible difference side by side.
+The likely cause is a shared helper edited after that file was approved; this was not proven). Different models were used per stage: Claude Opus for ghosts and props,
+Kimi K3 for the backdrops.
+
+## MCP and Kiro powers
+
+Not used. We did not find a need that justified one. A browser or screenshot MCP is under
+consideration, because the agent cannot see the screen; it would add a dependency, so the owner
+decides. Until then, visual checks use headless Chrome screenshots that the agent takes and reads itself (game rooms via `?room=`, art via `tools/art/render.sh`).
+
+## Property-based testing (fast-check)
+
+Used for: sanity range, manor solvability, ghost moves, determinism by seed, inventory duplicates,
+conservation of items, "finished runs never change" under random action sequences, and (v2) walking
+and collision: the player always stays on walkable floor and changes room only through an open doorway.
+Did it catch bugs the unit tests would miss? **Not so far.** The one failing test in this build was
+a mistake in a scripted test, not in the rules, and the v2 walking property passed on its first
+run. The property tests did give confidence that the invariants hold over random inputs. We will
+update this section if PBT finds a real bug later.
+
+## Working process
+
+- Per-task log in `docs/kiro-log.md`: what was asked, files changed, what was hard, what the agent disagreed with.
+- Every change gets a whole version number and a changelog entry; documents are updated in the same pass.
+- Models: a stronger model for building features, a small model for documentation work.
+- `npm run check:submission` checks the Kiroween rules that a script can check.
+- A lesson from the log: several interrupted turns lost edits without a warning, so files are re-read before trusting an earlier message.
 
 ## Gaps to close before submitting
 
-Decide whether to add one or two real uses of hooks, MCP or powers. Only add them if they
-help the build. Do not describe features that were not used.
+- Run the hooks and the `docs-keeper` agent in a real session and record the result here.
+- Use the Kiro CLI for a real task (v9) and record what happened.
+- Decide on a browser MCP.
+- Do not describe features that were not used.

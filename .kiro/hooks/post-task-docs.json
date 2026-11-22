@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Keep the documents in step after a task",
+      "trigger": "PostTaskExec",
+      "description": "Turns the \"Definition of done\" in tasks.md into an automatic reminder: new whole version number, changelog, and every affected document.",
+      "action": {
+        "type": "agent",
+        "prompt": "A task was just completed. Follow the \"Definition of done\" in .kiro/specs/qubro-ghost-hunter/tasks.md: bump the whole version number (npm version major --no-git-tag-version), add a matching top entry \"## vN (date, summary)\" to CHANGELOG.md, update every affected document (README, JUDGES, COMPLIANCE, docs/ARCHITECTURE.md, docs/USER_GUIDE.md, docs/KIRO_USAGE.md, docs/kiro-log.md, CREDITS.md, docs/DEVPOST_SUBMISSION.md), run npm run check:submission, and only then, if the owner's local backup tool exists (it is not part of the repository), make the backup zip as the very last step. Write in English. Only claim what is built. Do not edit .kiro/steering/ without asking the owner."
+      }
+    }
+  ]
+}

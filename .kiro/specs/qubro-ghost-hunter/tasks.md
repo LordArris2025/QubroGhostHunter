@@ -12,6 +12,8 @@
    - `COMPLIANCE.md` (status of any rule the task touches) and `CREDITS.md` for new assets, fonts or libraries
    - `docs/DEVPOST_SUBMISSION.md` if the feature list changed
 4. Run `npm run check:submission` and note any new FAIL.
+   These steps are backed by the hooks in `.kiro/hooks/` and by the `docs-keeper` agent in
+   `.kiro/agents/`. Keep `docs/TRACEABILITY.md` up to date when a requirement is built.
 5. Every change gets the next whole version number (v1, v2, v3 ...): bump `package.json`
    (`npm version major --no-git-tag-version`), add a matching top entry `## vN (date, summary)` to
    `CHANGELOG.md`, update the documents, then make the backup zip. Nothing is edited after the zip.

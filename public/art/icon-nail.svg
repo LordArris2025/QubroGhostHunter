@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="drop" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="3" result="s"/>
+    <feComponentTransfer in="s" result="s2"><feFuncA type="linear" slope=".7"/></feComponentTransfer>
+    <feMerge><feMergeNode in="s2"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="rust" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 .45  0 0 0 0 .2  0 0 0 0 .08  1.6 0 0 0 -.75" result="r"/>
+    <feComposite in="r" in2="SourceGraphic" operator="in" result="ri"/>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="ri"/></feMerge>
+  </filter>
+</defs><g filter="url(#drop)"><g transform="rotate(40 128 132)"><path d="M114,46 L142,46 L139,196 L128,240 L117,196 Z" fill="#3a3c44" stroke="#05060a" stroke-width="6" stroke-linejoin="round"/><path d="M114,46 L142,46 L139,196 L128,240 L117,196 Z" fill="#4a4c56" filter="url(#rust)"/><path d="M128,52 L128,200 L128,236" stroke="#8a8e9c" stroke-width="2" opacity=".6"/><path d="M117,56 L119,194" stroke="#1a1b20" stroke-width="3" opacity=".6"/><path d="M116,78 l24,-2" stroke="#202228" stroke-width="2" opacity=".55"/><path d="M116,104 l24,-2" stroke="#202228" stroke-width="2" opacity=".55"/><path d="M116,132 l24,-2" stroke="#202228" stroke-width="2" opacity=".55"/><path d="M116,160 l24,-2" stroke="#202228" stroke-width="2" opacity=".55"/><path d="M90,48 Q90,26 128,24 Q166,26 166,48 Q128,58 90,48 Z" fill="#45474f" stroke="#05060a" stroke-width="6" stroke-linejoin="round"/><path d="M90,48 Q90,26 128,24 Q166,26 166,48 Q128,58 90,48 Z" fill="#555761" filter="url(#rust)"/><path d="M104,34 L128,42 L152,34 M128,42 L128,28" stroke="#9a9eac" stroke-width="2" fill="none" opacity=".55"/></g></g></svg>

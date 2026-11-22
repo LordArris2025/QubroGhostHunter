@@ -5,7 +5,9 @@
 | [../README.md](../README.md) | Overview, run instructions |
 | [../JUDGES.md](../JUDGES.md) | One page for judges: links, criteria, honest status |
 | [../COMPLIANCE.md](../COMPLIANCE.md) | Kiroween 2026 rule to evidence table and pre-submit checklist |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Modules, manor, game rules, rendering, build and deploy |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Modules, manor, game rules, rendering, art pipeline, build and deploy |
+| [../tools/art/](../tools/art/) | Seeded generators for all art in `public/art/` (`bash tools/art/build.sh`) |
+| [TRACEABILITY.md](TRACEABILITY.md) | Each requirement mapped to code and tests |
 | [USER_GUIDE.md](USER_GUIDE.md) | How to run and play |
 | [KIRO_USAGE.md](KIRO_USAGE.md) | How Kiro was used (write-up for the form) |
 | [kiro-log.md](kiro-log.md) | Per-task log |
