@@ -1,6 +1,6 @@
 # Architecture
 
-Status: matches the code as of v17 (2026-11-22). Parts that are not built are marked **Planned**.
+Status: matches the code as of v18 (2026-11-22). Parts that are not built are marked **Planned**.
 
 **Note (v11):** the spec was rewritten for the approved new design (see
 [design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built

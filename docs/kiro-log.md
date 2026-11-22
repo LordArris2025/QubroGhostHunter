@@ -264,3 +264,9 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Not tested yet:** the push, and `git-update.sh check`. v17 is the first version to go through the whole flow with the zip made last.
 - **Memory across models:** the owner's rules were written to `~/.kiro/steering/owner-rules.md`. It appeared in the session as an injected rule right after it was created. Whether every model obeys it is not guaranteed.
 - **Hooks:** none shown to fire (the IDE log has only the session-start load). `protect-steering` did not block in v15. v17 has no spec task and no `src/game/` change.
+## v18: small README edit to test the release flow (not a numbered task)
+- **Asked:** edit the README a little and make v18, so the owner can test the flow himself.
+- **Files:** README (one sentence in the status), CHANGELOG, JUDGES, ARCHITECTURE, TRACEABILITY, USER_GUIDE, KIRO_USAGE, `docs/kiro-log.md`, `package.json` (18.0.0). No game code, steering or hook files changed.
+- **Also:** after v17 the owner pointed out that `git-update.sh --no-push` still committed and tagged, so it was not a dry run. He was right. I changed `owner/git-update.sh` (the old one is `owner/git-update.sh.before-dryrun-fix`; not on GitHub): `--dry-run` and `--no-push` now do every check and then undo the staging, with no commit, tag or push. This was not run end to end yet: it needs a version without a tag, so v18 is its first real test (done by the owner, not by the agent).
+- **Process:** conda env `UltraHunter2026` for every command, version bump, documents, `check:submission`, zip last with `release.sh`. I did not run `git-update.sh` or push.
+- **Hooks:** none shown to fire (the IDE log has only the session-start load).

@@ -4,6 +4,10 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v18 (2026-11-22, small README edit, to test the release flow end to end)
+- README: one sentence added to the status saying that v17 and v18 changed only the release process and documents, and that no game code changed since v16 (task 7).
+- The owner's `owner/git-update.sh` now has a real dry run (`--dry-run`, same as `--no-push`): all checks, no commit, no tag, no push. v18 is the first version to be tried with it.
+- Docs: README, kiro-log, KIRO_USAGE, and the status lines. No game code, steering or hook files changed.
 ## v17 (2026-11-22, release flow: zip first, GitHub update reads the zip)
 - Owner tooling (not on GitHub): `owner/git-update.sh` was rewritten at the owner's request. The zip of the version must exist first. The commit content is read from the zip, not from the working folder, and `owner/` is removed from that copy so it never reaches git. It also checks that the zip's `package.json` and `CHANGELOG` match the version, and that the folder equals the zip (except `owner/`). The old script is kept as `owner/git-update.sh.before-zip-rewrite`.
 - v16 was committed and tagged locally with the new script (`--no-push`) but not pushed. v17 is made to test the whole flow end to end.

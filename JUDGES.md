@@ -9,7 +9,7 @@
 | Rule-by-rule evidence | [COMPLIANCE.md](COMPLIANCE.md) |
 | How Kiro was used | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) and [docs/kiro-log.md](docs/kiro-log.md) |
 
-**Honest status (updated 2026-11-22, v17):** the project is early. v11 rewrote the steering docs and the spec
+**Honest status (updated 2026-11-22, v18):** the project is early. v11 rewrote the steering docs and the spec
 (requirements R1 to R23, design, 30 tasks) for the design the owner approved on 2026-11-22; no game code changed, so the
 game below still looks and plays as before: v16 (task 7) moved only the pure model to the new design. v12 and v13 found, from the Kiro IDE log, that the steering-guard hook
 had not been doing the guarding, and fixed it (details in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md)). The pure game logic is built and
@@ -58,7 +58,7 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 
 ## Numbers we measured
 
-- `npm test`: 61 tests in 7 files, all passing (re-run 2026-11-22, v17).
+- `npm test`: 61 tests in 7 files, all passing (re-run 2026-11-22, v18).
 - Steering-guard hook: 5 of 5 simulated cases pass (`bash tools/hooks/test-protect-steering.sh`, 2026-11-22). **Live test in a new session (v15) failed: a shell command and a file edit naming `.kiro/steering/` were not blocked, and the Kiro IDE log shows no hook running.** The hook is not a working guard at present.
 - Frame rate (2026-11-22, v10): 60 fps, the display's cap, in the foyer, library, ballroom and cellar on a
   MacBook Air M1 in Chrome (1280 × 573 at pixel ratio 2, dev server). 300 frames in 5 s per room,

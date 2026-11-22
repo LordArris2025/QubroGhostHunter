@@ -4,7 +4,7 @@ Write-up for the Kiroween 2026 submission form. It follows the questions in the 
 what was used and what was not. Update it after every change (the per-task record is in
 [kiro-log.md](kiro-log.md)).
 
-Status: v17, 2026-11-22.
+Status: v18, 2026-11-22.
 
 ## Which Kiro apps
 
