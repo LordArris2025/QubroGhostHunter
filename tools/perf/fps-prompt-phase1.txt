@@ -1,0 +1,23 @@
+Task: measure the frame rate of the game running at http://localhost:4173/QubroGhostHunter/ (a production build, phase 1: the walk outside the manor) using the chrome-devtools MCP tools. Do not edit, create or delete any file.
+
+For each z in this order: 44 (the lane start), 20 (the lane), 4 (by the gate), -15 (the yard by the door)
+1. Open http://localhost:4173/QubroGhostHunter/?skip=1&z=<z> (navigate the same page; use new_page only for the first one).
+2. Run this function with evaluate_script and keep the returned JSON exactly:
+
+async () => {
+  await new Promise(r => setTimeout(r, 2000));
+  const t0 = performance.now(); let last = t0; const d = [];
+  await new Promise(res => { function f(t) { d.push(t - last); last = t; if (t - t0 < 5000) requestAnimationFrame(f); else res(); } requestAnimationFrame(f); });
+  d.shift(); d.sort((a, b) => a - b);
+  const gl = document.createElement('canvas').getContext('webgl2');
+  const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+  return { frames: d.length, fps: +(d.length / ((last - t0) / 1000)).toFixed(1),
+    p50ms: +d[Math.floor(d.length * 0.5)].toFixed(2), p95ms: +d[Math.floor(d.length * 0.95)].toFixed(2),
+    maxms: +d[d.length - 1].toFixed(2), visible: document.visibilityState,
+    gpu: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown', dpr: devicePixelRatio, w: innerWidth, h: innerHeight };
+}
+
+3. After the last place, list console messages and report any errors or warnings.
+
+Do not take screenshots or performance traces (they cost credits). Close the page at the end.
+Reply with: one markdown table (z, fps, p50 ms, p95 ms, max ms, visible), then one line with gpu, dpr and size, then the console result. Nothing else.

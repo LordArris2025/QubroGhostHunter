@@ -7,7 +7,7 @@ output is the same every time.
 Run from the project root:
 
 ```sh
-bash tools/art/build.sh                      # rebuild all 25 SVG files
+bash tools/art/build.sh                      # rebuild all 26 SVG files
 python3 tools/art/toyol.py                   # rebuild one asset
 bash tools/art/render.sh toyol               # PNG preview in /tmp (needs Google Chrome)
 bash tools/art/render.sh backdrop-moon       # backdrops render at 1920 x 1080
@@ -20,6 +20,7 @@ bash tools/art/render.sh window-moon 1024x1536   # props at a given size
 | `backdrop_lane.py`, `backdrop_moon.py`, `backdrop_gate.py`, `backdrop_door.py`, `backdrop_manor.py` | Prologue backdrops, 1920 × 1080 |
 | `props.py` | `cobweb-corner.svg`, `portrait-faceless.svg`, `window-moon.svg` |
 | `icons.py` | `icon-phone`, `icon-bottle`, `icon-nail`, `icon-sweets`, `icon-thorn`, `icon-mirror` (256 × 256) |
+| `hand.py` | `hand-phone.svg`, the first-person hand holding the phone (720 × 960), added in v22 for phase 1 |
 | `common.py`, `common_scene.py` | Shared helpers (paths, tubes, eyes, sky, moon, fog, trees, gravestones) |
 
 `public/art/manifest.json` is kept by hand next to the scripts. It records the anchor points the game

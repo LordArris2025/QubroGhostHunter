@@ -14,7 +14,7 @@ Update this at task 30. Everything here must match the final build and the video
 
 ## Description (draft)
 
-Planned description for the v11 spec. Nothing below is shipped until the build says so.
+Planned description for the v11 spec, with phase 1 built in v22. Nothing below is shipped until the build says so. **What is built (v22):** the walk outside the manor: lane, gate, door, fog, moon, a hand with the phone, red eyes, synthesized sound with captions. The rest is phase 2.
 
 Qubro Ghost Hunter is a first-person ghost hunt in the browser. A gothic colonial manor stands beside a
 kampung graveyard, and Malaysian folklore ghosts live in it. You carry a phone and three glass bottles.

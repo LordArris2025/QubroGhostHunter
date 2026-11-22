@@ -1,0 +1,33 @@
+[tool] Running: @chrome-devtools/new_page
+[tool] status: Completed
+[tool] Running: @chrome-devtools/evaluate_script
+[tool] status: Completed
+[tool] Running: @chrome-devtools/navigate_page
+[tool] status: Completed
+[tool] Running: @chrome-devtools/evaluate_script
+[tool] status: Completed
+[tool] Running: @chrome-devtools/navigate_page
+[tool] status: Completed
+[tool] Running: @chrome-devtools/evaluate_script
+[tool] status: Completed
+[tool] Running: @chrome-devtools/navigate_page
+[tool] status: Completed
+[tool] Running: @chrome-devtools/evaluate_script
+[tool] status: Completed
+[tool] Running: @chrome-devtools/list_console_messages
+[tool] status: Completed
+[tool] Running: @chrome-devtools/close_page
+[tool] status: Completed
+| z | fps | p50 ms | p95 ms | max ms | visible |
+|---|---|---|---|---|---|
+| 44 | 58.7 | 16.7 | 17.7 | 17.8 | visible |
+| 20 | 60.0 | 16.7 | 17.6 | 17.8 | visible |
+| 4 | 53.9 | 16.7 | 17.6 | 266.7 | visible |
+| -15 | 59.9 | 16.7 | 17.3 | 17.7 | visible |
+
+GPU: ANGLE (Apple, ANGLE Metal Renderer: Apple M1). DPR: 2. Viewport: 1280×573.
+
+Console: no messages (no errors or warnings).
+
+The page could not be closed because it is the last open page. It is still open at z=-15.
+exit=0

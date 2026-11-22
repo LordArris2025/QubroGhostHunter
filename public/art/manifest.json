@@ -336,6 +336,17 @@
       "transparent": true,
       "gadget": "mirror",
       "notes": "Small hand mirror. Readable at 48-64 px."
+    },
+    {
+      "kind": "overlay",
+      "viewBox": [
+        720,
+        960
+      ],
+      "transparent": true,
+      "file": "hand-phone.svg",
+      "gadget": "phone",
+      "notes": "Phase 1 (v22): the player's right hand holding the phone, seen from behind the screen, sleeve from the lower right. Shown fixed at the lower right of the view; the torch lens is at about (452,197) and the flare is baked in. The beam itself is the game's spot light."
     }
   ]
 }

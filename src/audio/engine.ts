@@ -1,0 +1,418 @@
+import { createRng } from '../game/rng';
+import type { CueId } from './captions';
+
+/**
+ * All sound is synthesized with the Web Audio API; no sound file is shipped (R19.2). The context
+ * starts only after a user gesture (R19.1). A master gain gives volume and mute (R19.3), and a
+ * compressor works as a limiter so nothing is ever loud suddenly (R19.8). Silence is used as a tool:
+ * at the door the wind and insects fade out.
+ */
+export interface AudioEngine {
+  /** Creates and resumes the audio context. Call from a click or key press. */
+  start(): void;
+  readonly started: boolean;
+  readonly muted: boolean;
+  toggleMute(): boolean;
+  setVolume(volume: number): void;
+  /** Plays one cue. Each cue has its own direction in the stereo field. */
+  play(cue: CueId): void;
+  /** One footstep on gravel, quiet. Called by the walk loop. */
+  step(): void;
+  /** Fades the wind and the insects to nothing: the silence before the door. */
+  hush(): void;
+}
+
+const DEFAULT_VOLUME = 0.8;
+
+export function createAudioEngine(): AudioEngine {
+  const AudioCtx: typeof AudioContext | undefined =
+    typeof window !== 'undefined'
+      ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
+      : undefined;
+  let ctx: AudioContext | null = null;
+  let master: GainNode;
+  let reverbSend: GainNode;
+  let wind: GainNode;
+  let insects: GainNode;
+  // The beds go through their own bus, so fading the bus gives true silence (the LFOs keep moving).
+  let windBus: GainNode;
+  let insectBus: GainNode;
+  let dogBus: GainNode;
+  let noise: AudioBuffer;
+  let muted = false;
+  let volume = DEFAULT_VOLUME;
+  let dogTimer: number | undefined;
+  const rng = createRng(777);
+
+  const now = () => (ctx ? ctx.currentTime : 0);
+
+  function noiseSource(): AudioBufferSourceNode {
+    const src = (ctx as AudioContext).createBufferSource();
+    src.buffer = noise;
+    src.loop = true;
+    return src;
+  }
+
+  /** A gain node with an envelope: rises over `attack`, falls to 0 over `release`. */
+  function envelope(t0: number, attack: number, hold: number, release: number, peak: number): GainNode {
+    const g = (ctx as AudioContext).createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(peak, t0 + attack);
+    g.gain.setValueAtTime(peak, t0 + attack + hold);
+    g.gain.linearRampToValueAtTime(0, t0 + attack + hold + release);
+    return g;
+  }
+
+  /** Connects a voice through an optional pan to the master, with an optional send to the reverb. */
+  function out(node: AudioNode, pan: number, wet: number, bus?: AudioNode): void {
+    const c = ctx as AudioContext;
+    let last: AudioNode = node;
+    if (c.createStereoPanner) {
+      const p = c.createStereoPanner();
+      p.pan.value = Math.max(-1, Math.min(1, pan));
+      last.connect(p);
+      last = p;
+    }
+    last.connect(bus ?? master);
+    if (wet > 0) {
+      const s = c.createGain();
+      s.gain.value = wet;
+      last.connect(s);
+      s.connect(reverbSend);
+    }
+  }
+
+  function tone(type: OscillatorType, from: number, to: number, t0: number, length: number): OscillatorNode {
+    const o = (ctx as AudioContext).createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(from, t0);
+    o.frequency.exponentialRampToValueAtTime(Math.max(1, to), t0 + length);
+    o.start(t0);
+    o.stop(t0 + length + 0.05);
+    return o;
+  }
+
+  function burst(t0: number, length: number, low: number, high: number, peak: number, pan: number, wet = 0): void {
+    const c = ctx as AudioContext;
+    const src = noiseSource();
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = high;
+    const hp = c.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = low;
+    const g = envelope(t0, 0.006, length * 0.3, length * 0.7, peak);
+    src.connect(hp);
+    hp.connect(lp);
+    lp.connect(g);
+    out(g, pan, wet);
+    src.start(t0);
+    src.stop(t0 + length + 0.05);
+  }
+
+  function bark(t0: number): void {
+    const c = ctx as AudioContext;
+    const o = tone('sawtooth', 170, 105, t0, 0.15);
+    const bp = c.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 650;
+    bp.Q.value = 1.4;
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1300;
+    const g = envelope(t0, 0.01, 0.05, 0.1, 0.1);
+    o.connect(bp);
+    bp.connect(lp);
+    lp.connect(g);
+    out(g, -0.75, 0.5, dogBus);
+  }
+
+  function barkGroup(): void {
+    if (!ctx) return;
+    const t = now() + 0.05;
+    const n = 2 + Math.floor(rng.next() * 3);
+    for (let i = 0; i < n; i++) bark(t + i * (0.36 + rng.next() * 0.12));
+    dogTimer = window.setTimeout(barkGroup, 4200 + rng.next() * 2600);
+  }
+
+  function reverbImpulse(seconds: number): AudioBuffer {
+    const c = ctx as AudioContext;
+    const len = Math.floor(c.sampleRate * seconds);
+    const buf = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (rng.next() * 2 - 1) * Math.pow(1 - i / len, 3);
+    }
+    return buf;
+  }
+
+  function build(): void {
+    const c = ctx as AudioContext;
+    // Master volume, then a limiter so nothing can be loud suddenly.
+    master = c.createGain();
+    master.gain.value = muted ? 0 : volume;
+    const limiter = c.createDynamicsCompressor();
+    limiter.threshold.value = -10;
+    limiter.knee.value = 6;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.25;
+    master.connect(limiter);
+    limiter.connect(c.destination);
+
+    noise = c.createBuffer(1, c.sampleRate * 3, c.sampleRate);
+    const nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = rng.next() * 2 - 1;
+
+    // A cold, open reverb for the far sounds and a longer one for the hall behind the door.
+    const convolver = c.createConvolver();
+    convolver.buffer = reverbImpulse(2.6);
+    reverbSend = c.createGain();
+    reverbSend.gain.value = 1;
+    const wet = c.createGain();
+    wet.gain.value = 0.5;
+    reverbSend.connect(convolver);
+    convolver.connect(wet);
+    wet.connect(master);
+
+    dogBus = c.createGain();
+    dogBus.gain.value = 1;
+    dogBus.connect(master);
+
+    // Wind: filtered noise whose level and pitch drift slowly.
+    const windSrc = noiseSource();
+    const windBand = c.createBiquadFilter();
+    windBand.type = 'bandpass';
+    windBand.frequency.value = 380;
+    windBand.Q.value = 0.7;
+    wind = c.createGain();
+    wind.gain.value = 0.09;
+    windBus = c.createGain();
+    windBus.gain.value = 0;
+    const lfo = c.createOscillator();
+    lfo.frequency.value = 0.13;
+    const lfoDepth = c.createGain();
+    lfoDepth.gain.value = 0.035;
+    lfo.connect(lfoDepth);
+    lfoDepth.connect(wind.gain);
+    const lfoPitch = c.createGain();
+    lfoPitch.gain.value = 120;
+    lfo.connect(lfoPitch);
+    lfoPitch.connect(windBand.frequency);
+    windSrc.connect(windBand);
+    windBand.connect(wind);
+    wind.connect(windBus);
+    windBus.connect(master);
+    windSrc.start();
+    lfo.start();
+
+    // A low room tone under everything.
+    const toneSrc = noiseSource();
+    const toneLow = c.createBiquadFilter();
+    toneLow.type = 'lowpass';
+    toneLow.frequency.value = 90;
+    const toneGain = c.createGain();
+    toneGain.gain.value = 0.11;
+    toneSrc.connect(toneLow);
+    toneLow.connect(toneGain);
+    toneGain.connect(wind);
+    toneSrc.start();
+
+    // Night insects: high noise pulsed at about 6 Hz, in slow waves.
+    const inSrc = noiseSource();
+    const inHigh = c.createBiquadFilter();
+    inHigh.type = 'highpass';
+    inHigh.frequency.value = 3600;
+    const inBand = c.createBiquadFilter();
+    inBand.type = 'bandpass';
+    inBand.frequency.value = 6200;
+    inBand.Q.value = 9;
+    insects = c.createGain();
+    insects.gain.value = 0.014;
+    insectBus = c.createGain();
+    insectBus.gain.value = 0;
+    const pulse = c.createOscillator();
+    pulse.frequency.value = 6.2;
+    const pulseDepth = c.createGain();
+    pulseDepth.gain.value = 0.01;
+    pulse.connect(pulseDepth);
+    pulseDepth.connect(insects.gain);
+    inSrc.connect(inHigh);
+    inHigh.connect(inBand);
+    inBand.connect(insects);
+    insects.connect(insectBus);
+    insectBus.connect(master);
+    inSrc.start();
+    pulse.start();
+
+    const t = c.currentTime;
+    windBus.gain.linearRampToValueAtTime(1, t + 3);
+    insectBus.gain.linearRampToValueAtTime(1, t + 4);
+  }
+
+  function owl(): void {
+    const c = ctx as AudioContext;
+    const t = now() + 0.05;
+    [[430, 395, 0], [360, 330, 0.75]].forEach(([a, b, d]) => {
+      const t0 = t + (d as number);
+      const o = tone('sine', a as number, b as number, t0, 0.5);
+      const lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 900;
+      const g = envelope(t0, 0.06, 0.2, 0.25, 0.16);
+      o.connect(lp);
+      lp.connect(g);
+      out(g, 0.7, 0.6);
+    });
+  }
+
+  function cry(): void {
+    const c = ctx as AudioContext;
+    const t = now() + 0.1;
+    const o = c.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(520, t);
+    o.frequency.linearRampToValueAtTime(760, t + 1.6);
+    o.frequency.linearRampToValueAtTime(470, t + 3.4);
+    const vib = c.createOscillator();
+    vib.frequency.value = 5.8;
+    const vd = c.createGain();
+    vd.gain.value = 18;
+    vib.connect(vd);
+    vd.connect(o.frequency);
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1800;
+    const g = envelope(t, 0.9, 1.3, 1.3, 0.035); // very faint: in folklore, faint means near
+    o.connect(lp);
+    lp.connect(g);
+    out(g, 0.35, 0.9);
+    o.start(t);
+    vib.start(t);
+    o.stop(t + 3.6);
+    vib.stop(t + 3.6);
+  }
+
+  function creak(): void {
+    const c = ctx as AudioContext;
+    const t = now() + 0.02;
+    const o = tone('sawtooth', 66, 88, t, 1.5);
+    const bp = c.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 14;
+    bp.frequency.setValueAtTime(280, t);
+    bp.frequency.linearRampToValueAtTime(820, t + 0.9);
+    bp.frequency.linearRampToValueAtTime(420, t + 1.5);
+    const g = envelope(t, 0.12, 1.0, 0.4, 0.13);
+    o.connect(bp);
+    bp.connect(g);
+    out(g, -0.2, 0.35);
+    burst(t, 1.3, 800, 3000, 0.02, -0.2);
+  }
+
+  function giggle(): void {
+    const c = ctx as AudioContext;
+    const t = now() + 0.05;
+    for (let i = 0; i < 4; i++) {
+      const t0 = t + i * 0.13;
+      const o = tone('sine', 880 + i * 40, 1300 + i * 60, t0, 0.08);
+      const lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 3000;
+      const g = envelope(t0, 0.01, 0.03, 0.05, 0.07);
+      o.connect(lp);
+      lp.connect(g);
+      out(g, 0.55, 0.4);
+    }
+  }
+
+  function doorShut(): void {
+    const t = now() + 0.05;
+    const o = tone('sine', 78, 32, t, 0.55);
+    const g = envelope(t, 0.008, 0.06, 0.5, 0.3);
+    o.connect(g);
+    out(g, 0, 0.9);
+    burst(t, 0.18, 120, 1100, 0.14, 0, 0.9);
+  }
+
+  return {
+    get started() {
+      return ctx !== null;
+    },
+    get muted() {
+      return muted;
+    },
+    start() {
+      if (ctx || !AudioCtx) return;
+      ctx = new AudioCtx();
+      build();
+      void ctx.resume();
+    },
+    toggleMute() {
+      muted = !muted;
+      if (ctx) master.gain.setTargetAtTime(muted ? 0 : volume, now(), 0.03);
+      return muted;
+    },
+    setVolume(v) {
+      volume = Math.min(1, Math.max(0, v));
+      if (ctx && !muted) master.gain.setTargetAtTime(volume, now(), 0.03);
+    },
+    play(cue) {
+      if (!ctx) return;
+      const t = now();
+      switch (cue) {
+        case 'owl':
+          owl();
+          break;
+        case 'dog':
+          if (dogTimer === undefined) barkGroup();
+          break;
+        case 'dogStops':
+          // The dog stops at once, in the middle of a bark.
+          if (dogTimer !== undefined) window.clearTimeout(dogTimer);
+          dogTimer = undefined;
+          dogBus.gain.cancelScheduledValues(t);
+          dogBus.gain.setValueAtTime(dogBus.gain.value, t);
+          dogBus.gain.linearRampToValueAtTime(0, t + 0.04);
+          break;
+        case 'cry':
+          cry();
+          break;
+        case 'leaves':
+          burst(t + 0.02, 1.6, 1800, 4200, 0.06, -0.3, 0.3);
+          break;
+        case 'feet':
+          for (let i = 0; i < 5; i++) burst(t + 0.1 + i * 0.5, 0.09, 120, 450, 0.09, 0.5 - i * 0.12, 0.2);
+          break;
+        case 'creak':
+          creak();
+          break;
+        case 'giggle':
+          giggle();
+          break;
+        case 'running':
+          for (let i = 0; i < 10; i++) burst(t + 0.05 + i * 0.11, 0.06, 150, 650, 0.12 - i * 0.01, 0.5 - i * 0.14, 0.4);
+          break;
+        case 'doorShut':
+          doorShut();
+          break;
+        case 'click':
+          burst(t, 0.03, 900, 3200, 0.05, 0.3);
+          break;
+      }
+    },
+    step() {
+      if (!ctx) return;
+      burst(now(), 0.07, 140, 520 + rng.next() * 260, 0.045, (rng.next() - 0.5) * 0.3);
+    },
+    hush() {
+      if (!ctx) return;
+      const t = now();
+      for (const g of [windBus, insectBus]) {
+        g.gain.cancelScheduledValues(t);
+        g.gain.setValueAtTime(g.gain.value, t);
+        g.gain.linearRampToValueAtTime(0, t + 1.4);
+      }
+    },
+  };
+}

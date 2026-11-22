@@ -1,205 +1,257 @@
+import { AmbientLight } from 'three';
+import { CAPTIONS, type CueId } from './audio/captions';
+import { createAudioEngine } from './audio/engine';
 import {
-  createGame,
-  move,
-  pickUp,
-  readNote,
-  tick,
-  toggleLight,
-  withAllItems,
-  type GameState,
-} from './game/game';
-import { itemName, lockedMessage, pickTarget, promptFor, targetsIn } from './game/interact';
-import { openDoorways, resolveMovement, ROOM_RECTS, roomAt, START_POSITION } from './game/layout';
-import { ROOM_IDS, type RoomId } from './game/manor';
-import { NOTES } from './game/notes';
-import { createRng, type Rng } from './game/rng';
+  canOpenDoor,
+  createOutside as createWalk,
+  openDoor,
+  resolveOutside,
+  START_POSITION,
+  stepOutside,
+  type BeatId,
+  type OutsideState,
+} from './game/outside';
 import { createFirstPersonControls } from './render/controls';
-import { createItemSprites } from './render/items';
-import { createLighting } from './render/lights';
-import { createManor } from './render/manor';
+import { createOutside } from './render/outside';
 import { createRenderContext, EYE_HEIGHT } from './render/scene';
-import { createNoteOverlay } from './ui/notes';
+import { createHand } from './ui/hand';
+import { createPhase1Screens, type Phase1Screen } from './ui/phase1';
 import { createPromptLine } from './ui/prompt';
-import { createScreens, type ScreenName } from './ui/screens';
-import { createStatusLine } from './ui/status';
 
+/**
+ * Phase 1 (v22): the walk outside the manor, from the graveyard lane to the front door, with sound.
+ * The interior game of v19 to v21 is kept in `main-interior.ts` and is not loaded.
+ *
+ * Testing aids in the address (all optional):
+ *   ?skip=1     no title screen (the mouse still has to be captured by a click)
+ *   ?z=10       start at that z along the lane (44 = the start, 0 = the gate, -18 = the yard by the door)
+ *   ?yaw=90     start looking that way, in degrees (0 = north, towards the manor)
+ *   ?clean=1    hide all on-screen text and the hand, for screenshots (also skips the title)
+ */
 const app = document.getElementById('app');
 if (!app) throw new Error('#app not found');
-app.style.cssText = 'position:fixed;inset:0;background:#050507;';
+app.style.cssText = 'position:fixed;inset:0;background:#050507;overflow:hidden;';
 
-const ctx = createRenderContext(app);
-const manor = createManor();
-ctx.scene.add(manor.group);
-const sprites = createItemSprites();
-ctx.scene.add(sprites.group);
-const lighting = createLighting(ctx.scene, ctx.camera);
-
-// Testing aids, all optional in the address:
-//   ?skip=1          no title screen: the run starts at once (the prologue comes in task 12)
-//   ?items=all       start holding every item, so locked doors and the placeholder win can be tried
-//   ?room=ballroom   start in the middle of that room
-//   ?yaw=90&pitch=0  start looking that way (degrees; 0 = north, 90 = west)
-//   ?clean=1         hide the on-screen text and the title, for screenshots
-//   ?seed=7          seed of the run (default 2026)
 const params = new URLSearchParams(window.location.search);
 const clean = params.get('clean') === '1';
-const wantedRoom = ((): RoomId | null => {
-  const r = params.get('room');
-  return r && (ROOM_IDS as readonly string[]).includes(r) ? (r as RoomId) : null;
-})();
-const baseSeed = Number(params.get('seed')) || 2026;
+const startZ = Number.isFinite(Number(params.get('z'))) && params.has('z') ? Number(params.get('z')) : START_POSITION.z;
 
-// Game state is the source of truth. The renderer only reads it and reports facts.
-let runs = 0;
-let rng: Rng = createRng(baseSeed);
-let game: GameState = createGame();
+const ctx = createRenderContext(app);
+ctx.camera.far = 420;
+ctx.camera.updateProjectionMatrix();
+for (const child of ctx.scene.children) {
+  if (child instanceof AmbientLight) child.intensity = 0.25; // the outside gets its light from the moon
+}
+const world = createOutside(ctx.scene, ctx.camera);
+ctx.scene.add(world.group);
+
+const audio = createAudioEngine();
+const prompt = createPromptLine(app);
+const hand = createHand(app);
+if (clean) {
+  prompt.hide();
+  hand.hide();
+}
+
+let walk: OutsideState = createWalk();
 let started = params.get('skip') === '1' || clean;
+let phoneOn = false;
+let bushEyes = 0;
+let bushEyesTarget = 0;
+let doorEyes = 0;
+let doorEyesTarget = 0;
+let endTime = -1;
+let stepDistance = 0;
+/** Things that happen a few seconds after a beat. Time here is game time, so it stops when paused. */
+let later: Array<{ at: number; run: () => void }> = [];
+
+function after(seconds: number, run: () => void): void {
+  later.push({ at: walk.time + seconds, run });
+}
+
+function cue(id: CueId): void {
+  audio.play(id);
+  const caption = CAPTIONS[id];
+  if (caption) prompt.say(caption, 4200);
+}
 
 const controls = createFirstPersonControls(
   ctx.camera,
   ctx.renderer.domElement,
   () => refreshScreen(),
-  // Walls and locked doors decide where you can stand.
-  (from, to) => resolveMovement(from, to, openDoorways(game.inventory)),
+  (from, to) => resolveOutside(from, to),
+  2.3,
 );
 
-const status = createStatusLine(app);
-const promptLine = createPromptLine(app);
-if (clean) {
-  status.hide();
-  promptLine.hide();
-}
-const noteOverlay = createNoteOverlay(app, closeNote);
-
-/** Builds a new run, with the testing aids applied again, and puts the player at its start. */
-function newRun(): GameState {
-  let g = createGame();
-  if (params.get('items') === 'all') g = withAllItems(g);
-  const spot = wantedRoom
-    ? {
-        x: (ROOM_RECTS[wantedRoom].minX + ROOM_RECTS[wantedRoom].maxX) / 2,
-        z: (ROOM_RECTS[wantedRoom].minZ + ROOM_RECTS[wantedRoom].maxZ) / 2,
-      }
-    : START_POSITION;
-  if (wantedRoom) g = { ...g, room: wantedRoom };
-  ctx.camera.position.set(spot.x, EYE_HEIGHT, spot.z);
-  controls.setLook(0, 0);
-  rng = createRng(baseSeed + runs++);
-  manor.setHeldItems(g.inventory);
-  sprites.sync(g);
-  lighting.setPhoneLight(g.lightOn);
-  return g;
+function place(): void {
+  ctx.camera.position.set(0, EYE_HEIGHT, startZ);
+  controls.setLook(Number(params.get('yaw')) || 0, Number(params.get('pitch')) || 0);
 }
 
-function startRun() {
-  noteOverlay.hide();
+function startRun(): void {
+  audio.start(); // from the Start click: browsers allow audio only after a gesture (R19.1)
+  walk = createWalk();
+  later = [];
+  phoneOn = false;
+  bushEyes = bushEyesTarget = doorEyes = doorEyesTarget = 0;
+  endTime = -1;
+  stepDistance = 0;
+  world.setPhoneLight(false);
+  world.setDoorOpen(0);
+  world.setBushEyes(0);
+  world.setDoorEyes(0);
+  hand.setLight(false);
+  place();
   started = true;
-  game = newRun();
   refreshScreen();
   controls.lock();
 }
 
-const screens = createScreens(app, { onStart: startRun, onRestart: startRun });
+const screens = createPhase1Screens(app, { onStart: startRun, onRestart: startRun });
 
-/** Which screen the current state needs, or null when the player is in the game. */
-function wantedScreen(): ScreenName | null {
+function wantedScreen(): Phase1Screen | null {
   if (!started) return 'title';
-  if (game.status === 'won') return 'won';
-  if (game.status === 'lost') return 'lost';
-  if (noteOverlay.isOpen) return null;
-  if (!controls.isLocked) return clean ? null : 'paused';
+  if (walk.finished && endTime >= END_FADE_START) return 'end';
+  if (!controls.isLocked && !walk.finished) return clean ? null : 'paused';
   return null;
 }
 
-function refreshScreen() {
+function refreshScreen(): void {
   const want = wantedScreen();
   if (want === screens.current) return;
   if (want === null) screens.hide();
-  else screens.show(want, game);
+  else screens.show(want);
 }
 
-game = newRun();
-if (params.has('yaw') || params.has('pitch')) {
-  const yaw = Number(params.get('yaw'));
-  const pitch = Number(params.get('pitch'));
-  controls.setLook(Number.isFinite(yaw) ? yaw : 0, Number.isFinite(pitch) ? pitch : 0);
-}
-refreshScreen();
-
-/** Puts the note down and goes back to the game. A click or key press allows the mouse capture. */
-function closeNote() {
-  noteOverlay.hide();
-  controls.lock();
-  refreshScreen();
-}
-
-/** What `E` does: pick up, read, or try a locked door, by distance and view direction. */
-function interact() {
-  const target = pickTarget(
-    targetsIn(game),
-    ctx.camera.position.x,
-    ctx.camera.position.z,
-    ctx.camera.rotation.y,
-  );
-  if (!target) return;
-  if (target.kind === 'item') {
-    game = pickUp(game, target.item);
-    manor.setHeldItems(game.inventory);
-    sprites.sync(game);
-    promptLine.say(`Picked up: ${itemName(target.item)}.`);
-  } else if (target.kind === 'note') {
-    game = readNote(game, target.note);
-    sprites.sync(game);
-    noteOverlay.show(NOTES[target.note]);
-    // Reading stops game time, because time runs only while the mouse is captured (R1.6).
-    document.exitPointerLock();
-  } else {
-    promptLine.say(lockedMessage(target.key));
+/** What happens at each beat: a sound, a caption, and sometimes something to see. */
+function onBeat(beat: BeatId): void {
+  switch (beat) {
+    case 'owl':
+      cue('owl');
+      break;
+    case 'dog':
+      cue('dog');
+      break;
+    case 'moon':
+      cue('dogStops');
+      after(1.2, () => {
+        cue('cry');
+        world.startMoonFigure();
+      });
+      break;
+    case 'gate':
+      cue('leaves');
+      bushEyesTarget = 1;
+      after(2, () => cue('feet'));
+      break;
+    case 'pass':
+      cue('creak');
+      break;
+    case 'door':
+      doorEyesTarget = 1;
+      after(2.5, () => cue('giggle'));
+      after(3.8, () => {
+        doorEyesTarget = 0;
+        cue('running');
+      });
+      after(6, () => audio.hush());
+      break;
+    case 'end':
+      endTime = 0;
+      break;
   }
+}
+
+const END_FADE_START = 3;
+const END_FADE_LENGTH = 2.5;
+
+function pushDoor(): void {
+  const r = openDoor(walk, { x: ctx.camera.position.x, z: ctx.camera.position.z });
+  walk = r.state;
+  for (const b of r.fired) onBeat(b);
 }
 
 window.addEventListener('keydown', (e) => {
   if (e.repeat || !started) return;
-  if (e.code === 'KeyF' && controls.isLocked) {
-    game = toggleLight(game);
+  if (e.code === 'KeyM') {
+    prompt.say(audio.toggleMute() ? 'Sound off.' : 'Sound on.', 1800);
+    return;
+  }
+  if (!controls.isLocked || walk.finished) return;
+  if (e.code === 'KeyF') {
+    phoneOn = !phoneOn;
+    world.setPhoneLight(phoneOn);
+    hand.setLight(phoneOn);
+    audio.play('click');
   } else if (e.code === 'KeyE') {
-    if (noteOverlay.isOpen) closeNote();
-    else if (controls.isLocked && game.status === 'playing') interact();
+    pushDoor();
   }
 });
 
+place();
+if (started && clean) hand.setLight(false);
+refreshScreen();
+
 let last = performance.now();
-function frame(now: number) {
-  // Clamp dt so a background tab does not cause a huge jump.
+let lastX = ctx.camera.position.x;
+let lastZ = ctx.camera.position.z;
+function frame(now: number): void {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
   controls.update(dt);
-  lighting.update(dt);
 
-  // Game time runs only while a run is going and the pointer is locked (R1.6, R1.7).
-  if (started && game.status === 'playing' && controls.isLocked) {
-    // Crossing a doorway changes the room in the game state.
-    const room = roomAt(ctx.camera.position.x, ctx.camera.position.z);
-    if (room && room !== game.room) game = move(game, room);
+  // Game time runs only while the walk is going and the mouse is captured (pause = release the mouse).
+  const playing = started && controls.isLocked && !walk.finished;
+  let walking = 0;
+  if (playing) {
+    const p = { x: ctx.camera.position.x, z: ctx.camera.position.z };
+    const moved = Math.hypot(p.x - lastX, p.z - lastZ);
+    walking = dt > 0 && moved / dt > 0.3 ? 1 : 0;
+    stepDistance += moved;
+    if (stepDistance > 0.8) {
+      stepDistance = 0;
+      audio.step();
+    }
+    const r = stepOutside(walk, dt, p);
+    walk = r.state;
+    for (const b of r.fired) onBeat(b);
+    const due = later.filter((l) => l.at <= walk.time);
+    later = later.filter((l) => l.at > walk.time);
+    for (const l of due) l.run();
+    prompt.setPrompt(canOpenDoor(walk, p) ? 'E: push the door open' : null);
+  } else if (!walk.finished) {
+    prompt.setPrompt(null);
+  }
+  lastX = ctx.camera.position.x;
+  lastZ = ctx.camera.position.z;
 
-    game = tick(game, dt, { roomLit: lighting.hasCandle(game.room) }, rng);
-    if (game.status !== 'playing') document.exitPointerLock();
+  // The door opens, the light spills out, and the screen fades to black (the door shuts behind you).
+  if (walk.finished && endTime >= 0) {
+    endTime += dt;
+    prompt.setPrompt(null);
+    world.setDoorOpen(endTime / 2);
+    if (endTime > 1 && !endSoundPlayed) {
+      endSoundPlayed = true;
+      cue('doorShut');
+    }
+    if (endTime >= END_FADE_START) {
+      refreshScreen();
+      screens.fadeEnd((endTime - END_FADE_START) / END_FADE_LENGTH);
+    }
+    if (endTime >= END_FADE_START + END_FADE_LENGTH && document.pointerLockElement) document.exitPointerLock();
+  } else {
+    endSoundPlayed = false;
   }
 
-  const target =
-    started && game.status === 'playing' && controls.isLocked
-      ? pickTarget(
-          targetsIn(game),
-          ctx.camera.position.x,
-          ctx.camera.position.z,
-          ctx.camera.rotation.y,
-        )
-      : null;
-  promptLine.setPrompt(target ? promptFor(target) : null);
-  lighting.setPhoneLight(game.lightOn);
-  status.update(game);
+  bushEyes += (bushEyesTarget - bushEyes) * Math.min(1, dt * 0.8);
+  doorEyes += (doorEyesTarget - doorEyes) * Math.min(1, dt * 3);
+  world.setBushEyes(bushEyes);
+  world.setDoorEyes(doorEyes);
+  world.update(dt, ctx.camera.position.x, ctx.camera.position.z);
+  hand.update(dt, walking);
   refreshScreen();
   ctx.render();
   requestAnimationFrame(frame);
 }
+let endSoundPlayed = false;
 requestAnimationFrame(frame);

@@ -1,64 +1,38 @@
 # User guide
 
-For judges and players. Status: describes the build as of v21 (2026-11-22). v21 (task 9) added `E` interaction. v19 (task 8) added the game flow: title, pause, lose and win screens, restart, the phone battery, a text status and walk-over pickup. Features that are not
+For judges and players. Status: describes the build as of v22 (2026-11-22). v22 is phase 1: the walk outside the manor. The interior game of v19 to v21 is not loaded; its notes at the end of this page are history. v19 (task 8) added the game flow: title, pause, lose and win screens, restart, the phone battery, a text status and walk-over pickup. Features that are not
 built yet are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
-
-1. Open the live game from [JUDGES.md](../JUDGES.md) in desktop Chrome, Edge or Firefox. No login, no install.
-2. Click Start on the title screen; the mouse is captured.
-3. Walk with `W A S D`, look with the mouse, press `F` for the phone light, press `Esc` to pause.
-4. Read [ARCHITECTURE.md](ARCHITECTURE.md) for how the rules work, and [KIRO_USAGE.md](KIRO_USAGE.md) for how Kiro was used.
-
+1. Open the live game from [JUDGES.md](../JUDGES.md) in desktop Chrome, Edge or Firefox. No login, no install. Put on headphones.
+2. Click **Start** (this also starts the sound). The mouse is captured.
+3. Walk up the lane with `W`, look with the mouse, press `F` for your phone light.
+4. Walk through the gate to the front door. Press `E` to push it open. The game ends there (phase 1).
+5. Read [ARCHITECTURE.md](ARCHITECTURE.md) for how it works and [KIRO_USAGE.md](KIRO_USAGE.md) for how Kiro was used.
 ## 2. Controls
-
 | Input | Action |
 |---|---|
-| Start (title) or click (paused) | Start, or continue, and capture the mouse |
+| Start button (title) or click (paused) | Start or continue, and capture the mouse |
 | Mouse | Look around |
 | `W A S D` | Walk |
-| `F` | Phone light on or off (it uses the battery) |
-| `Esc` | Pause (releases the mouse; game time stops) |
-
-| `E` | Pick up an item, read a note, try a locked door (look at it, within about two metres); close a note |
-
-**Planned (new design, v11 spec):** `E` also captures, `Q` banish, `1` `2` `3` gadgets, `Tab` Field Guide,
-`M` mute, `Esc` pause and settings. The full list is in the design, section 9.
-
+| `F` | Phone light on or off |
+| `E` | Push the front door (near it) |
+| `M` | Sound on or off |
+| `Esc` | Pause (releases the mouse; the walk and its sounds stop) |
 ## 3. Goal
-
-**Planned (new design):** after a prologue outside, catch the toyol in the kitchen to get back your iron nail,
-then calm the pontianak in the attic: shine your phone light on her and capture her in a bottle sealed with the nail.
-
-**Built today (placeholder rules):** look at an item and press `E`: the nail in the kitchen, the attic key in the bathroom (via the library). Notes lie in six rooms and tell the folklore rules; press `E` to read, click or `E` to put them down (game time stops while you read). Then enter the attic holding the iron nail (a placeholder ending until the pontianak finale). Darkness and the ghost drain your sanity. At 0 sanity, or if the ghost catches you
-while it hunts, you lose. The exact rules are in [ARCHITECTURE.md](ARCHITECTURE.md) section 4.
-
+Phase 1 has no enemy and no way to lose. The goal is to reach the door, feel the place, and push it open. The inside of the manor, the ghosts as threats, the gadgets and the real goal are phase 2, designed by the owner.
 ## 4. What is playable today
-
-You can play a short run from the title screen to the placeholder win or a loss. The phone light (`F`) uses a battery of about two minutes and recharges when off; at 0 it stays off until 15 percent. Candles in a room spare your sanity in the dark. The bottom line of the screen shows room, light, battery, sanity, bottles and items. After a win or a loss, press the button to start again without reloading. You can walk through the whole manor: seven rooms (foyer, library, bathroom, kitchen, cellar, ballroom,
-attic) with walls you cannot pass and two doors that stay shut. Crossing a doorway updates the room
-in the status line. It is dark and foggy on purpose: your phone light (`F`) is the main light, with a few
-flickering candles and faint moonlight. Look for faceless portraits, bookshelves, moonlit windows and a slipped chandelier.
-
-Not built yet: the styled phone HUD and handwriting font, the prologue, the real ghosts and the finale. To try the locked doors quickly, add `?items=all` to the
-address; you then start holding every item and the doors open as you walk up to them (the attic then ends the run at once, because it is the placeholder win).
-If the house is too dark or too bright on your screen, add `?light=1.5` (brighter) or `?light=0.7`
-(darker) to the address.
-
-Other optional address switches, for looking at a room quickly or taking screenshots:
-
+A walk of about 30 to 60 seconds (66 metres at walking pace; the length is not tuned yet) in a graveyard lane at night: fog, a full moon, iron fences, leaning gravestones, kemboja and banana trees, an
+iron gate with one leaf open, red eyes in the bushes, a gothic manor with one warm window, and a front door ajar with warm light. You
+hear wind, insects, an owl, a far dog that stops barking at once, a very faint cry, the gate creaking, a small giggle by the door, running feet and then silence. A caption at the bottom
+says what you hear, for players who cannot hear it. Address switches, for looking and screenshots:
 | Switch | Effect |
 |---|---|
-| `?room=ballroom` | Start in the middle of that room (foyer, library, bathroom, kitchen, cellar, ballroom, attic) |
-| `?yaw=90` | Start looking that way, in degrees: 0 is north, 90 is west, 180 is south, 270 is east |
-| `?pitch=-10` | Start looking up or down, in degrees |
-| `?skip=1` | No title screen: the run starts at once |
-| `?clean=1` | Hide the on-screen text and the title |
-| `?items=all` | Start holding every item |
-| `?light=1.5` | Scale all light |
-
-Combine them with `&`, for example `?room=cellar&yaw=0&clean=1`.
-
+| `?skip=1` | No title screen |
+| `?z=10` | Start at that place on the lane (44 is the start, 0 the gate, -17 by the door) |
+| `?yaw=90` | Start looking that way, in degrees (0 is north, towards the manor) |
+| `?clean=1` | Hide all text and the hand, no title |
+The interior game of v19 to v21 (rooms, battery, sanity, notes) is not loaded; see [ARCHITECTURE.md](ARCHITECTURE.md) section 0.
 ## 5. Run it from source
 
 Requirements: Node.js 20 or newer.

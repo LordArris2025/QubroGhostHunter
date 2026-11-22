@@ -1,7 +1,7 @@
 # Traceability: requirement to code and tests
 
 Each requirement in `.kiro/specs/qubro-ghost-hunter/requirements.md` is mapped to the module that
-implements it and to how it is checked. Status as of v21 (2026-11-22; no requirement changed in v17 to v21). v21 (task 9) moved R3.3, R4.2, R4.6, R17.3, R17.6 and R21.5 forward. v19 (task 8) moved R1.1, R1.4 to R1.7, R5 and R6.1 forward. v16 (task 7) moved R3.1, R3.5, R4.1 and R6.1 to R6.4 forward. Update it with every task.
+implements it and to how it is checked. Status as of v22 (2026-11-22; requirements not changed in v17 to v22, a phase note was added in v22). v21 (task 9) moved R3.3, R4.2, R4.6, R17.3, R17.6 and R21.5 forward. v19 (task 8) moved R1.1, R1.4 to R1.7, R5 and R6.1 forward. v16 (task 7) moved R3.1, R3.5, R4.1 and R6.1 to R6.4 forward. Update it with every task.
 
 v11 rewrote the requirements for the approved new design (R1 to R23; the old R1 to R10 are
 replaced). Code built before the redesign is mapped to the new numbers where it still applies.
@@ -16,7 +16,7 @@ How it is checked: **Test** = automated test (Vitest, property-based tests use f
 |---|---|---|---|
 | R1.1 to R1.6 Title, prologue start, score and lose screens, restart, pause | `src/ui/screens.ts`, `src/main.ts` | Checked by eye and with a scripted headless run (faked pointer lock); no unit test | Partly (v19): plain title, lose screen with cause, restart without reload, pause (game time stops when the mouse is released). Planned: prologue (task 12), score screen (10b), pause menu (20) |
 | R1.7 Finished runs ignore actions and ticks | `game.ts` | Test: `game.test.ts` (property) | Done in logic |
-| R2 Prologue (four shots, advance, skip, cues, door shut, reduced motion) | `src/ui/prologue.ts`, `src/audio/` | | Planned (tasks 12, 14) |
+| R2 Prologue (four shots, advance, skip, cues, door shut, reduced motion) | `src/game/outside.ts`, `src/render/outside.ts`, `src/audio/` | Tests: `outside.test.ts` (properties); sound and look by eye | Partly (v22): met as a 3D walk, not four still shots (owner's order). Lane, moon, gate and door beats with their cues, door shut. No prologue skip key (the walk is short). Not heard by the agent |
 | R3.1 Seven rooms including the bathroom | `manor.ts`, `layout.ts`, `render/manor.ts` | Test: `manor.test.ts`, `layout.test.ts` | Done (v16: the study is now the bathroom) |
 | R3.2 Move through a doorway changes the room | `game.ts` `move`; `layout.ts` `roomAt`; `main.ts` | Test: `game.test.ts`, `layout.test.ts` (random walks) | Done |
 | R3.3 Locked door refuses the move, with a message | `manor.ts` `canPass`; `layout.ts` `resolveMovement` | Test: `game.test.ts`, `manor.test.ts`, `layout.test.ts` | Done (v21): `E` on a locked door shows "Locked. It needs the ..."; walking into it is still refused silently. Test: `interact.test.ts` |
@@ -45,10 +45,10 @@ How it is checked: **Test** = automated test (Vitest, property-based tests use f
 | R16 Score, bonuses, maximum, rank | `score.ts` | | Planned (task 10a) |
 | R17 Phone HUD, notes, Field Guide, visual sound cues | `src/ui/notes.ts`, `src/ui/prompt.ts` | Notes: `notes.test.ts`; prompt: eye and a scripted headless run | Partly (v21): R17.3 plain paper overlay (not the final style), R17.6 prompt line. Planned: HUD, Field Guide, cues (task 19) |
 | R18.1 First person, fog, low ambient light | `render/scene.ts`, `render/manor.ts` | Eye (headless screenshots, 2026-11-21) | Done |
-| R18.2 Light cone from the phone | `render/lights.ts` | Eye | Partly: the cone starts at the camera, not the phone (task 8) |
+| R18.2 Light cone from the phone | `render/outside.ts`, `ui/hand.ts` | Eye (screenshots) | Partly (v22): a spot light from just right and below the camera, with the hand and phone on screen |
 | R18.3 to R18.6 Ghost sprites from `public/art/`, red eyes, bathroom, gothic props | `render/sprites.ts`, `render/manor.ts` | | Planned (tasks 10b, 17, 28). The art itself is done (v8) |
 | R18.7 Reduced motion and low flash | `render/lights.ts` (flicker reduced) | Eye | Partly: low-flash switch planned (task 20) |
-| R19 Audio | `src/audio/` | | Planned (task 14) |
+| R19 Audio | `src/audio/engine.ts` | No unit test (Web Audio); headless run without console errors | Partly (v22): R19.1 to R19.3 and R19.8 done; R19.4 one open and one hall reverb only; R19.5 stereo pan only; R19.6 and R19.7 not met (phase 2). Not heard by the agent |
 | R20 Settings and accessibility | `src/ui/menus.ts` | | Planned (task 20) |
 | R21 Respect rules | Steering `product.md`; design section 10; art in `tools/art/` | Eye: the art was reviewed by the owner (v8); a defect that read as a cross was removed | Art: done. Notes (v21): done, with a test for "in folklore", labelled inventions and banned words. Other game text and video: planned (tasks 28, 30) |
 | R22.1 Static build under `/QubroGhostHunter/` | `vite.config.ts`, `.github/workflows/deploy.yml` | Build in CI | Done. Live site waits for the repo to be public and Pages enabled |
@@ -56,3 +56,4 @@ How it is checked: **Test** = automated test (Vitest, property-based tests use f
 | R22.3 At least 50 fps per room | | Chrome DevTools MCP (v10): 60 fps in four rooms, dev server, old design without ghosts | Partly (task 27: production build, all rooms, ghosts active) |
 | R22.4 Low quality setting | `render/scene.ts` | | Planned (tasks 20, 27) |
 | R23 Kiroween rules | `COMPLIANCE.md`, `tools/submission-check.mjs`, hooks in `.kiro/hooks/` | Script, and the hand checklist in `COMPLIANCE.md` | In progress |
+| R17.5 A visual cue for every sound that matters | `audio/captions.ts`, `ui/prompt.ts` | Headless run reads the captions | Done for phase 1 (v22): all cues have a caption; footsteps and the light click do not, on purpose |

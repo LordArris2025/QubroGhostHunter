@@ -36,6 +36,7 @@ export function createFirstPersonControls(
   element: HTMLElement,
   onLockChange: (locked: boolean) => void,
   constrain: Constrain = (_from, to) => to,
+  speed: number = MOVE_SPEED,
 ): FirstPersonControls {
   const keys = new Set<string>();
   let yaw = 0;
@@ -84,7 +85,7 @@ export function createFirstPersonControls(
 
       // Normalise so diagonals are not faster.
       const len = Math.hypot(forward, right);
-      const step = (MOVE_SPEED * dt) / len;
+      const step = (speed * dt) / len;
       const sin = Math.sin(yaw);
       const cos = Math.cos(yaw);
       const from = { x: camera.position.x, z: camera.position.z };

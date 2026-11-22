@@ -1,7 +1,9 @@
 # Tasks: Qubro Ghost Hunter
 
-Rewritten in v11 (2026-11-22) for the approved design. Order: the fastest path to a complete,
-playable run from the prologue to the ending. Smallest useful steps first, polish last.
+Rewritten in v11 (2026-11-22) for the approved design. **Re-planned in v22 (2026-11-22) by the owner's order:**
+the work is now in phases. **Phase 1 is the outside of the manor** (the walk from the graveyard lane to the front
+door, with sound and effects, built from the approved art), then stops. **Phase 2 is designed by the owner
+himself** and has no plan yet. The old day-by-day plan below is on hold and is not an instruction.
 
 ## Definition of done (every task)
 
@@ -74,6 +76,31 @@ playable run from the prologue to the ending. Smallest useful steps first, polis
   - Note texts 1 to 5 and the final note (English, Malay terms, "in folklore")
   - _Requirements: R3.3, R4.2, R4.6, R17.6, R21.5_
 
+## Phase 1 (v22): outside the manor, before going in
+Approved art guides the build (owner's PDFs rev2 to rev5): the lane, moon, gate, door and manor backdrops, the
+pontianak, the toyol's eyes, the gadget icons. The world is built in 3D with Three.js and procedural textures,
+so it can look deeper and more real than the flat pictures. Ends at the front door; the inside is phase 2.
+- [x] P1. Outside walk logic (pure): `game/outside.ts`
+  - Walkable area (lane, gate opening, yard), sliding collision, the beats (owl, dog, moon, gate, pass, door, end) in story order, opening the door with `E`
+  - Tests, with fast-check properties: the player never leaves walkable ground; beats never repeat and keep their order; a finished walk ignores everything
+  - _Requirements: R2.1, R2.3, R2.5, R8_
+- [x] P2. The world outside (Three.js): `render/outside.ts`, `render/outside-textures.ts`
+  - Sky with stars, full moon, dense dark fog and drifting ground fog, graveyard lane with fences and gravestones, kemboja and banana trees, the iron gate with a leaf ajar, red eyes in the bushes, the manor with one warm window, the door ajar with warm light, a far silhouette crossing the moon
+  - _Requirements: R2.1, R18.1, R18.4, R21_
+- [x] P3. The hand with the phone: `tools/art/hand.py`, `public/art/hand-phone.svg`, `ui/hand.ts`
+  - First-person hand holding the phone, fixed at the lower right; `F` switches the phone light (a spot light); the hand sways when walking, not with reduced motion
+  - _Requirements: R5.1, R18.2_
+- [x] P4. Sound: `audio/engine.ts`, `audio/captions.ts`
+  - Web Audio only, started by the Start click, master volume, `M` mute, limiter; wind, insects and a low tone; owl, far dog, the dog that stops, a faint far cry, leaves, soft feet, the gate creak, a small giggle, running feet, the silence, the door shutting with a hall echo; footsteps on gravel; a caption for every cue that matters
+  - _Requirements: R19.1, R19.2, R19.3, R19.8, R17.5, R2.4_
+- [x] P5. Flow and screens: `main.ts`, `ui/phase1.ts`, `ui/prompt.ts`
+  - Title on `backdrop-manor.svg`, pause (mouse released), prompt "E: push the door open", the door opens and the screen fades to black, an end card with "Walk the lane again"
+  - Testing aids: `?skip=1`, `?z=`, `?yaw=`, `?clean=1`
+  - _Requirements: R1.1, R1.5, R1.6, R2.5_
+- [ ] P6. **Owner test of phase 1** with `./run.sh`; notes go in `docs/playtest-phase1.md`; fixes follow from them
+## On hold: the interior and everything after (owner designs phase 2)
+The interior game of v19 to v21 (tasks 8 and 9: battery, sanity, screens, `E` pickup, notes) is built and
+tested, but `index.html` no longer loads it (`src/main-interior.ts` is kept, unused). The tasks below are not a plan.
 ## Day 2, Tue 24 Nov: the one verb and the real ending
 
 - [ ] 10a. Shine and capture logic (pure)

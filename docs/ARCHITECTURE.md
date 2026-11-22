@@ -1,11 +1,23 @@
 # Architecture
 
-Status: matches the code as of v21 (2026-11-22). Parts that are not built are marked **Planned**.
+Status: matches the code as of v22 (2026-11-22). Parts that are not built are marked **Planned**.
 
 **Note (v11):** the spec was rewritten for the approved new design (see
 [design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built
 today. Since v16 (task 7) the pure model follows the new design (bathroom, six new items, 3 bottles); the ghost is still one generic ghost until tasks 10 to 13. Since v19 (task 8) the game flow exists: battery, phone light, screens, restart and a text status.
 
+## 0. Phase 1 (v22): the walk outside the manor
+`index.html` loads `src/main.ts`, which is phase 1 only. The interior game (sections 3, 4 and parts of 5 below, v19 to v21) is built and
+tested but not loaded; its entry is `src/main-interior.ts`.
+| Module | Responsibility |
+|---|---|
+| `src/game/outside.ts` | Pure: walkable area (lane, gate opening, yard), sliding collision, the beats (owl, dog, moon, gate, pass, door, end) in story order, opening the door |
+| `src/render/outside.ts`, `outside-textures.ts` | The 3D world: sky, stars, moon, fog, lane, fences, gravestones, trees, the gate, the manor, the door and its light, red eyes, ground fog, the far figure. Procedural, seeded, no model or texture files |
+| `src/render/controls.ts`, `scene.ts` | Pointer-lock look and WASD (speed option), renderer; reused from the interior game |
+| `src/audio/engine.ts`, `captions.ts` | Web Audio: gesture start, master volume and mute, limiter, wind, tone, insects, the cues, reverb; the caption for each cue |
+| `src/ui/phase1.ts`, `hand.ts`, `prompt.ts` | Title on the manor backdrop, pause and end card; the hand with the phone; prompt and caption line |
+| `src/main.ts` | Frame loop: controls, `stepOutside`, beats to sound, captions and effects, the end of the walk |
+Limits: only a stereo pan places sounds (no true 3D panner, no muffling, R19.5 and R19.6 are not met); no battery or sanity in phase 1; the gravestone and tree shapes are simple.
 ## 1. Overview
 
 A static single-page browser game. No backend, no network calls at runtime.

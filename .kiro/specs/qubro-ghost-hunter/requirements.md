@@ -4,6 +4,10 @@ Rewritten in v11 (2026-11-22) for the design the owner approved on 2026-11-22: a
 manor beside a kampung graveyard, Malaysian folklore ghosts, one verb (shine, then capture or
 banish). Requirements use EARS syntax. "The game" is the browser application. Numbers such as
 times and rates are in `design.md`, so they can be tuned in playtests without changing a requirement.
+**Phase note (v22, owner's order):** work is in phases. Phase 1 is the walk outside the manor, from the graveyard
+lane to the front door, with sound and effects. R2 is met in phase 1 as a walk in 3D (not four still shots), guided by the
+approved prologue art; R19 is met in part (Web Audio, gesture start, volume and mute, limiter, stereo position).
+The other requirements wait for phase 2, which the owner designs himself.
 Scope labels: **Tier 1** must ship. **Tier 2** planned. **Tier 3** only if time allows.
 **Cut order** if behind schedule: tier 3 ghosts first (R13, R14), then the mirror (R15) and the
 thorn branch (R11.3, R11.4).
