@@ -7,7 +7,7 @@ cd "$(dirname "$0")/../.."
 export PYTHONDONTWRITEBYTECODE=1
 for g in pontianak toyol penanggal hantu_air jiangshi orang_minyak \
          backdrop_moon backdrop_manor backdrop_gate backdrop_door backdrop_lane \
-         props icons hand; do
+         props icons; do
   python3 "tools/art/$g.py" >/dev/null
   echo "ok  $g"
 done

@@ -1,9 +1,10 @@
-import { AmbientLight } from 'three';
+import { AmbientLight, Vector3, type Light } from 'three';
 import { CAPTIONS, type CueId } from './audio/captions';
 import { createAudioEngine } from './audio/engine';
 import {
   canOpenDoor,
   createOutside as createWalk,
+  ghostSignal,
   openDoor,
   resolveOutside,
   START_POSITION,
@@ -12,9 +13,10 @@ import {
   type OutsideState,
 } from './game/outside';
 import { createFirstPersonControls } from './render/controls';
+import { createHands, HAND_LAYER } from './render/hands';
 import { createOutside } from './render/outside';
 import { createRenderContext, EYE_HEIGHT } from './render/scene';
-import { createHand } from './ui/hand';
+import { createHelpPanel } from './ui/help';
 import { createPhase1Screens, type Phase1Screen } from './ui/phase1';
 import { createPromptLine } from './ui/prompt';
 
@@ -26,7 +28,7 @@ import { createPromptLine } from './ui/prompt';
  *   ?skip=1     no title screen (the mouse still has to be captured by a click)
  *   ?z=10       start at that z along the lane (44 = the start, 0 = the gate, -18 = the yard by the door)
  *   ?yaw=90     start looking that way, in degrees (0 = north, towards the manor)
- *   ?clean=1    hide all on-screen text and the hand, for screenshots (also skips the title)
+ *   ?clean=1    hide all on-screen text and the hands, for screenshots (also skips the title)
  */
 const app = document.getElementById('app');
 if (!app) throw new Error('#app not found');
@@ -47,10 +49,44 @@ ctx.scene.add(world.group);
 
 const audio = createAudioEngine();
 const prompt = createPromptLine(app);
-const hand = createHand(app);
+const hands = createHands(ctx.camera);
+
+// Two passes: the world, then the hands on their own layer over it, so they never sink into a fence.
+// Lights light both layers. The sky sphere replaces the flat background colour.
+ctx.scene.background = null;
+ctx.renderer.setClearColor(0x05070d, 1);
+ctx.renderer.autoClear = false;
+ctx.scene.traverse((o) => {
+  if ((o as Light).isLight && o.layers.mask === 1) o.layers.enableAll();
+});
+function renderFrame(): void {
+  const { renderer, scene, camera } = ctx;
+  renderer.clear();
+  camera.layers.set(0);
+  renderer.render(scene, camera);
+  renderer.clearDepth();
+  camera.layers.set(HAND_LAYER);
+  renderer.render(scene, camera);
+  camera.layers.set(0);
+}
+const lens = new Vector3();
+let rayOn = true;
+// A small dot in the middle: the end of the ray pointer. The objective is always on screen, top left.
+const dot = document.createElement('div');
+dot.style.cssText =
+  'position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;' +
+  'background:rgba(190,235,255,0.75);box-shadow:0 0 6px rgba(95,208,255,0.8);pointer-events:none;display:none;';
+app.appendChild(dot);
+const objective = document.createElement('div');
+objective.textContent = 'Reach the front door of the manor · H: help';
+objective.style.cssText =
+  'position:absolute;left:14px;top:12px;color:#7f98a8;font:13px system-ui,sans-serif;letter-spacing:0.05em;' +
+  'pointer-events:none;text-shadow:0 0 4px #000;display:none;';
+app.appendChild(objective);
+const help = createHelpPanel(app, closeHelp);
 if (clean) {
   prompt.hide();
-  hand.hide();
+  hands.setVisible(false);
 }
 
 let walk: OutsideState = createWalk();
@@ -96,11 +132,11 @@ function startRun(): void {
   bushEyes = bushEyesTarget = doorEyes = doorEyesTarget = 0;
   endTime = -1;
   stepDistance = 0;
-  world.setPhoneLight(false);
   world.setDoorOpen(0);
   world.setBushEyes(0);
   world.setDoorEyes(0);
-  hand.setLight(false);
+  hands.setLight(false);
+  help.hide();
   place();
   started = true;
   refreshScreen();
@@ -111,6 +147,7 @@ const screens = createPhase1Screens(app, { onStart: startRun, onRestart: startRu
 
 function wantedScreen(): Phase1Screen | null {
   if (!started) return 'title';
+  if (help.isOpen) return null;
   if (walk.finished && endTime >= END_FADE_START) return 'end';
   if (!controls.isLocked && !walk.finished) return clean ? null : 'paused';
   return null;
@@ -171,17 +208,41 @@ function pushDoor(): void {
   for (const b of r.fired) onBeat(b);
 }
 
+/** Opens the help panel. The mouse is released so the panel can be clicked shut. */
+function openHelp(): void {
+  help.show();
+  document.exitPointerLock();
+}
+
+function closeHelp(): void {
+  help.hide();
+  controls.lock();
+  refreshScreen();
+}
+
+// A click while the ray points at the help sign opens the help.
+window.addEventListener('mousedown', (e) => {
+  if (e.button === 0 && started && controls.isLocked && !walk.finished && world.helpHovered) openHelp();
+});
+
 window.addEventListener('keydown', (e) => {
   if (e.repeat || !started) return;
+  if (e.code === 'KeyH') {
+    if (help.isOpen) closeHelp();
+    else if (controls.isLocked && !walk.finished) openHelp();
+    return;
+  }
   if (e.code === 'KeyM') {
     prompt.say(audio.toggleMute() ? 'Sound off.' : 'Sound on.', 1800);
     return;
   }
   if (!controls.isLocked || walk.finished) return;
-  if (e.code === 'KeyF') {
+  if (e.code === 'KeyR') {
+    rayOn = !rayOn;
+    prompt.say(rayOn ? 'Ray pointer on.' : 'Ray pointer off.', 1500);
+  } else if (e.code === 'KeyF') {
     phoneOn = !phoneOn;
-    world.setPhoneLight(phoneOn);
-    hand.setLight(phoneOn);
+    hands.setLight(phoneOn);
     audio.play('click');
   } else if (e.code === 'KeyE') {
     pushDoor();
@@ -189,7 +250,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 place();
-if (started && clean) hand.setLight(false);
+if (started && clean) hands.setLight(false);
 refreshScreen();
 
 let last = performance.now();
@@ -202,6 +263,10 @@ function frame(now: number): void {
 
   // Game time runs only while the walk is going and the mouse is captured (pause = release the mouse).
   const playing = started && controls.isLocked && !walk.finished;
+  world.setPointerEnabled(playing && rayOn);
+  const showHud = !clean && started && !walk.finished;
+  dot.style.display = showHud && controls.isLocked ? 'block' : 'none';
+  objective.style.display = showHud ? 'block' : 'none';
   let walking = 0;
   if (playing) {
     const p = { x: ctx.camera.position.x, z: ctx.camera.position.z };
@@ -247,10 +312,12 @@ function frame(now: number): void {
   doorEyes += (doorEyesTarget - doorEyes) * Math.min(1, dt * 3);
   world.setBushEyes(bushEyes);
   world.setDoorEyes(doorEyes);
+  hands.update(dt, walking, ghostSignal(walk, { x: ctx.camera.position.x, z: ctx.camera.position.z }));
+  ctx.camera.updateMatrixWorld();
+  world.setRayOrigin(hands.lensWorldPosition(lens));
   world.update(dt, ctx.camera.position.x, ctx.camera.position.z);
-  hand.update(dt, walking);
   refreshScreen();
-  ctx.render();
+  renderFrame();
   requestAnimationFrame(frame);
 }
 let endSoundPlayed = false;

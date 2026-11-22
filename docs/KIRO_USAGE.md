@@ -4,7 +4,7 @@ Write-up for the Kiroween 2026 submission form. It follows the questions in the 
 what was used and what was not. Update it after every change (the per-task record is in
 [kiro-log.md](kiro-log.md)).
 
-Status: v22, 2026-11-22.
+Status: v23, 2026-11-22.
 
 ## Which Kiro apps
 
@@ -41,18 +41,17 @@ Honest summary first: some features helped a lot, one (the steering hook) is sti
   hook-run line, no `src/game/` save triggered the test hook, and the task view was not used, so the two post-task hooks did not apply. `protect-steering` did not block in v15 and, in v20, the guard script
   (now logging each call to `$TMPDIR/qubro-protect-steering.log`) was never called by a file write in the v19 session. v20 rebuilt it with the documented matcher tags `write` and `shell`.
   The live test needs a new IDE session: ask the agent for one harmless file write, then look for a line in that log. We do not claim the hooks improved the work until that shows.
-- **Custom agent:** `docs-keeper` (`.kiro/agents/docs-keeper.md`, small model, edits documents only) exists since v5. It was **not run** in phase 1: the agent tool list of the
-  session did not include it, so the main agent updated the documents by following the same Definition of done. We do not count it as used here.
+- **Custom agent:** `docs-keeper` (`.kiro/agents/docs-keeper.md`, small model, edits documents only) exists since v5. It was **not run** in phase 1 (v22, v23): it was not in this IDE session's agent list, and running it through the Kiro CLI (`kiro-cli chat --agent`) was not tried. The main agent updated the documents by following the same Definition of done. We do not count it as used.
 - **MCP:** Chrome DevTools MCP (`.kiro/settings/mcp.json`, pinned, isolated profile, no usage statistics). Phase 1 use: the Kiro CLI opened the production build at
   four places on the lane (`?skip=1&z=44|20|4|-15`) and measured frames in the real browser. Result: 58.7, 60.0, 53.9 and 59.9 fps (p95 17.3 to 17.7 ms), one 266.7 ms hitch at the gate (the first
   frame there, most likely textures and shaders being prepared), no console messages, GPU Apple M1. Without MCP the agent could take screenshots but not time a real GPU. Evidence:
   `docs/evidence/kiro-cli-mcp-fps-phase1.txt`, prompt `tools/perf/fps-prompt-phase1.txt`. In the IDE session the MCP tools were not available to the agent, so screenshots and the scripted
   walk-through used a throw-away Chrome DevTools Protocol script instead (not in the repository); this is said plainly because it is not the MCP.
 - **Property-based testing (fast-check):** `outside.test.ts` has two properties: (1) whatever moves are asked, the player never ends on unwalkable ground; (2) whatever the walk and door presses, beats never repeat,
-  keep story order, and the walk is finished exactly when the end beat has happened. While writing property 2 the author saw that a fast walker could reach the moon before the owl, so the logic was changed to fire earlier beats first. That
+  keep story order, and the walk is finished exactly when the end beat has happened. A third property (v23) keeps the tracker signal in 0..1 for any walk. While writing property 2 the author saw that a fast walker could reach the moon before the owl, so the logic was changed to fire earlier beats first. That
   was found by writing the property, before it ran. We do not claim PBT found a bug that unit tests would have missed in v22. Older properties (sanity, battery, interaction) are in the interior game's tests.
-- **Kiro powers:** none used. We did not find one that fit (this is a hand-built Three.js game with its own tools), and adding one for the list would not be honest.
-- **Generated art:** the hand holding the phone is made by `tools/art/hand.py` (seeded Python, plain SVG), reviewed by rendering it with Chrome and looking; the owner approves it by playing.
+- **Kiro powers:** none used. None is installed (`~/.kiro/powers` holds only an empty registry folder) and we did not search for one. Correction in v23: earlier text said we "did not find one that fit", which suggested a search that did not happen.
+- **Hands (v23):** the owner rejected the flat SVG hand of v22 as not real. They are now procedural 3D geometry (`render/hands.ts`), checked by headless screenshots; the owner approves them by playing.
 ## Spec-driven development
 
 The spec lives in `.kiro/specs/qubro-ghost-hunter/`:

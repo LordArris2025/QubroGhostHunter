@@ -256,3 +256,35 @@ export function doorGlowTexture(): Texture {
   t.colorSpace = SRGBColorSpace;
   return t;
 }
+
+/** The glowing help button: a cold cyan ring and a question mark (the phone's voice, not the notes'). */
+export function helpTexture(): Texture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  if (g) {
+    const halo = g.createRadialGradient(128, 128, 60, 128, 128, 128);
+    halo.addColorStop(0, 'rgba(95,208,255,0.55)');
+    halo.addColorStop(1, 'rgba(95,208,255,0)');
+    g.fillStyle = halo;
+    g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#071018';
+    g.beginPath();
+    g.arc(128, 128, 88, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#7fe3ff';
+    g.lineWidth = 8;
+    g.stroke();
+    g.fillStyle = '#d8f6ff';
+    g.font = 'bold 120px system-ui,sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('?', 128, 122);
+    g.font = '600 24px system-ui,sans-serif';
+    g.fillStyle = '#9fd4e8';
+    g.fillText('HELP', 128, 196);
+  }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}

@@ -1,7 +1,7 @@
 # Traceability: requirement to code and tests
 
 Each requirement in `.kiro/specs/qubro-ghost-hunter/requirements.md` is mapped to the module that
-implements it and to how it is checked. Status as of v22 (2026-11-22; requirements not changed in v17 to v22, a phase note was added in v22). v21 (task 9) moved R3.3, R4.2, R4.6, R17.3, R17.6 and R21.5 forward. v19 (task 8) moved R1.1, R1.4 to R1.7, R5 and R6.1 forward. v16 (task 7) moved R3.1, R3.5, R4.1 and R6.1 to R6.4 forward. Update it with every task.
+implements it and to how it is checked. Status as of v23 (2026-11-22; requirements not changed in v17 to v22, a phase note was added in v22). v21 (task 9) moved R3.3, R4.2, R4.6, R17.3, R17.6 and R21.5 forward. v19 (task 8) moved R1.1, R1.4 to R1.7, R5 and R6.1 forward. v16 (task 7) moved R3.1, R3.5, R4.1 and R6.1 to R6.4 forward. Update it with every task.
 
 v11 rewrote the requirements for the approved new design (R1 to R23; the old R1 to R10 are
 replaced). Code built before the redesign is mapped to the new numbers where it still applies.
@@ -45,7 +45,7 @@ How it is checked: **Test** = automated test (Vitest, property-based tests use f
 | R16 Score, bonuses, maximum, rank | `score.ts` | | Planned (task 10a) |
 | R17 Phone HUD, notes, Field Guide, visual sound cues | `src/ui/notes.ts`, `src/ui/prompt.ts` | Notes: `notes.test.ts`; prompt: eye and a scripted headless run | Partly (v21): R17.3 plain paper overlay (not the final style), R17.6 prompt line. Planned: HUD, Field Guide, cues (task 19) |
 | R18.1 First person, fog, low ambient light | `render/scene.ts`, `render/manor.ts` | Eye (headless screenshots, 2026-11-21) | Done |
-| R18.2 Light cone from the phone | `render/outside.ts`, `ui/hand.ts` | Eye (screenshots) | Partly (v22): a spot light from just right and below the camera, with the hand and phone on screen |
+| R18.2 Light cone from the phone | `render/hands.ts` | Eye (screenshots) | Done for phase 1 (v23): the beam starts at the flashlight lens in the right hand |
 | R18.3 to R18.6 Ghost sprites from `public/art/`, red eyes, bathroom, gothic props | `render/sprites.ts`, `render/manor.ts` | | Planned (tasks 10b, 17, 28). The art itself is done (v8) |
 | R18.7 Reduced motion and low flash | `render/lights.ts` (flicker reduced) | Eye | Partly: low-flash switch planned (task 20) |
 | R19 Audio | `src/audio/engine.ts` | No unit test (Web Audio); headless run without console errors | Partly (v22): R19.1 to R19.3 and R19.8 done; R19.4 one open and one hall reverb only; R19.5 stereo pan only; R19.6 and R19.7 not met (phase 2). Not heard by the agent |
@@ -57,3 +57,4 @@ How it is checked: **Test** = automated test (Vitest, property-based tests use f
 | R22.4 Low quality setting | `render/scene.ts` | | Planned (tasks 20, 27) |
 | R23 Kiroween rules | `COMPLIANCE.md`, `tools/submission-check.mjs`, hooks in `.kiro/hooks/` | Script, and the hand checklist in `COMPLIANCE.md` | In progress |
 | R17.5 A visual cue for every sound that matters | `audio/captions.ts`, `ui/prompt.ts` | Headless run reads the captions | Done for phase 1 (v22): all cues have a caption; footsteps and the light click do not, on purpose |
+| R17.2 The scanner gets unstable near a ghost | `game/outside.ts` `ghostSignal`, `render/hands.ts` | Tests: `outside.test.ts` (range property) | Done for phase 1 (v23): tracker noise, blips and signal bar |

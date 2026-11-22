@@ -20,25 +20,28 @@ import {
   PlaneGeometry,
   PointLight,
   Points,
+  Raycaster,
   PointsMaterial,
   BufferGeometry,
   Float32BufferAttribute,
   RepeatWrapping,
   Scene,
   SphereGeometry,
-  SpotLight,
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
   TextureLoader,
+  Vector2,
+  Vector3,
   type Texture,
 } from 'three';
-import { DOOR, GATE_Z } from '../game/outside';
+import { DOOR, DOOR_EYES, EYE_SPOTS, GATE_Z } from '../game/outside';
 import { createRng } from '../game/rng';
 import {
   doorGlowTexture,
   eyesTexture,
   groundTexture,
+  helpTexture,
   laneTexture,
   moonTexture,
   puffTexture,
@@ -55,12 +58,12 @@ import {
  */
 const FOG_COLOUR = 0x0d1626;
 const MOON_POSITION = { x: 14, y: 36, z: -150 };
-const PHONE_LIGHT_INTENSITY = 190;
 
 export interface OutsideView {
   readonly group: Group;
   update(dt: number, playerX: number, playerZ: number): void;
-  setPhoneLight(on: boolean): void;
+  /** Where the ray pointer starts: the flashlight lens, in world space. */
+  setRayOrigin(origin: Vector3): void;
   /** 0 = ajar, 1 = pushed wide open (warm light spills out). */
   setDoorOpen(amount: number): void;
   /** Shows the red eyes in the bushes by the gate (opacity 0 to 1). */
@@ -69,6 +72,10 @@ export interface OutsideView {
   setDoorEyes(opacity: number): void;
   /** Starts the far silhouette that crosses the moon. */
   startMoonFigure(): void;
+  /** Turns the ray pointer (the aim ray from the hand) on or off. */
+  setPointerEnabled(on: boolean): void;
+  /** True while the ray points at the help button within reach. */
+  readonly helpHovered: boolean;
 }
 
 const dummy = new Object3D();
@@ -143,14 +150,8 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
   group.add(moonLight);
   group.add(new HemisphereLight(0x3a4a6a, 0x0a0a0f, 0.6));
 
-  // The phone light: a cool spot from the camera, off until the player presses F.
+  // The camera carries the hands and the flashlight (render/hands.ts), so it must be in the scene.
   scene.add(camera);
-  const phone = new SpotLight(0xeaf4ff, 0, 30, 0.36, 0.6, 2);
-  phone.position.set(0.15, -0.12, 0);
-  phone.target.position.set(0, 0, -8);
-  camera.add(phone);
-  camera.add(phone.target);
-  let phoneOn = false;
 
   // ----- ground and lane -----
   const ground = new Mesh(new PlaneGeometry(240, 240), standard(0x5a6652, 1, tiled(groundTexture(), 50, 50)));
@@ -325,15 +326,7 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
   const eyeTexture = eyesTexture();
   const bushEyes: Sprite[] = [];
   let bushEyeBase = 0;
-  const eyeSpots: ReadonlyArray<[number, number, number, number]> = [
-    [-3.3, 0.75, 5.5, 0.55],
-    [3.5, 0.6, 3.6, 0.42],
-    [-4.2, 0.9, 12, 0.5],
-    [4.4, 0.7, 17, 0.4],
-    [-3.6, 0.55, 23, 0.46],
-    [3.8, 0.8, 9, 0.4],
-  ];
-  for (const [x, y, z, size] of eyeSpots) {
+  for (const { x, y, z, size } of EYE_SPOTS) {
     const s = new Sprite(
       new SpriteMaterial({ map: eyeTexture, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, fog: false }),
     );
@@ -427,7 +420,7 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
     new SpriteMaterial({ map: eyeTexture, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, fog: false }),
   );
   doorEyes.scale.set(0.36, 0.18, 1);
-  doorEyes.position.set(DOOR.x + 0.55, 0.3, DOOR.z + 1.1);
+  doorEyes.position.set(DOOR_EYES.x, 0.3, DOOR_EYES.z);
   group.add(doorEyes);
 
   // ----- drifting ground fog (soft puffs) -----
@@ -455,6 +448,28 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
   let figureT = -1;
   const FIGURE_SECONDS = 9;
 
+  // ----- the help button on a post by the lane, and the ray pointer that reaches it -----
+  addBox(group, 0.07, 1.15, 0.07, ironMat, -1.25, 0.575, 40.35);
+  const helpMaterial = new MeshBasicMaterial({ map: helpTexture(), transparent: true, fog: false, depthWrite: false });
+  const helpButton = new Mesh(new PlaneGeometry(0.62, 0.62), helpMaterial);
+  helpButton.position.set(-1.25, 1.45, 40.4);
+  group.add(helpButton);
+  const rayMesh = new Mesh(
+    new CylinderGeometry(0.0016, 0.0016, 1, 6),
+    new MeshBasicMaterial({ color: 0x7fe3ff, transparent: true, opacity: 0.25, fog: false, blending: AdditiveBlending, depthWrite: false }),
+  );
+  rayMesh.visible = false;
+  group.add(rayMesh);
+  const rayDot = new Mesh(new SphereGeometry(0.018, 12, 10), new MeshBasicMaterial({ color: 0xd8f6ff, fog: false }));
+  rayDot.visible = false;
+  group.add(rayDot);
+  const raycaster = new Raycaster();
+  const aim = new Vector2(0, 0);
+  const up = new Vector3(0, 1, 0);
+  let pointerOn = false;
+  const rayOrigin = new Vector3();
+  let hovered = false;
+
   let time = 0;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -469,13 +484,35 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
         // Keep the puffs near the player so there is always some mist around.
         p.s.visible = Math.abs(p.s.position.z - playerZ) < 40;
       }
-      // Eyes blink now and then, and the phone light shivers a little.
+      // Eyes blink now and then; the lantern flickers.
       bushEyes.forEach((e, i) => {
         const blink = !calm && Math.sin(time * 0.7 + i * 2.3) > 0.93 ? 0 : 1;
         e.material.opacity = bushEyeBase * (i === 0 ? 1 : 0.65) * blink;
       });
+      if (pointerOn) {
+        camera.updateMatrixWorld();
+        raycaster.setFromCamera(aim, camera);
+        const hit = raycaster.intersectObject(helpButton)[0];
+        hovered = hit !== undefined && hit.distance <= 9;
+        const origin = rayOrigin.clone();
+        const end = hovered && hit ? hit.point : raycaster.ray.origin.clone().addScaledVector(raycaster.ray.direction, 12);
+        const dir = end.clone().sub(origin);
+        const length = dir.length();
+        rayMesh.visible = length > 0.01;
+        rayMesh.position.copy(origin).addScaledVector(dir, 0.5);
+        rayMesh.scale.set(hovered ? 2.2 : 1, length, hovered ? 2.2 : 1);
+        rayMesh.quaternion.setFromUnitVectors(up, dir.normalize());
+        (rayMesh.material as MeshBasicMaterial).opacity = hovered ? 0.95 : 0.45;
+        rayDot.visible = hovered;
+        if (hit) rayDot.position.copy(hit.point);
+      } else {
+        hovered = false;
+        rayMesh.visible = false;
+        rayDot.visible = false;
+      }
+      helpButton.scale.setScalar(hovered ? 1.15 : 1);
+      helpMaterial.color.setHex(hovered ? 0xffffff : 0xb9d3e0);
       lantern.intensity = 7 * (1 + (calm ? 0.03 : 0.12) * Math.sin(time * 9 + Math.sin(time * 3)));
-      phone.intensity = phoneOn ? PHONE_LIGHT_INTENSITY * (1 + (calm ? 0.01 : 0.03) * Math.sin(time * 17) * Math.sin(time * 5.3)) : 0;
       if (figureT >= 0 && figureT < FIGURE_SECONDS) {
         figureT += dt;
         const k = Math.min(1, figureT / FIGURE_SECONDS);
@@ -485,8 +522,8 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
         figure.material.opacity = 0;
       }
     },
-    setPhoneLight(on) {
-      phoneOn = on;
+    setRayOrigin(origin) {
+      rayOrigin.copy(origin);
     },
     setDoorOpen(amount) {
       const open = Math.min(1, Math.max(0, amount));
@@ -498,6 +535,12 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
     },
     setDoorEyes(opacity) {
       doorEyes.material.opacity = Math.min(1, Math.max(0, opacity));
+    },
+    setPointerEnabled(on) {
+      pointerOn = on;
+    },
+    get helpHovered() {
+      return hovered;
     },
     startMoonFigure() {
       if (figureT < 0) figureT = 0;

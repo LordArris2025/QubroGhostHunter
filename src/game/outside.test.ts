@@ -6,6 +6,8 @@ import {
   createOutside,
   DOOR,
   DOOR_REACH,
+  EYE_SPOTS,
+  ghostSignal,
   hasBeat,
   isWalkableOutside,
   openDoor,
@@ -146,6 +148,49 @@ describe('outside beats', () => {
           const noRepeat = new Set(s.beats).size === s.beats.length;
           const sorted = order.every((v, i) => i === 0 || (order[i - 1] as number) < v);
           return noRepeat && sorted && s.finished === s.beats.includes('end');
+        },
+      ),
+    );
+  });
+});
+
+describe('ghost tracker signal', () => {
+  it('is low on the lane before the gate, and rises near the eyes after it', () => {
+    const early = createOutside();
+    expect(ghostSignal(early, START_POSITION)).toBeLessThan(0.1);
+    const atGate = walkTo(createOutside(), { x: 0, z: 9 }).state;
+    expect(hasBeat(atGate, 'gate')).toBe(true);
+    const eye = EYE_SPOTS[0] as { x: number; z: number };
+    expect(ghostSignal(atGate, { x: eye.x + 0.5, z: eye.z })).toBeGreaterThan(0.85);
+    expect(ghostSignal(atGate, { x: 0, z: 40 })).toBeLessThan(0.2);
+  });
+
+  it('rises near the door once the toyol is there, and is 0 after the walk ends', () => {
+    const s = walkTo(createOutside(), { x: 0, z: -18 }).state;
+    expect(ghostSignal(s, { x: 0, z: DOOR.z + 1.5 })).toBeGreaterThan(0.8);
+    const done = openDoor(s, { x: 0, z: DOOR.z + 1.5 }).state;
+    expect(ghostSignal(done, { x: 0, z: DOOR.z + 1.5 })).toBe(0);
+  });
+
+  it('stays between 0 and 1 for any walk (property)', () => {
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.record({
+            dt: fc.double({ min: 0, max: 5, noNaN: true }),
+            x: fc.double({ min: -9, max: 9, noNaN: true }),
+            z: fc.double({ min: -23, max: 45, noNaN: true }),
+          }),
+          { maxLength: 60 },
+        ),
+        (steps) => {
+          let s = createOutside();
+          for (const { dt, x, z } of steps) {
+            s = stepOutside(s, dt, { x, z }).state;
+            const v = ghostSignal(s, { x, z });
+            if (!(v >= 0 && v <= 1)) return false;
+          }
+          return true;
         },
       ),
     );

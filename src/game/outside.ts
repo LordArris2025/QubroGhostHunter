@@ -134,3 +134,30 @@ export function openDoor(state: OutsideState, p: Point): StepResult {
   if (!canOpenDoor(state, p)) return { state, fired: [] };
   return { state: { ...state, beats: [...state.beats, 'end'], finished: true }, fired: ['end'] };
 }
+
+/** Where the red eyes watch from the bushes by the lane (shown after the gate beat). `y` and `size` are for the renderer. */
+export const EYE_SPOTS: ReadonlyArray<{ x: number; y: number; z: number; size: number }> = [
+  { x: -3.3, y: 0.75, z: 5.5, size: 0.55 },
+  { x: 3.5, y: 0.6, z: 3.6, size: 0.42 },
+  { x: -4.2, y: 0.9, z: 12, size: 0.5 },
+  { x: 4.4, y: 0.7, z: 17, size: 0.4 },
+  { x: -3.6, y: 0.55, z: 23, size: 0.46 },
+  { x: 3.8, y: 0.8, z: 9, size: 0.4 },
+];
+
+/** The toyol's eyes low by the door (shown at the door beat). */
+export const DOOR_EYES: Point = { x: DOOR.x + 0.55, z: DOOR.z + 1.1 };
+
+/**
+ * The ghost tracker's signal, 0 to 1 (R17.2: the scanner gets unstable when a ghost is near). It is low
+ * on the lane, rises near the eyes in the bushes once the gate beat has happened, and near the door once
+ * the toyol is there. The tracker screen shows it as noise and blips.
+ */
+export function ghostSignal(state: OutsideState, p: Point): number {
+  if (state.finished) return 0;
+  let s = hasBeat(state, 'moon') ? 0.12 : 0.04;
+  const near = (target: Point, range: number) => Math.min(1, Math.max(0, 1 - Math.hypot(p.x - target.x, p.z - target.z) / range));
+  if (hasBeat(state, 'gate')) for (const e of EYE_SPOTS) s = Math.max(s, near(e, 10));
+  if (hasBeat(state, 'door')) s = Math.max(s, near(DOOR_EYES, 9));
+  return s;
+}

@@ -73,7 +73,7 @@ export function createPhase1Screens(parent: HTMLElement, handlers: Phase1Handler
           text(
             'p',
             'Walk up the graveyard lane, through the iron gate, to the front door. WASD to walk, mouse to look, ' +
-              'F for the phone light, E to push the door, M for sound, Esc to pause. Headphones help.',
+              'F for the flashlight, R for the ray pointer, E to push the door, H for help, M for sound, Esc to pause. Headphones help.',
             small,
           ),
           button('Start', handlers.onStart),
@@ -82,7 +82,7 @@ export function createPhase1Screens(parent: HTMLElement, handlers: Phase1Handler
         root.style.backgroundColor = 'transparent';
         root.append(
           text('p', 'Paused. Click to continue.', 'color:#cfd8dc;margin:0;'),
-          text('p', 'WASD walk · mouse look · F phone light · E door · M sound · Esc pause', small),
+          text('p', 'WASD walk · mouse look · F flashlight · R ray · E door · H help · M sound · Esc pause', small),
         );
       } else {
         root.style.backgroundColor = '#000';
