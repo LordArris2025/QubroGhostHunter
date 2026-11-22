@@ -1,12 +1,12 @@
 # User guide
 
-For judges and players. Status: describes the build as of v23 (2026-11-22). v22 is phase 1: the walk outside the manor. The interior game of v19 to v21 is not loaded; its notes at the end of this page are history. v19 (task 8) added the game flow: title, pause, lose and win screens, restart, the phone battery, a text status and walk-over pickup. Features that are not
+For judges and players. Status: describes the build as of v24 (2026-11-23). v22 is phase 1: the walk outside the manor. The interior game of v19 to v21 is not loaded; its notes at the end of this page are history. v19 (task 8) added the game flow: title, pause, lose and win screens, restart, the phone battery, a text status and walk-over pickup. Features that are not
 built yet are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
 1. Open the live game from [JUDGES.md](../JUDGES.md) in desktop Chrome, Edge or Firefox. No login, no install. Put on headphones.
 2. Click **Start** (this also starts the sound). The mouse is captured.
-3. Walk up the lane with `W`, look with the mouse, press `F` for the flashlight. Your left hand holds a ghost tracker. The glowing ? sign near the start opens help when the ray touches it and you click.
+3. Walk up the lane with `W`, look with the mouse, press `F` for the flashlight. Your left hand holds a ghost tracker. A glowing ? button floats at your right: turn a little, touch it with the ray and click for help.
 4. Walk through the gate to the front door. Press `E` to push it open. The game ends there (phase 1).
 5. Read [ARCHITECTURE.md](ARCHITECTURE.md) for how it works and [KIRO_USAGE.md](KIRO_USAGE.md) for how Kiro was used.
 ## 2. Controls
@@ -25,7 +25,7 @@ built yet are marked **Planned**; the honest status of the whole project is in [
 Phase 1 has no enemy and no way to lose. The goal is to reach the door, feel the place, and push it open. The inside of the manor, the ghosts as threats, the gadgets and the real goal are phase 2, designed by the owner.
 ## 4. What is playable today
 A walk of about 30 to 60 seconds (66 metres at walking pace; the length is not tuned yet) in a graveyard lane at night: fog, a full moon, iron fences, leaning gravestones, kemboja and banana trees, an
-iron gate with one leaf open, red eyes in the bushes, a gothic manor with one warm window, and a front door ajar with warm light. You
+iron gate with one leaf open, red eyes in the bushes, fog blown across the lane, and a ruined gothic manor: broken windows, boards and hanging shutters, holes in the roof, no light inside, the front door shut. You
 hear wind, insects, an owl, a far dog that stops barking at once, a very faint cry, the gate creaking, a small giggle by the door, running feet and then silence. A caption at the bottom
 says what you hear, for players who cannot hear it. Address switches, for looking and screenshots:
 | Switch | Effect |

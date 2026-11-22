@@ -21,12 +21,12 @@ approved 2026-11-22). Requirements are in `requirements.md` (R1 to R23). Every n
 Owner's order: build the outside first, with sound and effects, based on the approved PDFs. It ends at the front door.
 **World (metres, the manor lies to the north, -z):** the player starts at z = 44 in a graveyard lane 4 m wide between two
 iron fences. The iron gate stands at z = 0 (opening 2.8 m, the left leaf wide open, the right leaf ajar). Beyond it a yard
-17 m wide leads to the manor front at z = -24 with a three-step stoop and the front door ajar. The moon hangs high
+17 m wide leads to the manor front at z = -24 with a three-step stoop. v24, owner's order: the manor is a ruin (every window broken, boarded or with a hanging shutter, holes in the roof, a leaning tower, no warm light) and the front door is shut. The moon hangs high
 over the manor. Built in Three.js with canvas textures: no model or texture files.
 **Walk and beats (`game/outside.ts`):** the owl (3 s), the dog (7 s), the moon (z <= 26: the dog stops at once, then a very faint
 far cry, and a far silhouette of the pontianak crosses the moon), the gate (z <= 10: leaves, red eyes appear in the bushes,
 soft footsteps), pass (z <= -1: the gate creaks), the door (z <= -17: the toyol's eyes by the door, a small giggle, running feet,
-then silence), end (`E` within 2.6 m: the door opens, the door shuts behind with a hall echo, black). Beats keep story order.
+then silence), end (`E` within 2.6 m: the door swings into black, the door shuts behind with a hall echo, black). Fog: torn wisps blown across the lane by gusts. Help: a button that floats at the player's right, reached with the ray from the flashlight. Beats keep story order.
 **Hand:** the right hand holds the phone at the lower right; `F` is the phone light (spot light). Sway while walking.
 **Sound:** all synthesized. Beds: wind, a low tone, insects. Cues: see `audio/captions.ts`; each has a caption line (R17.5).
 **Not in phase 1:** battery, sanity, items, notes, ghosts as threats, the interior. They are phase 2.

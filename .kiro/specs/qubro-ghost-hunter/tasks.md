@@ -85,7 +85,7 @@ so it can look deeper and more real than the flat pictures. Ends at the front do
   - Tests, with fast-check properties: the player never leaves walkable ground; beats never repeat and keep their order; a finished walk ignores everything
   - _Requirements: R2.1, R2.3, R2.5, R8_
 - [x] P2. The world outside (Three.js): `render/outside.ts`, `render/outside-textures.ts`
-  - Sky with stars, full moon, dense dark fog and drifting ground fog, graveyard lane with fences and gravestones, kemboja and banana trees, the iron gate with a leaf ajar, red eyes in the bushes, the manor with one warm window, the door ajar with warm light, a far silhouette crossing the moon
+  - Sky with stars, full moon, dense dark fog and drifting ground fog, graveyard lane with fences and gravestones, kemboja and banana trees, the iron gate with a leaf ajar, red eyes in the bushes, the manor as a ruin with broken windows and a shut door (v24), wind-blown fog, a far silhouette crossing the moon
   - _Requirements: R2.1, R18.1, R18.4, R21_
 - [x] P3. The hand with the phone: `tools/art/hand.py`, `public/art/hand-phone.svg`, `ui/hand.ts`
   - First-person hand holding the phone, fixed at the lower right; `F` switches the phone light (a spot light); the hand sways when walking, not with reduced motion

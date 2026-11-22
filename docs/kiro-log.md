@@ -324,3 +324,9 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Checked:** typecheck, lint, 110 tests, build; headless screenshots of the hands, the lit flashlight and the ray touching the help sign; a scripted click on the sign opened the help; no console errors.
 - **Not checked:** the feel while walking, the sound, other screen sizes.
 - **Hooks:** no evidence any ran (same as v22). **Process:** env `UltraHunter2026`, version bump, docs, `check:submission`, zip last; no push.
+## v24: a ruined manor, wind-blown fog, a floating help button
+- **Asked:** the help sign should float at the right and follow, not stand on a post; the house must not have a lit open door, it must be old, broken and frightening, with smashed glass, falling apart; the fog must drift in the wind.
+- **Files:** `src/render/outside.ts` (manor rebuilt, door shut, fog wisps, help follows), `src/render/outside-textures.ts` (old wall, broken window, rotten wood, wisp textures; the warm door texture removed), spec (design, tasks), docs, CHANGELOG, `package.json` (24.0.0).
+- **Hard:** the front of the house faces away from the moon, so at first the new damage was black on black. A faint cold side light and a lighter wall texture fixed that without warm light. A floating button that followed the view would always sit at the centre of the aim, so it follows the player's position, not the view: it stays at the right, and you turn to reach it.
+- **Checked:** typecheck, lint, 110 tests, build; screenshots of the lane, the help on the right touched by the ray, the yard, and the door under the flashlight; no console errors. **Not checked:** the feel, the sound.
+- **Hooks:** no evidence any ran. **Process:** env `UltraHunter2026`, version bump, docs, `check:submission`, zip last; no push.

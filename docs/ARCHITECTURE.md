@@ -1,6 +1,6 @@
 # Architecture
 
-Status: matches the code as of v23 (2026-11-22). Parts that are not built are marked **Planned**.
+Status: matches the code as of v24 (2026-11-22). Parts that are not built are marked **Planned**.
 
 **Note (v11):** the spec was rewritten for the approved new design (see
 [design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built
@@ -12,7 +12,7 @@ tested but not loaded; its entry is `src/main-interior.ts`.
 | Module | Responsibility |
 |---|---|
 | `src/game/outside.ts` | Pure: walkable area (lane, gate opening, yard), sliding collision, the beats (owl, dog, moon, gate, pass, door, end) in story order, opening the door, the tracker's `ghostSignal` |
-| `src/render/outside.ts`, `outside-textures.ts` | The 3D world: sky, stars, moon, fog, lane, fences, gravestones, trees, the gate, the manor, the door and its light, red eyes, ground fog, the far figure. Procedural, seeded, no model or texture files |
+| `src/render/outside.ts`, `outside-textures.ts` | The 3D world: sky, stars, moon, fog, lane, fences, gravestones, trees, the gate, the ruined manor (v24: broken windows, boards, shutters, holes, leaning tower, dead tree), the shut door, red eyes, wind-blown fog wisps, the far figure, the floating help button and the ray. Procedural, seeded, no model or texture files |
 | `src/render/controls.ts`, `scene.ts` | Pointer-lock look and WASD (speed option), renderer; reused from the interior game |
 | `src/audio/engine.ts`, `captions.ts` | Web Audio: gesture start, master volume and mute, limiter, wind, tone, insects, the cues, reverb; the caption for each cue |
 | `src/render/hands.ts` | 3D hands in camera space (v23): right hand with the flashlight (spot light from the lens), left hand with the tracker (live canvas screen); drawn on layer 1 in a second pass |

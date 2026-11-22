@@ -205,58 +205,6 @@ export function eyesTexture(): Texture {
   return t;
 }
 
-/** The warm hall seen through the open door: bright floor, dark corners, a stair rail in silhouette. */
-export function doorGlowTexture(): Texture {
-  const c = document.createElement('canvas');
-  c.width = 128;
-  c.height = 256;
-  const g = c.getContext('2d');
-  if (g) {
-    const base = g.createLinearGradient(0, 0, 0, 256);
-    base.addColorStop(0, '#2a1208');
-    base.addColorStop(0.45, '#8a4a1a');
-    base.addColorStop(1, '#ffc27a');
-    g.fillStyle = base;
-    g.fillRect(0, 0, 128, 256);
-    const centre = g.createRadialGradient(64, 170, 4, 64, 170, 110);
-    centre.addColorStop(0, 'rgba(255,225,160,0.85)');
-    centre.addColorStop(1, 'rgba(255,225,160,0)');
-    g.fillStyle = centre;
-    g.fillRect(0, 0, 128, 256);
-    // Dark side walls of the hall and a stair rail on the left.
-    g.fillStyle = 'rgba(20,8,2,0.55)';
-    g.beginPath();
-    g.moveTo(0, 0);
-    g.lineTo(26, 40);
-    g.lineTo(26, 200);
-    g.lineTo(0, 256);
-    g.closePath();
-    g.fill();
-    g.beginPath();
-    g.moveTo(128, 0);
-    g.lineTo(102, 40);
-    g.lineTo(102, 200);
-    g.lineTo(128, 256);
-    g.closePath();
-    g.fill();
-    g.strokeStyle = 'rgba(25,10,4,0.8)';
-    g.lineWidth = 3;
-    for (let i = 0; i < 6; i++) {
-      g.beginPath();
-      g.moveTo(34 + i * 6, 190 - i * 14);
-      g.lineTo(34 + i * 6, 214 - i * 14);
-      g.stroke();
-    }
-    g.beginPath();
-    g.moveTo(32, 192);
-    g.lineTo(70, 108);
-    g.stroke();
-  }
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  return t;
-}
-
 /** The glowing help button: a cold cyan ring and a question mark (the phone's voice, not the notes'). */
 export function helpTexture(): Texture {
   const c = document.createElement('canvas');
@@ -283,6 +231,178 @@ export function helpTexture(): Texture {
     g.font = '600 24px system-ui,sans-serif';
     g.fillStyle = '#9fd4e8';
     g.fillText('HELP', 128, 196);
+  }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
+
+/** Old, damp plaster over stone: dark stains running down from the roof line, cracks, moss at the foot. Tiles. */
+export function oldWallTexture(): Texture {
+  return canvasTexture(
+    512,
+    (g, r) => {
+      g.fillStyle = '#3a3d43';
+      g.fillRect(0, 0, 512, 512);
+      // Blocks of stone under the plaster, only partly visible.
+      for (let row = 0; row < 12; row++) {
+        const off = row % 2 === 0 ? 0 : 24;
+        for (let col = -1; col < 11; col++) {
+          const v = 34 + Math.floor(r.next() * 18);
+          g.fillStyle = `rgb(${v},${v + 2},${v + 4})`;
+          g.fillRect(col * 48 + off + 1, row * 43 + 1, 46, 41);
+        }
+      }
+      // Damp streaks running down.
+      for (let i = 0; i < 70; i++) {
+        const x = r.next() * 512;
+        const w = 4 + r.next() * 22;
+        const h = 60 + r.next() * 400;
+        const grad = g.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, `rgba(8,10,8,${(0.3 + r.next() * 0.4).toFixed(2)})`);
+        grad.addColorStop(1, 'rgba(8,10,8,0)');
+        g.fillStyle = grad;
+        g.fillRect(x, 0, w, h);
+      }
+      // Big blotches of mould.
+      for (let i = 0; i < 40; i++) {
+        g.fillStyle = `rgba(${12 + r.next() * 10},${18 + r.next() * 12},${10 + r.next() * 8},${(0.2 + r.next() * 0.35).toFixed(2)})`;
+        g.beginPath();
+        g.ellipse(r.next() * 512, r.next() * 512, 10 + r.next() * 50, 8 + r.next() * 30, r.next() * 3, 0, Math.PI * 2);
+        g.fill();
+      }
+      // Cracks.
+      g.strokeStyle = 'rgba(4,4,5,0.85)';
+      for (let i = 0; i < 14; i++) {
+        let x = r.next() * 512;
+        let y = r.next() * 512;
+        g.lineWidth = 1 + r.next() * 1.6;
+        g.beginPath();
+        g.moveTo(x, y);
+        for (let k = 0; k < 9; k++) {
+          x += (r.next() - 0.5) * 34;
+          y += 8 + r.next() * 22;
+          g.lineTo(x, y);
+        }
+        g.stroke();
+      }
+      // Moss along the bottom.
+      for (let i = 0; i < 900; i++) {
+        const y = 512 - Math.pow(r.next(), 2) * 120;
+        g.fillStyle = `rgba(${20 + r.next() * 20},${36 + r.next() * 26},${18 + r.next() * 14},${(0.25 + r.next() * 0.4).toFixed(2)})`;
+        g.fillRect(r.next() * 512, y, 2 + r.next() * 4, 2 + r.next() * 4);
+      }
+    },
+    31,
+  );
+}
+
+/** A window pane, dirty and cracked, with a piece of glass missing (black hole into the house). */
+export function brokenWindowTexture(seed: number): Texture {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 256;
+  const g = c.getContext('2d');
+  if (g) {
+    const r = createRng(seed);
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#0c1320');
+    grad.addColorStop(1, '#05080d');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 256);
+    // Dirt and old curtains behind the glass.
+    for (let i = 0; i < 26; i++) {
+      g.fillStyle = `rgba(${30 + r.next() * 20},${28 + r.next() * 18},${24 + r.next() * 14},${(0.15 + r.next() * 0.3).toFixed(2)})`;
+      g.fillRect(r.next() * 128, r.next() * 256, 6 + r.next() * 30, 6 + r.next() * 60);
+    }
+    // A missing shard: pure black.
+    g.fillStyle = '#000';
+    g.beginPath();
+    const cx = 30 + r.next() * 68;
+    const cy = 40 + r.next() * 170;
+    g.moveTo(cx, cy - 34);
+    g.lineTo(cx + 26, cy - 6);
+    g.lineTo(cx + 8, cy + 30);
+    g.lineTo(cx - 22, cy + 18);
+    g.lineTo(cx - 14, cy - 12);
+    g.closePath();
+    g.fill();
+    // Cracks spreading from the hole.
+    g.strokeStyle = 'rgba(180,200,230,0.35)';
+    g.lineWidth = 1;
+    for (let i = 0; i < 9; i++) {
+      const a = r.next() * Math.PI * 2;
+      g.beginPath();
+      g.moveTo(cx, cy);
+      g.lineTo(cx + Math.cos(a) * (40 + r.next() * 70), cy + Math.sin(a) * (40 + r.next() * 90));
+      g.stroke();
+    }
+    // Glazing bars.
+    g.fillStyle = '#120d09';
+    g.fillRect(61, 0, 6, 256);
+    g.fillRect(0, 84, 128, 6);
+    g.fillRect(0, 170, 128, 6);
+  }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
+
+/** Grey, rotten planks for the door, boards and shutters. Tiles. */
+export function rottenWoodTexture(): Texture {
+  return canvasTexture(
+    256,
+    (g, r) => {
+      g.fillStyle = '#2a241e';
+      g.fillRect(0, 0, 256, 256);
+      for (let p = 0; p < 6; p++) {
+        const x = p * 43;
+        const v = 36 + Math.floor(r.next() * 20);
+        g.fillStyle = `rgb(${v + 4},${v},${v - 4})`;
+        g.fillRect(x + 1, 0, 41, 256);
+        for (let i = 0; i < 40; i++) {
+          g.strokeStyle = `rgba(14,10,8,${(0.2 + r.next() * 0.4).toFixed(2)})`;
+          g.lineWidth = 1;
+          g.beginPath();
+          const lx = x + 3 + r.next() * 36;
+          g.moveTo(lx, r.next() * 256);
+          g.lineTo(lx + (r.next() - 0.5) * 4, r.next() * 256);
+          g.stroke();
+        }
+        // Rot at the foot and dark knots.
+        const rot = g.createLinearGradient(0, 180, 0, 256);
+        rot.addColorStop(0, 'rgba(10,12,8,0)');
+        rot.addColorStop(1, 'rgba(10,12,8,0.75)');
+        g.fillStyle = rot;
+        g.fillRect(x, 180, 43, 76);
+        g.fillStyle = 'rgba(8,6,4,0.8)';
+        g.beginPath();
+        g.ellipse(x + 10 + r.next() * 24, r.next() * 200, 3, 5, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+    },
+    32,
+  );
+}
+
+/** A torn, uneven wisp of mist (not a round puff), so drifting fog looks like it is blown by wind. */
+export function wispTexture(seed: number): Texture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const g = c.getContext('2d');
+  if (g) {
+    const r = createRng(seed);
+    for (let i = 0; i < 26; i++) {
+      const x = 30 + r.next() * 196;
+      const y = 40 + r.next() * 48;
+      const rad = 16 + r.next() * 40;
+      const grad = g.createRadialGradient(x, y, 0, x, y, rad);
+      grad.addColorStop(0, `rgba(174,191,216,${(0.18 + r.next() * 0.2).toFixed(2)})`);
+      grad.addColorStop(1, 'rgba(174,191,216,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 256, 128);
+    }
   }
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;

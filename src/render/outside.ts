@@ -18,7 +18,6 @@ import {
   Object3D,
   PerspectiveCamera,
   PlaneGeometry,
-  PointLight,
   Points,
   Raycaster,
   PointsMaterial,
@@ -27,6 +26,7 @@ import {
   RepeatWrapping,
   Scene,
   SphereGeometry,
+  TorusGeometry,
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
@@ -36,15 +36,18 @@ import {
   type Texture,
 } from 'three';
 import { DOOR, DOOR_EYES, EYE_SPOTS, GATE_Z } from '../game/outside';
+import { HAND_LAYER } from './hands';
 import { createRng } from '../game/rng';
 import {
-  doorGlowTexture,
+  brokenWindowTexture,
   eyesTexture,
   groundTexture,
   helpTexture,
+  oldWallTexture,
+  rottenWoodTexture,
+  wispTexture,
   laneTexture,
   moonTexture,
-  puffTexture,
   roofTexture,
   skyTexture,
   wallTexture,
@@ -109,6 +112,17 @@ function addBox(
   return m;
 }
 
+/** A branch between two points (a tapered cylinder). */
+function bone3(parent: Group, x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, r: number, mat: Material): void {
+  const a = new Vector3(x1, y1, z1);
+  const b = new Vector3(x2, y2, z2);
+  const d = b.clone().sub(a);
+  const m = new Mesh(new CylinderGeometry(r * 0.55, r, d.length(), 6), mat);
+  m.position.copy(a).addScaledVector(d, 0.5);
+  m.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), d.normalize());
+  parent.add(m);
+}
+
 export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideView {
   const group = new Group();
   group.name = 'outside';
@@ -117,6 +131,7 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
 
   // ----- fog, sky, stars, moon, light -----
   scene.fog = new FogExp2(FOG_COLOUR, 0.03);
+  const ctxFog = scene.fog;
   const sky = new Mesh(
     new SphereGeometry(320, 24, 16),
     new MeshBasicMaterial({ map: skyTexture(), side: BackSide, fog: false, depthWrite: false }),
@@ -336,85 +351,180 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
     bushEyes.push(s);
   }
 
-  // ----- the manor -----
+  // ----- the manor: old, empty, falling apart -----
   const manor = new Group();
   manor.position.set(0, 0, -30);
-  const wall = standard(0x50566a, 0.95, tiled(wallTexture(), 5, 2));
-  const roof = standard(0x1a1f2c, 0.9, tiled(roofTexture(), 6, 2));
+  const wall = standard(0xd8dce4, 0.97, tiled(oldWallTexture(), 3, 1.2));
+  const roof = standard(0x232833, 0.92, tiled(roofTexture(), 6, 2));
+  const wood = standard(0x9a9088, 0.95, tiled(rottenWoodTexture(), 1, 1));
+  const black = new MeshBasicMaterial({ color: 0x000000 });
+  const frame = standard(0x1a1410, 0.85);
   addBox(manor, 22, 7, 12, wall, 0, 3.5, 0);
+  // Plaster fallen off in patches, showing dark holes in the front wall.
+  for (const [x, y, w, h] of [[-10.2, 0.9, 1.4, 0.9], [3.8, 6.4, 1.8, 0.7], [-3.6, 4.2, 0.9, 1.1], [9.6, 4.1, 1.2, 1.6], [-7, 6.6, 1.1, 0.5]] as const) {
+    const hole = new Mesh(new PlaneGeometry(w, h), black);
+    hole.position.set(x, y, 6.012);
+    hole.rotation.z = r(-0.3, 0.3);
+    manor.add(hole);
+  }
+  // The roof sags and has holes where slates are gone.
   const lower = new Mesh(new CylinderGeometry(0.55 * Math.SQRT2, 1.05 * Math.SQRT2, 3.2, 4, 1), roof);
-  lower.rotation.y = Math.PI / 4;
+  lower.rotation.set(0, Math.PI / 4, 0.025);
   lower.scale.set(11.8, 1, 6.6);
-  lower.position.y = 8.6;
+  lower.position.y = 8.55;
   manor.add(lower);
+  for (const [x, y, z, w] of [[-5.5, 8.9, 4.6, 1.6], [6.2, 8.4, 5.3, 2.2], [1.5, 9.6, 3.4, 1.1]] as const) {
+    const hole = new Mesh(new PlaneGeometry(w, w * 0.6), black);
+    hole.position.set(x, y, z);
+    hole.rotation.x = -0.75;
+    manor.add(hole);
+  }
   const upper = new Mesh(new CylinderGeometry(0.2 * Math.SQRT2, 0.55 * Math.SQRT2, 1.6, 4, 1), roof);
   upper.rotation.y = Math.PI / 4;
   upper.scale.set(11.8, 1, 6.6);
   upper.position.y = 11;
   manor.add(upper);
-  addBox(manor, 5, 8, 5, wall, 0, 10, 2);
-  const spire = new Mesh(new ConeGeometry(2.4 * Math.SQRT2, 5, 4), roof);
+  // The tower leans a little; its spire is broken off.
+  const tower = new Group();
+  tower.position.set(0, 6, 2);
+  tower.rotation.z = 0.035;
+  addBox(tower, 5, 8, 5, wall, 0, 4, 0);
+  const spire = new Mesh(new CylinderGeometry(0.7, 2.4 * Math.SQRT2, 3.4, 4), roof);
   spire.rotation.y = Math.PI / 4;
-  spire.position.set(0, 16.5, 2);
-  manor.add(spire);
-  const rod = new Mesh(new CylinderGeometry(0.04, 0.04, 2.4, 5), ironMat);
-  rod.position.set(0, 20.2, 2);
-  manor.add(rod);
-  for (const x of [-7.4, 7.4]) addBox(manor, 1.2, 4, 1.2, wall, x, 11.4, -1);
+  spire.position.set(0, 9.7, 0);
+  tower.add(spire);
+  const stump = new Mesh(new CylinderGeometry(0.04, 0.04, 1.3, 5), ironMat);
+  stump.position.set(0.2, 11.8, 0);
+  stump.rotation.z = 0.6; // the bent iron rod
+  tower.add(stump);
+  manor.add(tower);
+  // Chimneys, one of them broken and leaning.
+  addBox(manor, 1.2, 4, 1.2, wall, -7.4, 11.4, -1);
+  const brokenChimney = addBox(manor, 1.2, 2.4, 1.2, wall, 7.4, 10.4, -1);
+  brokenChimney.rotation.z = -0.16;
   for (const x of [-7, 0, 7]) {
-    addBox(manor, 1.8, 1.7, 1.8, wall, x, 9.3, -5.2);
+    const dormer = addBox(manor, 1.8, 1.7, 1.8, wall, x, 9.3, -5.2);
     const cap = new Mesh(new ConeGeometry(1.4, 1.1, 4), roof);
     cap.rotation.y = Math.PI / 4;
     cap.position.set(x, 10.6, -5.2);
+    if (x === 7) {
+      cap.rotation.z = 0.35;
+      dormer.rotation.z = 0.08;
+    }
     manor.add(cap);
   }
-  // Tall narrow windows on the front wall (z = -24 in the world, +6 in the manor group).
-  const glass = new MeshStandardMaterial({ color: 0x0a1424, emissive: 0x0b1a33, roughness: 0.2 });
-  const warmGlass = new MeshBasicMaterial({ color: 0xffb25a, fog: false });
-  const frame = standard(0x1a1410, 0.8);
-  const windowAt = (x: number, y: number, warm: boolean) => {
+  // A gutter that hangs off at one end.
+  const gutter = addBox(manor, 11, 0.14, 0.18, ironMat, 4.6, 6.75, 6.2);
+  gutter.rotation.z = -0.09;
+  // Windows: every pane broken; some boarded up, some with a shutter hanging off one hinge.
+  let paneSeed = 40;
+  const windowAt = (x: number, y: number, kind: 'broken' | 'boarded' | 'shutter' | 'empty') => {
     addBox(manor, 1.3, 2.3, 0.1, frame, x, y, 6.02);
-    const pane = new Mesh(new PlaneGeometry(1.0, 2.0), warm ? warmGlass : glass);
+    const pane = new Mesh(
+      new PlaneGeometry(1.0, 2.0),
+      kind === 'empty' ? black : new MeshStandardMaterial({ map: brokenWindowTexture(paneSeed++), roughness: 0.25, metalness: 0.2 }),
+    );
     pane.position.set(x, y, 6.09);
     manor.add(pane);
-    if (warm) {
-      const bar = new Mesh(new PlaneGeometry(0.05, 2.0), frame.clone());
-      bar.position.set(x, y, 6.1);
-      manor.add(bar);
+    // Shards of glass left in the frame.
+    if (kind === 'empty') {
+      for (let k = 0; k < 3; k++) {
+        const shard = new Mesh(new ConeGeometry(0.12, r(0.3, 0.6), 3), glassShard);
+        shard.position.set(x + r(-0.4, 0.4), y - 0.95 + r(0, 0.15), 6.1);
+        manor.add(shard);
+      }
+    }
+    if (kind === 'boarded') {
+      for (const [dy, rot] of [[0.45, 0.32], [-0.2, -0.25], [-0.7, 0.12]] as const) {
+        const board = addBox(manor, 1.5, 0.2, 0.05, wood, x, y + dy, 6.16);
+        board.rotation.z = rot;
+      }
+    }
+    if (kind === 'shutter') {
+      const hinge = new Group();
+      hinge.position.set(x + 0.62, y + 1.0, 6.14);
+      const leaf = addBox(hinge, 0.62, 2.1, 0.05, wood, -0.31, -1.05, 0);
+      leaf.rotation.z = 0;
+      hinge.rotation.z = -0.55; // hangs from its top hinge, swung down and out
+      hinge.rotation.y = 0.45;
+      manor.add(hinge);
     }
   };
-  for (const x of [-8.5, -5.5, 5.5, 8.5]) windowAt(x, 2.6, x === -5.5);
-  for (const x of [-8.5, -5.5, -2.8, 2.8, 5.5, 8.5]) windowAt(x, 5.6, false);
-  const towerWindow = new Mesh(new PlaneGeometry(0.9, 1.9), new MeshBasicMaterial({ color: 0x9fb4d8, fog: false }));
-  towerWindow.position.set(0, 10.8, 4.54);
-  manor.add(towerWindow);
-  // Stoop: three steps up to the door.
-  for (let i = 0; i < 3; i++) addBox(manor, 3.6 - i * 0.3, 0.2, 1.1 - i * 0.2, stone, 0, 0.1 + i * 0.2, 6.5 - i * 0.35 + 0.2);
+  const glassShard = new MeshStandardMaterial({ color: 0x1c2a3c, roughness: 0.1, metalness: 0.6 });
+  const lowerKinds = ['boarded', 'broken', 'empty', 'shutter'] as const;
+  [-8.5, -5.5, 5.5, 8.5].forEach((x, i) => windowAt(x, 2.6, lowerKinds[i] as (typeof lowerKinds)[number]));
+  const upperKinds = ['empty', 'broken', 'shutter', 'broken', 'boarded', 'empty'] as const;
+  [-8.5, -5.5, -2.8, 2.8, 5.5, 8.5].forEach((x, i) => windowAt(x, 5.6, upperKinds[i] as (typeof upperKinds)[number]));
+  // The tower window: broken, black inside, and something pale passes behind it now and then.
+  const towerPane = new Mesh(new PlaneGeometry(0.9, 1.9), new MeshStandardMaterial({ map: brokenWindowTexture(77), roughness: 0.3 }));
+  towerPane.position.set(0, 10.8, 4.54);
+  manor.add(towerPane);
+  const towerGhost = new Mesh(new PlaneGeometry(0.5, 1.2), new MeshBasicMaterial({ color: 0xc9d4e6, transparent: true, opacity: 0, fog: false }));
+  towerGhost.position.set(0, 10.7, 4.5);
+  manor.add(towerGhost);
+  // Dead creepers climbing the front wall.
+  const vine = standard(0x111611, 1);
+  for (const [x0, tilt] of [[-10.6, 0.1], [-1.9, -0.06], [10.4, -0.12], [4.4, 0.08]] as const) {
+    let x: number = x0;
+    let y = 0;
+    for (let k = 0; k < 7; k++) {
+      const nx = x + r(-0.35, 0.35) + tilt;
+      const ny = y + r(0.6, 1.0);
+      const seg = new Mesh(new CylinderGeometry(0.03, 0.045, Math.hypot(nx - x, ny - y), 5), vine);
+      seg.position.set((x + nx) / 2, (y + ny) / 2, 6.07);
+      seg.rotation.z = Math.atan2(x - nx, ny - y);
+      manor.add(seg);
+      x = nx;
+      y = ny;
+    }
+  }
+  // A dead tree by the house, bare branches against the moon.
+  const deadTree = new Group();
+  deadTree.position.set(-6.5, 0, -19.5);
+  const deadBark = standard(0x1a1714, 1);
+  bone3(deadTree, 0, 0, 0, 0.3, 4.4, 0.1, 0.24, deadBark);
+  for (const [x, y, z, l, a] of [[0.25, 3.6, 0.1, 2.4, 0.9], [0.2, 3.0, 0.05, 2.0, -1.0], [0.3, 4.2, 0.1, 1.6, 0.3], [0.1, 2.4, 0, 1.4, -0.6]] as const) {
+    bone3(deadTree, x, y, z, x + Math.sin(a) * l, y + Math.cos(a) * l * 0.7, z + r(-0.4, 0.4), 0.07, deadBark);
+  }
+  group.add(deadTree);
+  // Stoop: three steps, cracked, the top one broken at the corner.
+  for (let i = 0; i < 3; i++) {
+    const step = addBox(manor, 3.6 - i * 0.3, 0.2, 1.1 - i * 0.2, stone, 0, 0.1 + i * 0.2, 6.5 - i * 0.35 + 0.2);
+    step.rotation.z = [0.012, -0.02, 0.03][i] as number;
+  }
+  addBox(manor, 0.5, 0.25, 0.4, stone, 1.9, 0.12, 7.4).rotation.set(0.2, 0.5, 0.3); // a fallen piece
   group.add(manor);
+  // Faint cold moonlight from the side on the front wall, so the broken windows and holes can be seen.
+  const facadeLight = new DirectionalLight(0x7a92c4, 1.6);
+  facadeLight.position.set(-30, 18, 10);
+  facadeLight.target.position.set(0, 3, -24);
+  group.add(facadeLight, facadeLight.target);
 
-  // The door: a warm glow behind the leaf, which is ajar.
-  const glow = new Mesh(new PlaneGeometry(1.5, 2.6), new MeshBasicMaterial({ map: doorGlowTexture(), fog: false }));
-  glow.position.set(DOOR.x, 1.3 + 0.6, DOOR.z + 0.04);
-  group.add(glow);
+  // The door: shut, black inside when it opens. Rotten planks, a split near the bottom.
+  const doorway = new Mesh(new PlaneGeometry(1.5, 2.6), black);
+  doorway.position.set(DOOR.x, 1.3 + 0.6, DOOR.z + 0.04);
+  group.add(doorway);
   addBox(group, 0.2, 3.2, 0.3, frame, DOOR.x - 0.85, 1.9, DOOR.z + 0.1);
   addBox(group, 0.2, 3.2, 0.3, frame, DOOR.x + 0.85, 1.9, DOOR.z + 0.1);
-  addBox(group, 1.9, 0.2, 0.3, frame, DOOR.x, 3.5, DOOR.z + 0.1);
+  const lintel = addBox(group, 1.9, 0.2, 0.3, frame, DOOR.x, 3.5, DOOR.z + 0.1);
+  lintel.rotation.z = 0.04;
   const doorHinge = new Group();
   doorHinge.position.set(DOOR.x - 0.75, 0.6, DOOR.z + 0.14);
-  const leafMesh = new Mesh(new BoxGeometry(1.5, 2.6, 0.08), standard(0x3a2818, 0.8));
+  const leafMesh = new Mesh(new BoxGeometry(1.5, 2.6, 0.08), standard(0x7a7068, 0.95, tiled(rottenWoodTexture(), 1, 1.4)));
   leafMesh.position.set(0.75, 1.3, 0);
   doorHinge.add(leafMesh);
+  const split = new Mesh(new PlaneGeometry(0.12, 0.7), black);
+  split.position.set(1.15, 0.4, 0.045);
+  split.rotation.z = 0.2;
+  doorHinge.add(split);
+  const knocker = new Mesh(new TorusGeometry(0.09, 0.018, 8, 18), ironMat);
+  knocker.position.set(0.75, 1.5, 0.06);
+  doorHinge.add(knocker);
+  doorHinge.rotation.y = 0.04; // not quite shut
   group.add(doorHinge);
-  const doorLight = new PointLight(0xff9a4a, 14, 9, 2);
-  doorLight.position.set(DOOR.x, 1.8, DOOR.z + 1.4);
-  group.add(doorLight);
-  const lantern = new PointLight(0xffa24a, 7, 7, 2);
-  lantern.position.set(DOOR.x - 3.2, 2.4, DOOR.z + 0.6);
-  group.add(lantern);
-  const lanternGlow = new Sprite(new SpriteMaterial({ map: puffTexture(), color: 0xffa24a, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.8 }));
-  lanternGlow.scale.set(0.9, 0.9, 1);
-  lanternGlow.position.copy(lantern.position);
-  group.add(lanternGlow);
+  // The old lantern by the door: dead, hanging crooked.
+  const lanternBox = addBox(group, 0.28, 0.42, 0.28, ironMat, DOOR.x - 2.8, 2.5, DOOR.z + 0.35);
+  lanternBox.rotation.z = 0.5;
 
   const doorEyes = new Sprite(
     new SpriteMaterial({ map: eyeTexture, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, fog: false }),
@@ -423,17 +533,27 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
   doorEyes.position.set(DOOR_EYES.x, 0.3, DOOR_EYES.z);
   group.add(doorEyes);
 
-  // ----- drifting ground fog (soft puffs) -----
-  const puffs: Array<{ s: Sprite; speed: number; baseX: number }> = [];
-  const puff = puffTexture();
-  for (let i = 0; i < 44; i++) {
-    const s = new Sprite(new SpriteMaterial({ map: puff, transparent: true, opacity: r(0.07, 0.16), depthWrite: false, fog: false }));
-    const size = r(7, 15);
-    s.scale.set(size, size * 0.35, 1);
-    const baseX = r(-14, 14);
-    s.position.set(baseX, r(0.5, 1.7), r(-18, 46));
+  // ----- fog blown by the wind: torn wisps that drift across the lane, low and slow -----
+  const wisps: Array<{ s: Sprite; vx: number; vz: number; base: number; phase: number; spin: number }> = [];
+  const wispTextures = [wispTexture(51), wispTexture(52), wispTexture(53), wispTexture(54)];
+  const WIND_X = 0.55;
+  for (let i = 0; i < 120; i++) {
+    const high = i % 5 === 0; // some wisps drift at eye height, through the player
+    const s = new Sprite(
+      new SpriteMaterial({ map: wispTextures[i % 4], transparent: true, opacity: 0, depthWrite: false, fog: false }),
+    );
+    const size = high ? r(3, 6) : r(6, 14);
+    s.scale.set(size, size * (high ? 0.35 : 0.45), 1);
+    s.position.set(r(-22, 22), high ? r(1.2, 2.1) : r(0.1, 1.0), r(-26, 48));
     group.add(s);
-    puffs.push({ s, speed: r(0.12, 0.35) * (rng.next() < 0.5 ? -1 : 1), baseX });
+    wisps.push({
+      s,
+      vx: WIND_X * r(0.5, 1.4),
+      vz: r(-0.12, 0.12),
+      base: high ? r(0.08, 0.16) : r(0.14, 0.32),
+      phase: r(0, 6.28),
+      spin: r(-0.05, 0.05),
+    });
   }
 
   // ----- the far figure that crosses the moon (a black silhouette of the pontianak) -----
@@ -448,12 +568,13 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
   let figureT = -1;
   const FIGURE_SECONDS = 9;
 
-  // ----- the help button on a post by the lane, and the ray pointer that reaches it -----
-  addBox(group, 0.07, 1.15, 0.07, ironMat, -1.25, 0.575, 40.35);
+  // ----- the help button: it floats at the player's right and follows, like a VR panel; the ray reaches it -----
   const helpMaterial = new MeshBasicMaterial({ map: helpTexture(), transparent: true, fog: false, depthWrite: false });
-  const helpButton = new Mesh(new PlaneGeometry(0.62, 0.62), helpMaterial);
-  helpButton.position.set(-1.25, 1.45, 40.4);
+  const helpButton = new Mesh(new PlaneGeometry(0.2, 0.2), helpMaterial);
+  helpButton.layers.set(HAND_LAYER); // drawn over the world, like the hands
+  helpButton.position.set(0.7, 1.55, 43.4);
   group.add(helpButton);
+  const helpTarget = new Vector3();
   const rayMesh = new Mesh(
     new CylinderGeometry(0.0016, 0.0016, 1, 6),
     new MeshBasicMaterial({ color: 0x7fe3ff, transparent: true, opacity: 0.25, fog: false, blending: AdditiveBlending, depthWrite: false }),
@@ -464,6 +585,7 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
   rayDot.visible = false;
   group.add(rayDot);
   const raycaster = new Raycaster();
+  raycaster.layers.enableAll();
   const aim = new Vector2(0, 0);
   const up = new Vector3(0, 1, 0);
   let pointerOn = false;
@@ -475,16 +597,30 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
 
   return {
     group,
-    update(dt, _playerX, playerZ) {
+    update(dt, playerX, playerZ) {
       time += dt;
-      for (const p of puffs) {
-        if (!calm) p.s.position.x += p.speed * dt;
-        if (p.s.position.x > 18) p.s.position.x = -18;
-        if (p.s.position.x < -18) p.s.position.x = 18;
-        // Keep the puffs near the player so there is always some mist around.
-        p.s.visible = Math.abs(p.s.position.z - playerZ) < 40;
+      // Wisps drift with the wind and stay around the player, so the mist never runs out.
+      const gust = calm ? 1 : 0.75 + 0.45 * Math.sin(time * 0.23) + 0.2 * Math.sin(time * 0.71);
+      for (const w of wisps) {
+        if (!calm) {
+          w.s.position.x += w.vx * gust * dt;
+          w.s.position.z += w.vz * dt;
+          w.s.material.rotation += w.spin * dt;
+        }
+        if (w.s.position.x > playerX + 24) w.s.position.x -= 48;
+        if (w.s.position.x < playerX - 24) w.s.position.x += 48;
+        if (w.s.position.z > playerZ + 30) w.s.position.z -= 60;
+        if (w.s.position.z < playerZ - 30) w.s.position.z += 60;
+        const d = Math.abs(w.s.position.z - playerZ);
+        const near = d < 4 ? d / 4 : 1; // thin out right at the camera so it does not blind
+        w.s.material.opacity = w.base * near * (0.7 + 0.3 * Math.sin(time * 0.4 + w.phase));
       }
-      // Eyes blink now and then; the lantern flickers.
+      if (!calm && ctxFog) ctxFog.density = 0.03 + 0.006 * Math.sin(time * 0.17);
+      // Something pale passes behind the broken tower window, now and then.
+      const pass = (time % 23) / 23;
+      towerGhost.material.opacity = calm ? 0 : pass > 0.9 ? Math.sin(((pass - 0.9) / 0.1) * Math.PI) * 0.35 : 0;
+      towerGhost.position.x = -0.3 + 0.6 * ((pass - 0.9) / 0.1);
+      // Eyes blink now and then.
       bushEyes.forEach((e, i) => {
         const blink = !calm && Math.sin(time * 0.7 + i * 2.3) > 0.93 ? 0 : 1;
         e.material.opacity = bushEyeBase * (i === 0 ? 1 : 0.65) * blink;
@@ -493,7 +629,7 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
         camera.updateMatrixWorld();
         raycaster.setFromCamera(aim, camera);
         const hit = raycaster.intersectObject(helpButton)[0];
-        hovered = hit !== undefined && hit.distance <= 9;
+        hovered = hit !== undefined && hit.distance <= 3;
         const origin = rayOrigin.clone();
         const end = hovered && hit ? hit.point : raycaster.ray.origin.clone().addScaledVector(raycaster.ray.direction, 12);
         const dir = end.clone().sub(origin);
@@ -510,9 +646,12 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
         rayMesh.visible = false;
         rayDot.visible = false;
       }
+      // Float to the right of the player, a little ahead, with a slow bob; always face the player.
+      helpTarget.set(playerX + 0.62, 1.5 + (calm ? 0 : Math.sin(time * 1.3) * 0.025), playerZ - 0.75);
+      helpButton.position.lerp(helpTarget, Math.min(1, dt * 2.5));
+      helpButton.lookAt(camera.position);
       helpButton.scale.setScalar(hovered ? 1.15 : 1);
       helpMaterial.color.setHex(hovered ? 0xffffff : 0xb9d3e0);
-      lantern.intensity = 7 * (1 + (calm ? 0.03 : 0.12) * Math.sin(time * 9 + Math.sin(time * 3)));
       if (figureT >= 0 && figureT < FIGURE_SECONDS) {
         figureT += dt;
         const k = Math.min(1, figureT / FIGURE_SECONDS);
@@ -527,8 +666,7 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
     },
     setDoorOpen(amount) {
       const open = Math.min(1, Math.max(0, amount));
-      doorHinge.rotation.y = 0.9 + open * 0.9;
-      doorLight.intensity = 14 + open * 40;
+      doorHinge.rotation.y = 0.04 + open * 1.5; // it swings into the black
     },
     setBushEyes(opacity) {
       bushEyeBase = Math.min(1, Math.max(0, opacity));

@@ -9,7 +9,7 @@
 | Rule-by-rule evidence | [COMPLIANCE.md](COMPLIANCE.md) |
 | How Kiro was used | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) and [docs/kiro-log.md](docs/kiro-log.md) |
 
-**Phase 1 (v22):** the outside of the manor is playable: a first-person walk from a graveyard lane to the front door in 3D, with 3D hands (flashlight and ghost tracker, v23), a ray pointer and a help sign, fog, a full moon, red eyes in the bushes, and synthesized sound with captions. It ends at the door; the inside is phase 2 and is not built. Not proven: how it sounds and feels (a person has to play it), and the steering hook.
+**Phase 1 (v22):** the outside of the manor is playable: a first-person walk from a graveyard lane to the front door in 3D, with 3D hands (flashlight and ghost tracker, v23), a ray pointer and a floating help button, a ruined manor and wind-blown fog (v24), fog, a full moon, red eyes in the bushes, and synthesized sound with captions. It ends at the door; the inside is phase 2 and is not built. Not proven: how it sounds and feels (a person has to play it), and the steering hook.
 
 **History (updated 2026-11-22, v22):** v1 to v21 built the interior game, now kept but not loaded. the project is early. v11 rewrote the steering docs and the spec
 (requirements R1 to R23, design, 30 tasks) for the design the owner approved on 2026-11-22; v16 (task 7) moved the pure model to the new design and v19 (task 8) added the game flow (title, pause, lose and win screens, restart, phone battery, text status) and v21 (task 9) added `E` interaction (pick up, six notes, locked-door message, prompt). The goal is still a placeholder: enter the attic holding the nail. v12 and v13 found, from the Kiro IDE log, that the steering-guard hook
@@ -59,7 +59,7 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 
 ## Numbers we measured
 
-- `npm test`: 110 tests in 12 files, all passing (re-run 2026-11-22, v23).
+- `npm test`: 110 tests in 12 files, all passing (re-run 2026-11-23, v24).
 - Steering-guard hook: 5 of 5 simulated cases pass (`bash tools/hooks/test-protect-steering.sh`, 2026-11-22). **Live test in a new session (v15) failed: a shell command and a file edit naming `.kiro/steering/` were not blocked, and the Kiro IDE log shows no hook running.** The hook is not a working guard at present. v20 rebuilt it (documented matcher tags, a log line per call as proof) and it is not tested live yet.
 - Frame rate (2026-11-22, v10): 60 fps, the display's cap, in the foyer, library, ballroom and cellar on a
   MacBook Air M1 in Chrome (1280 × 573 at pixel ratio 2, dev server). 300 frames in 5 s per room,
