@@ -3,8 +3,8 @@ import { ROOM_RECTS } from '../game/layout';
 import type { RoomId } from '../game/manor';
 
 /**
- * Light is scarce. Warm light comes from a flashlight and a few candles; the only
- * cool light is faint moonlight. Everything else stays dark. All values can be scaled with
+ * Light is scarce. Warm light comes from a few candles and the phone light (off until the player
+ * presses F); the only cool light is faint moonlight. Everything else stays dark. All values can be scaled with
  * `?light=1.5` in the address while tuning. Flicker is gentle (no blackouts, no strobing) and
  * is reduced when the browser asks for reduced motion.
  */
@@ -33,8 +33,10 @@ const MOONLIT: ReadonlyArray<{ room: RoomId; intensity: number }> = [
 
 export interface Lighting {
   update(dt: number): void;
-  toggleFlashlight(): boolean;
-  readonly flashlightOn: boolean;
+  /** Shows or hides the phone light. The battery rule in `game/battery.ts` decides when (R5). */
+  setPhoneLight(on: boolean): void;
+  /** True if a candle burns in `room`. Reported to the game as `TickInput.roomLit` (R6.1). */
+  hasCandle(room: RoomId): boolean;
 }
 
 export function createLighting(scene: Scene, camera: PerspectiveCamera): Lighting {
@@ -71,16 +73,15 @@ export function createLighting(scene: Scene, camera: PerspectiveCamera): Lightin
   camera.add(flash.target);
 
 
-  let on = true;
+  let on = false;
   let t = 0;
 
   return {
-    get flashlightOn() {
-      return on;
+    setPhoneLight(value) {
+      on = value;
     },
-    toggleFlashlight() {
-      on = !on;
-      return on;
+    hasCandle(room) {
+      return CANDLES.some((c) => c.room === room);
     },
     update(dt) {
       t += dt;
@@ -91,7 +92,7 @@ export function createLighting(scene: Scene, camera: PerspectiveCamera): Lightin
           0.2 * Math.sin(t * 23 + f.phase * 3.7);
         f.light.intensity = f.base * (1 + 0.14 * amount * n);
       }
-      // The flashlight shivers a little, never goes out by itself.
+      // The phone light shivers a little. Only the battery rule turns it off.
       const shake = 1 + 0.03 * amount * Math.sin(t * 17) * Math.sin(t * 5.3);
       flash.intensity = on ? 220 * scale * shake : 0;
     },

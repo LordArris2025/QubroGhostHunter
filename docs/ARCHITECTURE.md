@@ -1,10 +1,10 @@
 # Architecture
 
-Status: matches the code as of v18 (2026-11-22). Parts that are not built are marked **Planned**.
+Status: matches the code as of v19 (2026-11-22). Parts that are not built are marked **Planned**.
 
 **Note (v11):** the spec was rewritten for the approved new design (see
 [design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built
-today. Since v16 (task 7) the pure model follows the new design (bathroom, six new items, 3 bottles); the ghost is still one generic ghost until tasks 10 to 13.
+today. Since v16 (task 7) the pure model follows the new design (bathroom, six new items, 3 bottles); the ghost is still one generic ghost until tasks 10 to 13. Since v19 (task 8) the game flow exists: battery, phone light, screens, restart and a text status.
 
 ## 1. Overview
 
@@ -35,16 +35,19 @@ ESLint enforces this: `src/game/**` may not import `three` or use `window`, `doc
 | `src/game/manor.ts` | Rooms, doors, locks, item placement, adjacency, shortest path, solvability check | Yes |
 | `src/game/inventory.ts` | Immutable inventory without duplicates | Yes |
 | `src/game/sanity.ts` | Sanity drain and restore per second, clamped to 0..100 | Yes |
+| `src/game/battery.ts` | Phone battery: drain 0.8/s while the light is on, recharge 0.5/s while off, clamp 0..100, refuse the light after 0 until 15 | Yes |
 | `src/game/ghost.ts` | Ghost state machine: wander, stalk, hunt | Yes |
-| `src/game/game.ts` | `GameState`, `move`, `pickUp`, `tick`, win and lose rules | Yes |
+| `src/game/game.ts` | `GameState`, `move`, `pickUp`, `toggleLight`, `tick` with a `TickInput`, `withAllItems`, win and lose rules | Yes |
 | `src/game/layout.ts` | Floor plan (room rectangles, doorways), `roomAt`, collision (`isWalkable`, `resolveMovement`), which doorways are open for the items held. Pure, no Three.js | Yes |
 | `src/render/scene.ts` | Renderer, scene, camera, exponential fog, dim ambient light, resize | Yes |
-| `src/render/lights.ts` | Scarce light: flashlight (spot light on the camera, `F`), flickering candles in four rooms, faint cool moonlight in four rooms. `?light=1.5` scales all light for tuning | Yes |
+| `src/render/lights.ts` | Scarce light: phone light (spot light on the camera, switched by the game state; `F`), `hasCandle(room)` for the game, flickering candles in four rooms, faint cool moonlight in four rooms. `?light=1.5` scales all light for tuning | Yes |
 | `src/render/manor.ts` | The manor as procedural meshes: rooms of different heights, textures drawn on a canvas, faceless portraits, bookshelves, windows, chandeliers, beams, locked doors | Yes |
 | `src/render/controls.ts` | Pointer-lock mouse look and WASD. Every move is passed through a constrain function (walls, locked doors) | Yes |
-| `src/main.ts` | Entry point and frame loop. Holds the `GameState`; crossing a doorway calls `move` | Yes |
+| `src/render/items.ts` | Temporary item blocks on the floor and the walk-over test (task 9 replaces it) | Yes |
+| `src/ui/screens.ts`, `src/ui/status.ts` | Plain title, pause, lose and win screens; the one-line text status | Yes |
+| `src/main.ts` | Entry point and frame loop. Holds the `GameState`; crossing a doorway calls `move`; picks up items by walking over them; calls `tick` only while a run is going and the mouse is captured; shows the screens; restart builds a new run | Yes |
 | `src/audio/` | Synthesized ambience, footsteps, ghost drone | Planned (task 14) |
-| `src/ui/` | Phone HUD, handwritten notes, menus | Planned (tasks 8, 9, 12, 19, 20) |
+| `src/ui/` (rest) | Phone HUD, handwritten notes, menus | Planned (tasks 9, 12, 19, 20) |
 
 ## 3. The manor
 
@@ -91,7 +94,7 @@ stateDiagram-v2
 
 - `move`, `pickUp` and `tick` return a new state. A refused action returns the **same object**.
 - Loss is checked before win on the same step.
-- `tick(state, dt, lit, rng)` ignores `dt` that is zero, negative, NaN or infinite.
+- `tick(state, dt, input, rng)` (`input.roomLit`: a candle burns in the room) runs battery, then ghost and sanity. It ignores `dt` that is zero, negative, NaN or infinite.
 
 ### Sanity (per second)
 
@@ -100,7 +103,7 @@ stateDiagram-v2
 | In the dark | -1.5 |
 | Ghost in the same room | -3 |
 | Ghost one room away | -1.5 |
-| In light (flashlight or lit room) and ghost 2 or more rooms away | +1 |
+| In light (phone light on or a candle in the room) and ghost 2 or more rooms away | +1 |
 
 Clamped to 0..100.
 
@@ -130,10 +133,10 @@ cause a burst of moves. All randomness comes from the seeded RNG, so a run is re
   small steps so a long frame cannot pass through a wall, and it slides along walls. A locked door
   is a wall until the key is held. When the player crosses a doorway, `main.ts` calls `move`.
 - Decoration uses the seeded RNG, so the manor looks the same every time.
-- Light (`lights.ts`): a very dim ambient light so shapes are never pure black; a flashlight
-  (spot light, about 24 degrees, with a slight shiver);
+- Light (`lights.ts`): a very dim ambient light so shapes are never pure black; the phone light
+  (spot light, about 24 degrees, with a slight shiver; off until `F`);
   candles (warm, flickering) in the foyer, library, kitchen and bathroom; faint blue moonlight in the
-  foyer, library, ballroom and attic. The other rooms are lit only by your flashlight. Flicker is
+  foyer, library, ballroom and attic. The other rooms are lit only by your phone light. Flicker is
   gentle, never goes to black, and drops to a quarter when the browser asks for reduced motion.
   There are about ten lights, which is fine on a desktop GPU but is measured in task 27.
 
@@ -199,12 +202,12 @@ flowchart LR
 
 - Only the walls and doors stop the player. Furniture and portraits are decoration and have no
   collision yet, so they are kept shallow and against the walls.
-- Items cannot be picked up yet (tasks 8 and 9), so locked doors cannot be opened in normal play.
-  `?items=all` in the address starts with every item, as a testing aid. `?room=`, `?yaw=`, `?pitch=` and `?clean=1` start in a
+- Items are picked up by walking over small blocks (temporary, v19); `E` pickup, sprites and notes come in task 9. `?skip=1` skips the title and `?items=all` starts with every item, as testing aids. `?room=`, `?yaw=`, `?pitch=` and `?clean=1` start in a
   chosen room and view without text, which is how each room is checked with a headless screenshot.
 - Light levels were set from calculation and one headless screenshot, not tuned on a real display.
   If it is too dark or too bright, use `?light=` and tell the maintainer the value that looks right.
-- The flashlight does not yet affect the game state (the `lit` input of `tick`); that comes with task 8.
+- The bathroom still has a candle in `lights.ts`, so it counts as candle-lit, although design section 3 says it has none (task 17).
+- The pause is the released mouse: Esc stops game time. Headless browsers cannot capture the mouse, so v19 was checked with a faked pointer-lock state (see kiro-log).
 - The bundle is over 500 kB because of Three.js. Code splitting is not done.
 - Performance: measured once (v10): 60 fps, the display cap, in four rooms on a MacBook Air M1, dev server.
   Production build, other machines and the full game are not measured yet (task 27).

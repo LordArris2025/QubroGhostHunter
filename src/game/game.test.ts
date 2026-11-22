@@ -1,9 +1,23 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { createGame, ghostDistance, move, pickUp, tick, type GameState } from './game';
+import {
+  createGame,
+  ghostDistance,
+  move,
+  pickUp,
+  tick,
+  toggleLight,
+  withAllItems,
+  type GameState,
+  type TickInput,
+} from './game';
 import { ITEM_IDS, ROOM_IDS, type RoomId } from './manor';
+import { BATTERY_DRAIN, MAX_BATTERY } from './battery';
 import { createRng } from './rng';
 import { MAX_SANITY } from './sanity';
+
+const DARK: TickInput = { roomLit: false };
+const CANDLE: TickInput = { roomLit: true };
 
 function walk(state: GameState, ...rooms: RoomId[]): GameState {
   return rooms.reduce(move, state);
@@ -74,7 +88,7 @@ describe('game', () => {
   });
 
   it('loses when sanity reaches 0', () => {
-    const s = tick({ ...createGame(), sanity: 0.5 }, 1, false, createRng(1));
+    const s = tick({ ...createGame(), sanity: 0.5 }, 1, DARK, createRng(1));
     expect(s.status).toBe('lost');
     expect(s.lossReason).toBe('sanity');
   });
@@ -84,7 +98,7 @@ describe('game', () => {
     const s = tick(
       { ...base, sanity: 10, ghost: { room: 'library', mode: 'hunt', timer: 0.1 } },
       0.2,
-      true,
+      CANDLE,
       createRng(1),
     );
     expect(s.status).toBe('lost');
@@ -100,15 +114,16 @@ describe('game', () => {
   it('ignores actions after the run ends', () => {
     const won = solve();
     expect(move(won, 'library')).toBe(won);
-    expect(tick(won, 1, false, createRng(1))).toBe(won);
-    const lost = tick({ ...createGame(), sanity: 0.1 }, 1, false, createRng(1));
+    expect(tick(won, 1, DARK, createRng(1))).toBe(won);
+    expect(toggleLight(won)).toBe(won);
+    const lost = tick({ ...createGame(), sanity: 0.1 }, 1, DARK, createRng(1));
     expect(pickUp(lost, 'nail')).toBe(lost);
   });
 
   it('ignores invalid dt', () => {
     const s = createGame();
     for (const dt of [0, -1, NaN, Infinity]) {
-      expect(tick(s, dt, true, createRng(1))).toBe(s);
+      expect(tick(s, dt, CANDLE, createRng(1))).toBe(s);
     }
   });
 
@@ -116,14 +131,53 @@ describe('game', () => {
     expect(ghostDistance(createGame())).toBe(1);
   });
 
+  it('starts with a full battery and the light off', () => {
+    const s = createGame();
+    expect(s.battery).toBe(MAX_BATTERY);
+    expect(s.lightOn).toBe(false);
+  });
+
+  it('drains sanity in the dark and spares it with the phone light or a candle (R6.1)', () => {
+    // The ghost is two doors away, so only light and dark decide the rate.
+    const base: GameState = { ...createGame(), ghost: { room: 'cellar', mode: 'wander', timer: 8 } };
+    const dark = tick(base, 1, DARK, createRng(1));
+    const candle = tick(base, 1, CANDLE, createRng(1));
+    const phone = tick(toggleLight(base), 1, DARK, createRng(1));
+    expect(dark.sanity).toBeLessThan(base.sanity);
+    expect(candle.sanity).toBe(base.sanity);
+    expect(phone.sanity).toBe(base.sanity);
+  });
+
+  it('runs the battery down while the light is on and recharges it when off (R5)', () => {
+    const lit = tick(toggleLight(createGame()), 10, CANDLE, createRng(1));
+    expect(lit.battery).toBeCloseTo(MAX_BATTERY - BATTERY_DRAIN * 10);
+    const off = tick(toggleLight(lit), 10, CANDLE, createRng(1));
+    expect(off.battery).toBeGreaterThan(lit.battery);
+  });
+
+  it('turns the light off at battery 0 and refuses it until relight (R5.4)', () => {
+    let s = toggleLight({ ...createGame(), battery: 1 });
+    s = tick(s, 5, CANDLE, createRng(1));
+    expect(s).toMatchObject({ battery: 0, lightOn: false, exhausted: true });
+    expect(toggleLight(s)).toBe(s);
+  });
+
+  it('gives every item and empties the rooms with withAllItems', () => {
+    const s = withAllItems(createGame());
+    expect(s.inventory).toHaveLength(ITEM_IDS.length);
+    expect(ROOM_IDS.every((r) => s.roomItems[r].length === 0)).toBe(true);
+  });
+
   type Action =
     | { t: 'move'; to: RoomId }
     | { t: 'pick'; item: (typeof ITEM_IDS)[number] }
+    | { t: 'light' }
     | { t: 'tick'; dt: number; lit: boolean };
 
   const action: fc.Arbitrary<Action> = fc.oneof(
     fc.constantFrom(...ROOM_IDS).map((to): Action => ({ t: 'move', to })),
     fc.constantFrom(...ITEM_IDS).map((item): Action => ({ t: 'pick', item })),
+    fc.constant<Action>({ t: 'light' }),
     fc
       .record({ dt: fc.double({ min: 0, max: 20, noNaN: true }), lit: fc.boolean() })
       .map((a): Action => ({ t: 'tick', ...a })),
@@ -142,10 +196,14 @@ describe('game', () => {
               ? move(s, a.to)
               : a.t === 'pick'
                 ? pickUp(s, a.item)
-                : tick(s, a.dt, a.lit, rng);
+                : a.t === 'light'
+                  ? toggleLight(s)
+                  : tick(s, a.dt, { roomLit: a.lit }, rng);
           if (ended && s !== prev) return false;
           if (s.status !== 'playing') ended = true;
           if (s.sanity < 0 || s.sanity > MAX_SANITY) return false;
+          if (s.battery < 0 || s.battery > MAX_BATTERY) return false;
+          if (s.exhausted && s.lightOn) return false;
           if (new Set(s.inventory).size !== s.inventory.length) return false;
           const total =
             s.inventory.length + ROOM_IDS.reduce((n, r) => n + s.roomItems[r].length, 0);

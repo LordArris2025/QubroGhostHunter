@@ -1,24 +1,24 @@
 # User guide
 
-For judges and players. Status: describes the build as of v18 (2026-11-22). The game itself has not changed since v6; v7 to v18 added art, tools, the new spec and docs; v16 renamed the study to the bathroom and changed the items in the game logic. Features that are not
+For judges and players. Status: describes the build as of v19 (2026-11-22). v19 (task 8) added the game flow: title, pause, lose and win screens, restart, the phone battery, a text status and walk-over pickup. Features that are not
 built yet are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
 
 1. Open the live game from [JUDGES.md](../JUDGES.md) in desktop Chrome, Edge or Firefox. No login, no install.
-2. Click the game to capture the mouse.
-3. Walk with `W A S D`, look with the mouse, press `Esc` to release the mouse.
+2. Click Start on the title screen; the mouse is captured.
+3. Walk with `W A S D`, look with the mouse, press `F` for the phone light, press `Esc` to pause.
 4. Read [ARCHITECTURE.md](ARCHITECTURE.md) for how the rules work, and [KIRO_USAGE.md](KIRO_USAGE.md) for how Kiro was used.
 
 ## 2. Controls
 
 | Input | Action |
 |---|---|
-| Click the game | Capture the mouse and start |
+| Start (title) or click (paused) | Start, or continue, and capture the mouse |
 | Mouse | Look around |
 | `W A S D` | Walk |
-| `F` | Flashlight on or off |
-| `Esc` | Release the mouse |
+| `F` | Phone light on or off (it uses the battery) |
+| `Esc` | Pause (releases the mouse; game time stops) |
 
 **Planned (new design, v11 spec):** `E` interact and capture, `Q` banish, `1` `2` `3` gadgets, `Tab` Field Guide,
 `M` mute, `Esc` pause and settings. The full list is in the design, section 9.
@@ -28,19 +28,18 @@ built yet are marked **Planned**; the honest status of the whole project is in [
 **Planned (new design):** after a prologue outside, catch the toyol in the kitchen to get back your iron nail,
 then calm the pontianak in the attic: shine your phone light on her and capture her in a bottle sealed with the nail.
 
-**Built today (placeholder rules):** find the keys, open the locked doors and enter the attic holding the iron nail (a placeholder ending until the pontianak finale). Darkness and the ghost drain your sanity. At 0 sanity, or if the ghost catches you
+**Built today (placeholder rules):** walk over the items to pick them up: the nail in the kitchen, the attic key in the bathroom (via the library). Then enter the attic holding the iron nail (a placeholder ending until the pontianak finale). Darkness and the ghost drain your sanity. At 0 sanity, or if the ghost catches you
 while it hunts, you lose. The exact rules are in [ARCHITECTURE.md](ARCHITECTURE.md) section 4.
 
 ## 4. What is playable today
 
-You can walk through the whole manor: seven rooms (foyer, library, bathroom, kitchen, cellar, ballroom,
+You can play a short run from the title screen to the placeholder win or a loss. The phone light (`F`) uses a battery of about two minutes and recharges when off; at 0 it stays off until 15 percent. Candles in a room spare your sanity in the dark. The bottom line of the screen shows room, light, battery, sanity, bottles and items. After a win or a loss, press the button to start again without reloading. You can walk through the whole manor: seven rooms (foyer, library, bathroom, kitchen, cellar, ballroom,
 attic) with walls you cannot pass and two doors that stay shut. Crossing a doorway updates the room
-shown in the top-left corner. It is dark and foggy on purpose: your flashlight (`F`) is the main light, with a few
+in the status line. It is dark and foggy on purpose: your phone light (`F`) is the main light, with a few
 flickering candles and faint moonlight. Look for faceless portraits, bookshelves, moonlit windows and a slipped chandelier.
 
-Not connected yet: picking up items (tasks 8 and 9), so the two locked doors cannot be opened in normal
-play, and time (sanity and the ghost, task 8). To try the locked doors, add `?items=all` to the
-address; you then start holding every item and the doors open as you walk up to them.
+Not built yet: `E` to pick up and read notes (task 9), the prologue, the real ghosts and the finale. To try the locked doors quickly, add `?items=all` to the
+address; you then start holding every item and the doors open as you walk up to them (the attic then ends the run at once, because it is the placeholder win).
 If the house is too dark or too bright on your screen, add `?light=1.5` (brighter) or `?light=0.7`
 (darker) to the address.
 
@@ -51,7 +50,8 @@ Other optional address switches, for looking at a room quickly or taking screens
 | `?room=ballroom` | Start in the middle of that room (foyer, library, bathroom, kitchen, cellar, ballroom, attic) |
 | `?yaw=90` | Start looking that way, in degrees: 0 is north, 90 is west, 180 is south, 270 is east |
 | `?pitch=-10` | Start looking up or down, in degrees |
-| `?clean=1` | Hide the on-screen text |
+| `?skip=1` | No title screen: the run starts at once |
+| `?clean=1` | Hide the on-screen text and the title |
 | `?items=all` | Start holding every item |
 | `?light=1.5` | Scale all light |
 

@@ -4,6 +4,15 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v19 (2026-11-22, task 8: game flow skeleton)
+- New pure `game/battery.ts` (R5): the phone light drains 0.8 per second and recharges 0.5 per second, the battery stays in 0..100, and after it hits 0 the light is refused until 15. Tests in `battery.test.ts`, including a property test.
+- `game.ts`: `GameState` gains `battery`, `lightOn`, `exhausted`; new action `toggleLight`; `tick(state, dt, input, rng)` now takes a `TickInput` (`roomLit`) instead of a boolean, and runs battery, then ghost and sanity. Sanity counts the player as lit when the phone light is on or a candle burns in the room (R6.1). New `withAllItems` for `?items=all`. Tests: 61 to 79 in 9 files, including the random-action property with the battery and light.
+- Game loop (`main.ts`): time runs only while a run is going and the mouse is captured (R1.6); `F` toggles the phone light through the battery rule; a one-line text status shows room, light, battery, sanity, bottles and items (`ui/status.ts`).
+- New plain screens (`ui/screens.ts`): title with a Start button, a pause screen, a lose screen that names the cause, and a win screen. Restart builds a new run without reloading the page. The win is still the placeholder (enter the attic holding the nail).
+- Temporary walk-over pickup with small coloured blocks for the items (`render/items.ts`); `E` pickup and sprites come in task 9. The old on-screen flashlight text is gone.
+- Testing aids: `?skip=1` (no title screen), `?items=all`, and `?clean=1` now also skips the title. The phone light starts off.
+- `lights.ts`: the flashlight became the phone light (`setPhoneLight`, `hasCandle`); `controls.ts`: `lock()`, and a refused pointer-lock request is no longer an unhandled error.
+- Known mismatch kept for now: `lights.ts` still has a candle in the bathroom, while design section 3 says none, so the bathroom counts as candle-lit. Task 17 (bathroom look) should settle it.
 ## v18 (2026-11-22, small README edit, to test the release flow end to end)
 - README: one sentence added to the status saying that v17 and v18 changed only the release process and documents, and that no game code changed since v16 (task 7).
 - The owner's `owner/git-update.sh` now has a real dry run (`--dry-run`, same as `--no-push`): all checks, no commit, no tag, no push. v18 is the first version to be tried with it.

@@ -1,8 +1,10 @@
+import { START_PHONE, stepBattery, toggleLight as togglePhoneLight, type PhoneState } from './battery';
 import { addItem, EMPTY_INVENTORY, hasItem, type Inventory } from './inventory';
 import { createGhost, stepGhost, type Ghost } from './ghost';
 import {
   canPass,
   INITIAL_ROOM_ITEMS,
+  ITEM_IDS,
   shortestPath,
   START_ROOM,
   type ItemId,
@@ -21,6 +23,12 @@ export interface GameState {
   readonly bottles: number;
   readonly roomItems: Readonly<Record<RoomId, readonly ItemId[]>>;
   readonly sanity: number;
+  /** Phone battery, 0..100 (R5.5). */
+  readonly battery: number;
+  /** The phone light. Only the battery rule in `battery.ts` may turn it on. */
+  readonly lightOn: boolean;
+  /** True from battery 0 until the relight level; the light is refused meanwhile (R5.4). */
+  readonly exhausted: boolean;
   readonly ghost: Ghost;
   readonly status: GameStatus;
   readonly lossReason: LossReason | null;
@@ -38,11 +46,26 @@ export function createGame(): GameState {
     bottles: START_BOTTLES,
     roomItems: INITIAL_ROOM_ITEMS,
     sanity: MAX_SANITY,
+    ...START_PHONE,
     ghost: createGhost(GHOST_START_ROOM),
     status: 'playing',
     lossReason: null,
     time: 0,
   };
+}
+
+/** Testing aid (`?items=all`): the player holds every item and no room has any left. */
+export function withAllItems(state: GameState): GameState {
+  const empty: Record<RoomId, readonly ItemId[]> = {
+    foyer: [],
+    library: [],
+    kitchen: [],
+    ballroom: [],
+    bathroom: [],
+    cellar: [],
+    attic: [],
+  };
+  return { ...state, inventory: [...ITEM_IDS], roomItems: empty };
 }
 
 /** Number of doors between the ghost and the player. 0 means the same room. */
@@ -85,15 +108,33 @@ export function pickUp(state: GameState, item: ItemId): GameState {
   };
 }
 
-/** Advances time by `dt` seconds. `lit` is true if the player is lit by flashlight or room light. */
-export function tick(state: GameState, dt: number, lit: boolean, rng: Rng): GameState {
+function phoneOf(state: GameState): PhoneState {
+  return { battery: state.battery, lightOn: state.lightOn, exhausted: state.exhausted };
+}
+
+/** Switches the phone light (F). A refused switch-on returns the same state (R5.4). */
+export function toggleLight(state: GameState): GameState {
+  if (state.status !== 'playing') return state;
+  const before = phoneOf(state);
+  const after = togglePhoneLight(before);
+  return after === before ? state : { ...state, ...after };
+}
+
+/** Facts the renderer reports each frame. Grows with later tasks (beam hits, breath, mirror). */
+export interface TickInput {
+  /** True if a candle burns in the player's room (R6.1). */
+  readonly roomLit: boolean;
+}
+
+/** Advances time by `dt` seconds: battery, then ghost and sanity, then win and lose (design section 4). */
+export function tick(state: GameState, dt: number, input: TickInput, rng: Rng): GameState {
   if (state.status !== 'playing') return state;
   if (!Number.isFinite(dt) || dt <= 0) return state;
-
+  const phone = stepBattery(phoneOf(state), dt);
   const sanity = stepSanity(state.sanity, dt, {
-    lit,
+    lit: phone.lightOn || input.roomLit,
     ghostDistance: ghostDistance(state),
   });
   const ghost = stepGhost(state.ghost, dt, state.room, sanity, rng);
-  return evaluate({ ...state, sanity, ghost, time: state.time + dt });
+  return evaluate({ ...state, ...phone, sanity, ghost, time: state.time + dt });
 }

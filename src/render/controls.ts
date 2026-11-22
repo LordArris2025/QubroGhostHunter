@@ -10,6 +10,8 @@ export interface FirstPersonControls {
   /** Turns the view, in degrees. Used for the `?yaw=` testing aid. 0 faces north (-z), 90 faces west. */
   setLook(yawDegrees: number, pitchDegrees?: number): void;
   readonly isLocked: boolean;
+  /** Asks the browser to capture the mouse. Works only from a click or key press. */
+  lock(): void;
 }
 
 /** Pointer-lock mouse look with WASD movement on the ground plane. */
@@ -18,6 +20,16 @@ export type Constrain = (
   from: { x: number; z: number },
   to: { x: number; z: number },
 ) => { x: number; z: number };
+
+/** Asks for the mouse. The browser may refuse (Esc pressed at once, no gesture), which is not an error. */
+function requestLock(element: HTMLElement): void {
+  // Some browsers return a promise, some return nothing.
+  try {
+    Promise.resolve(element.requestPointerLock() as unknown).catch(() => undefined);
+  } catch {
+    // Refused at once; the pause screen stays and the player can click again.
+  }
+}
 
 export function createFirstPersonControls(
   camera: PerspectiveCamera,
@@ -31,7 +43,7 @@ export function createFirstPersonControls(
   let locked = false;
 
   element.addEventListener('click', () => {
-    if (!locked) void element.requestPointerLock();
+    if (!locked) requestLock(element);
   });
 
   document.addEventListener('pointerlockchange', () => {
@@ -54,6 +66,9 @@ export function createFirstPersonControls(
   return {
     get isLocked() {
       return locked;
+    },
+    lock() {
+      if (!locked) requestLock(element);
     },
     setLook(yawDegrees, pitchDegrees = 0) {
       yaw = (yawDegrees * Math.PI) / 180;

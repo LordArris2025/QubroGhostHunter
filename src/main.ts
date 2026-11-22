@@ -1,89 +1,124 @@
-import { createGame, move } from './game/game';
-import { openDoorways, resolveMovement, ROOM_RECTS, roomAt } from './game/layout';
-import { ITEM_IDS, ROOM_IDS, type RoomId } from './game/manor';
+import {
+  createGame,
+  move,
+  pickUp,
+  tick,
+  toggleLight,
+  withAllItems,
+  type GameState,
+} from './game/game';
+import { openDoorways, resolveMovement, ROOM_RECTS, roomAt, START_POSITION } from './game/layout';
+import { ROOM_IDS, type RoomId } from './game/manor';
+import { createRng, type Rng } from './game/rng';
 import { createFirstPersonControls } from './render/controls';
+import { createItemMarkers } from './render/items';
 import { createLighting } from './render/lights';
 import { createManor } from './render/manor';
-import { createRenderContext } from './render/scene';
+import { createRenderContext, EYE_HEIGHT } from './render/scene';
+import { createScreens, type ScreenName } from './ui/screens';
+import { createStatusLine } from './ui/status';
 
 const app = document.getElementById('app');
 if (!app) throw new Error('#app not found');
-
 app.style.cssText = 'position:fixed;inset:0;background:#050507;';
 
 const ctx = createRenderContext(app);
 const manor = createManor();
 ctx.scene.add(manor.group);
-
-// Game state is the source of truth. The renderer only reads it and reports which room you are in.
-let game = createGame();
-// Testing aid: add ?items=all to the address to start holding every item, so locked doors can be tried.
-if (new URLSearchParams(window.location.search).get('items') === 'all') {
-  game = { ...game, inventory: [...ITEM_IDS] };
-}
-manor.setHeldItems(game.inventory);
-
-// Testing aids, all optional in the address:
-//   ?room=ballroom   start in the middle of that room
-//   ?yaw=90&pitch=0  start looking that way (degrees; 0 = north, 90 = west)
-//   ?clean=1         hide the on-screen text, for screenshots
-const params = new URLSearchParams(window.location.search);
-const wantedRoom = params.get('room') as RoomId | null;
-if (wantedRoom && (ROOM_IDS as readonly string[]).includes(wantedRoom)) {
-  const r = ROOM_RECTS[wantedRoom];
-  ctx.camera.position.x = (r.minX + r.maxX) / 2;
-  ctx.camera.position.z = (r.minZ + r.maxZ) / 2;
-  game = { ...game, room: wantedRoom };
-}
-
+const markers = createItemMarkers();
+ctx.scene.add(markers.group);
 const lighting = createLighting(ctx.scene, ctx.camera);
 
-// Temporary prompt. The real title and pause screens come in task 13.
-const prompt = document.createElement('div');
-prompt.textContent = 'Click to start. WASD to move, mouse to look, F flashlight, Esc to release.';
-prompt.style.cssText =
-  'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;' +
-  'color:#cfd8dc;font:16px system-ui,sans-serif;pointer-events:none;';
-app.appendChild(prompt);
+// Testing aids, all optional in the address:
+//   ?skip=1          no title screen: the run starts at once (the prologue comes in task 12)
+//   ?items=all       start holding every item, so locked doors and the placeholder win can be tried
+//   ?room=ballroom   start in the middle of that room
+//   ?yaw=90&pitch=0  start looking that way (degrees; 0 = north, 90 = west)
+//   ?clean=1         hide the on-screen text and the title, for screenshots
+//   ?seed=7          seed of the run (default 2026)
+const params = new URLSearchParams(window.location.search);
+const clean = params.get('clean') === '1';
+const wantedRoom = ((): RoomId | null => {
+  const r = params.get('room');
+  return r && (ROOM_IDS as readonly string[]).includes(r) ? (r as RoomId) : null;
+})();
+const baseSeed = Number(params.get('seed')) || 2026;
 
-// Temporary room label. The phone HUD replaces it in task 9.
-const roomLabel = document.createElement('div');
-roomLabel.style.cssText =
-  'position:absolute;left:12px;top:10px;color:#7f8c93;font:12px system-ui,sans-serif;' +
-  'pointer-events:none;letter-spacing:0.08em;text-transform:uppercase;';
-app.appendChild(roomLabel);
-const showRoom = () => {
-  const flash = lighting.flashlightOn ? 'flashlight on' : 'flashlight off';
-  roomLabel.textContent = `${game.room} · ${game.inventory.length} item(s) · ${flash} (F)`;
-};
-showRoom();
-
-window.addEventListener('keydown', (e) => {
-  if (e.code === 'KeyF' && !e.repeat) {
-    lighting.toggleFlashlight();
-    showRoom();
-  }
-});
+// Game state is the source of truth. The renderer only reads it and reports facts.
+let runs = 0;
+let rng: Rng = createRng(baseSeed);
+let game: GameState = createGame();
+let started = params.get('skip') === '1' || clean;
 
 const controls = createFirstPersonControls(
   ctx.camera,
   ctx.renderer.domElement,
-  (locked) => {
-    prompt.style.display = locked ? 'none' : 'flex';
-  },
+  () => refreshScreen(),
   // Walls and locked doors decide where you can stand.
   (from, to) => resolveMovement(from, to, openDoorways(game.inventory)),
 );
 
+const status = createStatusLine(app);
+if (clean) status.hide();
+
+/** Builds a new run, with the testing aids applied again, and puts the player at its start. */
+function newRun(): GameState {
+  let g = createGame();
+  if (params.get('items') === 'all') g = withAllItems(g);
+  const spot = wantedRoom
+    ? {
+        x: (ROOM_RECTS[wantedRoom].minX + ROOM_RECTS[wantedRoom].maxX) / 2,
+        z: (ROOM_RECTS[wantedRoom].minZ + ROOM_RECTS[wantedRoom].maxZ) / 2,
+      }
+    : START_POSITION;
+  if (wantedRoom) g = { ...g, room: wantedRoom };
+  ctx.camera.position.set(spot.x, EYE_HEIGHT, spot.z);
+  controls.setLook(0, 0);
+  rng = createRng(baseSeed + runs++);
+  manor.setHeldItems(g.inventory);
+  markers.sync(g.roomItems);
+  lighting.setPhoneLight(g.lightOn);
+  return g;
+}
+
+function startRun() {
+  started = true;
+  game = newRun();
+  refreshScreen();
+  controls.lock();
+}
+
+const screens = createScreens(app, { onStart: startRun, onRestart: startRun });
+
+/** Which screen the current state needs, or null when the player is in the game. */
+function wantedScreen(): ScreenName | null {
+  if (!started) return 'title';
+  if (game.status === 'won') return 'won';
+  if (game.status === 'lost') return 'lost';
+  if (!controls.isLocked) return clean ? null : 'paused';
+  return null;
+}
+
+function refreshScreen() {
+  const want = wantedScreen();
+  if (want === screens.current) return;
+  if (want === null) screens.hide();
+  else screens.show(want, game);
+}
+
+game = newRun();
 if (params.has('yaw') || params.has('pitch')) {
   const yaw = Number(params.get('yaw'));
   const pitch = Number(params.get('pitch'));
   controls.setLook(Number.isFinite(yaw) ? yaw : 0, Number.isFinite(pitch) ? pitch : 0);
 }
-if (params.get('clean') === '1') {
-  prompt.style.display = 'none';
-  roomLabel.style.display = 'none';
-}
+refreshScreen();
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyF' && !e.repeat && started && controls.isLocked) {
+    game = toggleLight(game);
+  }
+});
 
 let last = performance.now();
 function frame(now: number) {
@@ -93,13 +128,32 @@ function frame(now: number) {
   controls.update(dt);
   lighting.update(dt);
 
-  // Crossing a doorway changes the room in the game state.
-  const room = roomAt(ctx.camera.position.x, ctx.camera.position.z);
-  if (room && room !== game.room) {
-    game = move(game, room);
-    showRoom();
+  // Game time runs only while a run is going and the pointer is locked (R1.6, R1.7).
+  if (started && game.status === 'playing' && controls.isLocked) {
+    // Crossing a doorway changes the room in the game state.
+    const room = roomAt(ctx.camera.position.x, ctx.camera.position.z);
+    if (room && room !== game.room) game = move(game, room);
+
+    // Temporary walk-over pickup; task 9 replaces it with E.
+    const here = markers.near(
+      game.room,
+      ctx.camera.position.x,
+      ctx.camera.position.z,
+      game.roomItems[game.room],
+    );
+    if (here.length > 0) {
+      for (const item of here) game = pickUp(game, item);
+      manor.setHeldItems(game.inventory);
+      markers.sync(game.roomItems);
+    }
+
+    game = tick(game, dt, { roomLit: lighting.hasCandle(game.room) }, rng);
+    if (game.status !== 'playing') document.exitPointerLock();
   }
 
+  lighting.setPhoneLight(game.lightOn);
+  status.update(game);
+  refreshScreen();
   ctx.render();
   requestAnimationFrame(frame);
 }

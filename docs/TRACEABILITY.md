@@ -1,7 +1,7 @@
 # Traceability: requirement to code and tests
 
 Each requirement in `.kiro/specs/qubro-ghost-hunter/requirements.md` is mapped to the module that
-implements it and to how it is checked. Status as of v18 (2026-11-22; no requirement changed in v17 or v18). v16 (task 7) moved R3.1, R3.5, R4.1 and R6.1 to R6.4 forward. Update it with every task.
+implements it and to how it is checked. Status as of v19 (2026-11-22; no requirement changed in v17 to v19). v19 (task 8) moved R1.1, R1.4 to R1.7, R5 and R6.1 forward. v16 (task 7) moved R3.1, R3.5, R4.1 and R6.1 to R6.4 forward. Update it with every task.
 
 v11 rewrote the requirements for the approved new design (R1 to R23; the old R1 to R10 are
 replaced). Code built before the redesign is mapped to the new numbers where it still applies.
@@ -14,7 +14,7 @@ How it is checked: **Test** = automated test (Vitest, property-based tests use f
 
 | Requirement | Implemented in | Checked by | Status |
 |---|---|---|---|
-| R1.1 to R1.6 Title, prologue start, score and lose screens, restart, pause | `src/ui/` | | Planned (tasks 8, 10b, 12, 20) |
+| R1.1 to R1.6 Title, prologue start, score and lose screens, restart, pause | `src/ui/screens.ts`, `src/main.ts` | Checked by eye and with a scripted headless run (faked pointer lock); no unit test | Partly (v19): plain title, lose screen with cause, restart without reload, pause (game time stops when the mouse is released). Planned: prologue (task 12), score screen (10b), pause menu (20) |
 | R1.7 Finished runs ignore actions and ticks | `game.ts` | Test: `game.test.ts` (property) | Done in logic |
 | R2 Prologue (four shots, advance, skip, cues, door shut, reduced motion) | `src/ui/prologue.ts`, `src/audio/` | | Planned (tasks 12, 14) |
 | R3.1 Seven rooms including the bathroom | `manor.ts`, `layout.ts`, `render/manor.ts` | Test: `manor.test.ts`, `layout.test.ts` | Done (v16: the study is now the bathroom) |
@@ -23,13 +23,13 @@ How it is checked: **Test** = automated test (Vitest, property-based tests use f
 | R3.4 Walkable floor, room change only through an open doorway | `layout.ts` | Test: `layout.test.ts` (property) | Done |
 | R3.5 Manor is solvable | `manor.ts` `isSolvable` | Test: `manor.test.ts` (also rejects a broken layout) | Done for the new items (v16: placement, and a property over rooms without a lock); ghosts to follow (task 10a) |
 | R4.1 Start bag: phone, 3 bottles; the toyol holds the nail | `manor.ts`, `game.ts` | Test: `game.test.ts` (3 bottles, empty bag) | Partly: 3 bottles done (v16); the nail lies in the kitchen until the toyol exists (task 13) |
-| R4.2 Pick up adds to the bag, removes from the room | `game.ts` `pickUp` | Test: `game.test.ts` (items conserved) | Done in logic; no pickup in the 3D view yet (tasks 8, 9) |
+| R4.2 Pick up adds to the bag, removes from the room | `game.ts` `pickUp` | Test: `game.test.ts` (items conserved) | Done in logic; in the 3D view by walking over a block (temporary, v19); `E` in task 9 |
 | R4.3 No duplicate items | `inventory.ts` `addItem` | Test: `inventory.test.ts` (property) | Done |
 | R4.4 A key allows passage | `manor.ts` `canPass`; `render/manor.ts` hides the door | Test: `manor.test.ts`, `layout.test.ts`; door mesh: Eye | Done |
 | R4.5 Gadgets never used up; bottles only by capture | `game.ts`, `encounter.ts` | | Partly: nothing uses up an item or a bottle yet; capture planned (task 10a) |
 | R4.6 Notes recorded as read | `game.ts` | | Planned (task 9) |
-| R5 Phone light and battery | `battery.ts`, `render/lights.ts` | | Partly: the light toggles with `F` (render only); battery planned (task 8) |
-| R6.1 to R6.4 Sanity drain, faster near ghosts, restore when lit, clamp | `sanity.ts` | Test: `sanity.test.ts` (clamp is a property) | Done in logic (v16: lantern input removed; one generic ghost); time does not run yet (task 8) |
+| R5 Phone light and battery | `battery.ts`, `game.ts` `toggleLight`, `render/lights.ts` | Test: `battery.test.ts` (bounds are a property), `game.test.ts` | Done (v19). The cone starts at the phone position; the banish cost exists as a constant, used in task 10 |
+| R6.1 to R6.4 Sanity drain, faster near ghosts, restore when lit, clamp | `sanity.ts` | Test: `sanity.test.ts` (clamp is a property) | Done in logic (v16: lantern input removed; one generic ghost); time runs since v19 (task 8): the dark drains, the phone light or a candle spares |
 | R6.5 Sanity 0 loses | `game.ts` `evaluate` | Test: `game.test.ts` | Done in logic |
 | R7 Shine, lock meter, capture or banish, last-bottle rule | `ghosts.ts`, `encounter.ts`, `render/beam.ts` | | Planned (tasks 10a, 10b) |
 | R8 Same seed, same run | `rng.ts`, `ghost.ts` | Test: `rng.test.ts`, `ghost.test.ts` (property) | Done for ghost moves; extended with each new rule |

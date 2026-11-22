@@ -4,7 +4,7 @@ Write-up for the Kiroween 2026 submission form. It follows the questions in the 
 what was used and what was not. Update it after every change (the per-task record is in
 [kiro-log.md](kiro-log.md)).
 
-Status: v18, 2026-11-22.
+Status: v19, 2026-11-22.
 
 ## Which Kiro apps
 
@@ -91,6 +91,7 @@ Honest status (v11 to v13, the first session after the hooks were added):
   line); or hook runs are not logged. Writes to `.kiro/hooks/` need the owner's approval, so nothing was changed.
   Result: `protect-steering` is not working live in this build. Do not claim it as a working guard.
 - Task 7 (v16): no hook can be shown to have fired. The Kiro IDE log has no hook line apart from the load at session start. `post-task-checks` and `post-task-docs` trigger on a spec task run from Kiro's task view, and task 7 was done through chat, so they most likely did not apply; the agent ran typecheck, lint, tests and the Definition of done by hand. `test-game-logic-on-save` (PostFileSave on `src/game/*.ts`): the game files were edited by shell scripts (Python), not by the file tool, and no test run by a hook appears in the log. `protect-steering` did not block (see the v15 test above). Result: all four hooks are unproven in a live session.
+- Task 8 (v19): no hook can be shown to have fired. After `hooks.reload.loaded {"read":4,"registered":4}` at the start of the session (16:39), the Kiro IDE log has policy lines for every tool call and no line that mentions a hook, a block, PostFileSave or PostTaskExec. `protect-steering`: no steering file was touched, so there was nothing to block; its live failure from v15 is still open. `post-task-checks` and `post-task-docs`: task 8 was done in chat, not from the task view, so they most likely did not apply; the agent ran typecheck, lint, tests, build and the Definition of done by hand. `test-game-logic-on-save`: files in `src/game/` were written with the file tool and a Python script; the log shows the writes as allowed but no test run started by a hook.
 - `post-task-checks` and `post-task-docs`: did not fire. They trigger on a spec task run, and v11 rewrote the
   spec without running a spec task. The agent ran the same checks and the Definition of done by hand.
 - `test-game-logic-on-save`: did not fire. No file in `src/game/` was saved in v11.
@@ -165,5 +166,5 @@ update this section if PBT finds a real bug later.
 
 ## Gaps to close before submitting
 
-- `protect-steering` failed its live test in v15 (not blocked, no log line). Find out why (the owner decides about changing the hook), re-test, record the hooks firing during task 7, and run the `docs-keeper` agent.
+- `protect-steering` failed its live test in v15 (not blocked, no log line). Find out why (the owner decides about changing the hook), re-test, record the hooks firing during tasks 7 and 8, and run the `docs-keeper` agent.
 - Do not describe features that were not used.

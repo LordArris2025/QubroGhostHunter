@@ -61,7 +61,7 @@ playable run from the prologue to the ending. Smallest useful steps first, polis
   - `layout.ts` and `render/manor.ts`: rename only, so the game looks and plays as before
   - Update tests; solvability property with the new items
   - _Requirements: R3.1, R3.5, R4.1 to R4.5_
-- [ ] 8. Game flow skeleton
+- [x] 8. Game flow skeleton
   - Wire `tick` into the loop with `TickInput`; new pure `battery.ts`; phone light through the battery rule (`F`); sanity runs
   - Plain title, lose and win screens (`ui/screens.ts`), restart without reload, a one-line text status (battery, sanity, bottles, room)
   - Temporary walk-over pickup (replaced by `E` in task 9); placeholder win: enter the attic holding the nail (replaced in task 10)
