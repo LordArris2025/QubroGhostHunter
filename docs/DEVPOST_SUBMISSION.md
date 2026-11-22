@@ -1,6 +1,6 @@
 # Devpost submission (DRAFT)
 
-Update this at task 17. Everything here must match the final build and the video.
+Update this at task 30. Everything here must match the final build and the video.
 
 | Field | Value |
 |---|---|
@@ -14,20 +14,19 @@ Update this at task 17. Everything here must match the final build and the video
 
 ## Description (draft)
 
-Qubro Ghost Hunter is a first-person haunted manor game that runs in the browser. You hunt a
-ghost through a dark, foggy house with a flashlight and a phone. The design is the main
-feature:
+Planned description for the v11 spec. Nothing below is shipped until the build says so.
 
-- **Fog and light:** dense fog, scarce warm light, a flashlight cone.
-- **Sound:** synthesized with Web Audio, with silence used before scares.
-- **Two voices on screen:** a cold phone HUD (sanity, ghost scanner) against warm handwritten
-  notes that tell the story.
+Qubro Ghost Hunter is a first-person ghost hunt in the browser. A gothic colonial manor stands beside a
+kampung graveyard, and Malaysian folklore ghosts live in it. You carry a phone and three glass bottles.
 
-Find the lantern and keys, open locked doors, take the talisman from the attic and return to
-the foyer. Darkness and the ghost drain your sanity. A ghost that wanders, then stalks, then
-hunts you as your sanity falls.
+- **Prologue:** a graveyard lane, a full moon with a pale figure, an iron gate, a front door left ajar.
+- **One verb:** shine your phone light on a ghost until it is weakened, then capture it in a bottle or banish it.
+- **Folklore as rules:** sweets lure the toyol, thorns snag the penanggal, the iron nail seals the pontianak's bottle.
+- **Sound:** synthesized with Web Audio. The pontianak's cry is inverted: quiet means she is near.
+- **Two voices on screen:** a cold phone HUD (battery, sanity, bottles, scanner) against warm handwritten notes.
+- **Respect:** no gore, no pocong, no religious symbols; the pontianak is calmed, not destroyed.
 
-TODO at task 17: replace the list above with what really shipped. Remove anything not built.
+TODO at task 30: replace the list above with what really shipped. Remove anything not built.
 
 ## How Kiro was used
 

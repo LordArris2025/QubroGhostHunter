@@ -9,7 +9,9 @@
 | Rule-by-rule evidence | [COMPLIANCE.md](COMPLIANCE.md) |
 | How Kiro was used | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) and [docs/kiro-log.md](docs/kiro-log.md) |
 
-**Honest status (updated 2026-11-22, v8):** the project is early. The pure game logic is built and
+**Honest status (updated 2026-11-22, v11):** the project is early. v11 rewrote the steering docs and the spec
+(requirements R1 to R23, design, 30 tasks) for the design the owner approved on 2026-11-22; no game code changed, so the
+game below still plays the old design. The pure game logic is built and
 tested. The manor is built in 3D (seven rooms, collision, locked doors, faceless portraits, bookshelves,
 moonlit windows) in fog, lit by a flashlight, a few flickering candles and faint moonlight. Echoing 3D
 sound, the phone HUD and the handwritten notes are planned. v8 adds 25 pieces of original art
@@ -34,10 +36,10 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 
 | Criterion | Where the evidence is |
 |---|---|
-| Potential Impact | A short, replayable horror game with a clear goal (find the talisman and return to the foyer). See [docs/USER_GUIDE.md](docs/USER_GUIDE.md) |
+| Potential Impact | A short, replayable horror game built on Malaysian folklore. Planned goal (v11 spec): catch the toyol to get your iron nail back, then calm the pontianak in the attic and seal her in a bottle. The current build still has the old goal (find the talisman and return to the foyer). See [docs/USER_GUIDE.md](docs/USER_GUIDE.md) |
 | Technological Implementation (use of Kiro) | Steering docs in `.kiro/steering/`, an EARS spec in `.kiro/specs/qubro-ghost-hunter/`, property-based tests with fast-check, a requirement-to-test table in `docs/TRACEABILITY.md`, four hooks in `.kiro/hooks/`, a custom `docs-keeper` agent in `.kiro/agents/`, a per-task log in `docs/kiro-log.md`, the Kiro CLI run headless as an independent reproducibility check, the Chrome DevTools MCP driving a real browser to measure frame rate (`docs/evidence/`), all art generated as seeded code by the agent and checked by the agent reading its own renders (`tools/art/`), and lint rules that enforce the "pure logic" architecture. Details and gaps: [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) |
-| Design | Style rules in [style-and-atmosphere.md](.kiro/steering/style-and-atmosphere.md). Built so far: fog, a manor with rooms of different heights and surfaces, details such as faceless portraits and a slipped chandelier. Lighting is built: a flashlight cone, flickering candles in some rooms and cool moonlight (the only blue). Not built yet: echoing sound, HUD and notes (tasks 7 to 10) |
-| Innovation / Idea | Phone HUD versus handwritten notes as the central contrast, and sanity driven by darkness and ghost distance |
+| Design | Style rules in [style-and-atmosphere.md](.kiro/steering/style-and-atmosphere.md). Built so far: fog, a manor with rooms of different heights and surfaces, details such as faceless portraits and a slipped chandelier. Lighting is built: a flashlight cone, flickering candles in some rooms and cool moonlight (the only blue). Not built yet: prologue, ghosts, echoing sound, HUD and notes (tasks 10 to 19) |
+| Innovation / Idea | Phone HUD versus handwritten notes as the central contrast, and sanity driven by darkness and ghost distance. Planned: folklore rules as mechanics (sweets for the toyol, thorns for the penanggal) and the pontianak's inverted cry (quiet means near) |
 | Presentation | Demo video (pending), this page, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 
 ## What is built and tested today
@@ -65,7 +67,7 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 ## Honest limits
 
 - Walking changes the room in the game state, but time does not run yet: sanity and the ghost are
-  not ticked until task 12, and items cannot be picked up until task 8.
+  not ticked until task 8, and items cannot be picked up until tasks 8 and 9.
 - Light levels were set from calculation and one headless screenshot, and the first version was far too
   dark on the owner's screen, so expect further tuning. The look has not been judged on a real display by the
   agent that built it; the owner should look at it (`./run.sh`, then open the address).

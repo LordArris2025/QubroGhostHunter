@@ -1,7 +1,12 @@
 # Traceability: requirement to code and tests
 
 Each requirement in `.kiro/specs/qubro-ghost-hunter/requirements.md` is mapped to the module that
-implements it and to how it is checked. Status as of v9 (2026-11-22). Update it with every task.
+implements it and to how it is checked. Status as of v11 (2026-11-22). Update it with every task.
+
+v11 rewrote the requirements for the approved new design (R1 to R23; the old R1 to R10 are
+replaced). Code built before the redesign is mapped to the new numbers where it still applies.
+"Old design" means the code works but still uses the old names or rules (lantern, talisman, study,
+instant catch) until the task named.
 
 How it is checked: **Test** = automated test (Vitest, property-based tests use fast-check),
 **Script** = `npm run check:submission`, **Eye** = looked at on screen, no automated test,
@@ -9,32 +14,45 @@ How it is checked: **Test** = automated test (Vitest, property-based tests use f
 
 | Requirement | Implemented in | Checked by | Status |
 |---|---|---|---|
-| R1.1 Move through a door to the next room | `game.ts` `move`; `layout.ts` `roomAt`; `main.ts` calls `move` when a doorway is crossed | Test: `game.test.ts`, `layout.test.ts` (random walks change room only through an open doorway) | Done |
-| R1.2 Locked door refuses the move | `manor.ts` `canPass`; `layout.ts` `openDoorways`, `resolveMovement` (a locked door is a wall) | Test: `game.test.ts`, `manor.test.ts`, `layout.test.ts` | Done |
-| R1.3 Every room is reachable by collecting items | `manor.ts` `isSolvable` | Test: `manor.test.ts` (also rejects a broken layout) | Done |
-| R2.1 Pick up adds to inventory, removes from room | `game.ts` `pickUp` | Test: `game.test.ts`; property: items are conserved | Done in logic. No way to pick up in the 3D view yet (task 8) |
-| R2.2 No duplicate items | `inventory.ts` `addItem` | Test: `inventory.test.ts` (property) | Done |
-| R2.3 A key allows passage | `manor.ts` `canPass`; `manor.ts` (render) hides the door | Test: `manor.test.ts`, `layout.test.ts`; door mesh: Eye | Done |
-| R3.1 Dark without lantern drains sanity | `sanity.ts` | Test: `sanity.test.ts` | Done in logic. Time does not run yet (task 12) |
-| R3.2 Ghost nearby drains faster | `sanity.ts` | Test: `sanity.test.ts` | Done in logic |
-| R3.3 Light or lantern restores slowly | `sanity.ts` | Test: `sanity.test.ts` | Done in logic |
-| R3.4 Sanity stays within 0 and 100 | `sanity.ts` `clampSanity` | Test: `sanity.test.ts` (property), `game.test.ts` (property) | Done |
-| R3.5 Sanity 0 loses the run | `game.ts` `evaluate` | Test: `game.test.ts` | Done in logic |
-| R4.1 Ghost uses any door | `ghost.ts` (uses adjacency, ignores locks) | Test: `ghost.test.ts` | Done |
-| R4.2 Wander: random adjacent room at intervals | `ghost.ts` | Test: `ghost.test.ts` (property) | Done |
-| R4.3 Stalk: shortest path to the player | `ghost.ts`, `manor.ts` `shortestPath` | Test: `ghost.test.ts` (property), `manor.test.ts` | Done |
-| R4.4 Hunt: faster | `ghost.ts` `MOVE_INTERVAL` | Test: `ghost.test.ts` | Done |
-| R4.5 Hunting ghost in your room loses | `game.ts` `evaluate` | Test: `game.test.ts` | Done in logic |
-| R4.6 Same seed, same behaviour | `rng.ts`, `ghost.ts` | Test: `rng.test.ts`, `ghost.test.ts` (property) | Done |
-| R5.1 Talisman in the foyer wins | `game.ts` `evaluate` | Test: `game.test.ts` (scripted full solution) | Done in logic |
-| R5.2 Finished runs ignore actions | `game.ts` | Test: `game.test.ts` (property) | Done |
-| R6.1 First person view, exponential fog, low ambient light | `render/scene.ts`, `render/manor.ts` | Eye (headless screenshot, 2026-11-21) | Done |
-| R6.2 Flashlight cone | `render/lights.ts` | Eye | Done |
-| R6.3 Reduced motion and low flash | `render/lights.ts` (flicker reduced). Camera shake is not used. Low-flash switch is planned | Eye | Partly (task 13) |
-| R7.1 to R7.7 Audio, echo, 3D sound | `src/audio/` | | Planned (task 7) |
-| R8.1 to R8.3 Phone HUD and handwritten notes | `src/ui/` | | Planned (tasks 9, 10) |
-| R9.1 Title, pause, win, lose screens | `src/ui/` | | Planned (task 13) |
-| R9.2 Static build under `/QubroGhostHunter/` | `vite.config.ts`, `.github/workflows/deploy.yml` | Build in CI | Done. Live site waits for the repo to be public and Pages enabled |
-| R9.3 README, CREDITS, LICENSE | Root files | Script: `check:submission` | Done |
-| R10.1 to R10.8 Kiroween rules | `COMPLIANCE.md`, `tools/submission-check.mjs`, hooks in `.kiro/hooks/` | Script, and the hand checklist in `COMPLIANCE.md` | In progress |
-| (not yet a requirement) Original art: ghosts, backdrops, props, gadget icons | `tools/art/*.py` writes `public/art/*.svg` and `manifest.json` | Eye: rendered and reviewed by the owner (rev2 to rev5); reproducible with `bash tools/art/build.sh` | Art done and approved. Not used by the game yet. Requirements for the new design (ghost roster, capture with light, gadgets) will be added when the spec is rewritten |
+| R1.1 to R1.6 Title, prologue start, score and lose screens, restart, pause | `src/ui/` | | Planned (tasks 8, 10b, 12, 20) |
+| R1.7 Finished runs ignore actions and ticks | `game.ts` | Test: `game.test.ts` (property) | Done in logic |
+| R2 Prologue (four shots, advance, skip, cues, door shut, reduced motion) | `src/ui/prologue.ts`, `src/audio/` | | Planned (tasks 12, 14) |
+| R3.1 Seven rooms including the bathroom | `manor.ts`, `layout.ts`, `render/manor.ts` | Test: `manor.test.ts`, `layout.test.ts` | Old design: the bathroom is still the study (task 7) |
+| R3.2 Move through a doorway changes the room | `game.ts` `move`; `layout.ts` `roomAt`; `main.ts` | Test: `game.test.ts`, `layout.test.ts` (random walks) | Done |
+| R3.3 Locked door refuses the move, with a message | `manor.ts` `canPass`; `layout.ts` `resolveMovement` | Test: `game.test.ts`, `manor.test.ts`, `layout.test.ts` | Done in logic; message planned (task 9) |
+| R3.4 Walkable floor, room change only through an open doorway | `layout.ts` | Test: `layout.test.ts` (property) | Done |
+| R3.5 Manor is solvable | `manor.ts` `isSolvable` | Test: `manor.test.ts` (also rejects a broken layout) | Done for the old items; redone with the new items and ghosts (tasks 7, 10a) |
+| R4.1 Start bag: phone, 3 bottles; the toyol holds the nail | `manor.ts`, `game.ts` | | Planned (tasks 7, 13) |
+| R4.2 Pick up adds to the bag, removes from the room | `game.ts` `pickUp` | Test: `game.test.ts` (items conserved) | Done in logic; no pickup in the 3D view yet (tasks 8, 9) |
+| R4.3 No duplicate items | `inventory.ts` `addItem` | Test: `inventory.test.ts` (property) | Done |
+| R4.4 A key allows passage | `manor.ts` `canPass`; `render/manor.ts` hides the door | Test: `manor.test.ts`, `layout.test.ts`; door mesh: Eye | Done |
+| R4.5 Gadgets never used up; bottles only by capture | `game.ts`, `encounter.ts` | | Planned (tasks 7, 10a) |
+| R4.6 Notes recorded as read | `game.ts` | | Planned (task 9) |
+| R5 Phone light and battery | `battery.ts`, `render/lights.ts` | | Partly: the light toggles with `F` (render only); battery planned (task 8) |
+| R6.1 to R6.4 Sanity drain, faster near ghosts, restore when lit, clamp | `sanity.ts` | Test: `sanity.test.ts` (clamp is a property) | Old design in logic (lantern input, one generic ghost); time does not run yet (task 8) |
+| R6.5 Sanity 0 loses | `game.ts` `evaluate` | Test: `game.test.ts` | Done in logic |
+| R7 Shine, lock meter, capture or banish, last-bottle rule | `ghosts.ts`, `encounter.ts`, `render/beam.ts` | | Planned (tasks 10a, 10b) |
+| R8 Same seed, same run | `rng.ts`, `ghost.ts` | Test: `rng.test.ts`, `ghost.test.ts` (property) | Done for ghost moves; extended with each new rule |
+| R9.2 Pontianak moves through any door: wander, stalk, hunt | `ghost.ts`, `manor.ts` `shortestPath` | Test: `ghost.test.ts` (property), `manor.test.ts` | Done in logic (as the generic ghost) |
+| R9.3 Caught after the catch time in hunt mode | `game.ts` `evaluate` | Test: `game.test.ts` | Old design: instant catch, no timer (task 11) |
+| R9.1, R9.4 to R9.8 Activation, repel, inverted cry, finale, calming | `game.ts`, `render/sprites.ts`, `src/audio/` | | Planned (tasks 10b, 11, 13, 14) |
+| R10 Toyol tutorial | `game.ts`, `ghosts.ts`, `render/sprites.ts` | | Planned (task 13) |
+| R11 Penanggal | `ghosts.ts`, `render/sprites.ts` | | Planned (tasks 18, 21) |
+| R12 Hantu air | `hazards.ts`, `render/manor.ts` | | Planned (task 17) |
+| R13 Jiangshi (tier 3) | `ghosts.ts` | | Planned (task 23), first to cut |
+| R14 Orang minyak (tier 3) | `ghosts.ts` | | Planned (task 24), first to cut |
+| R15 Hand mirror | `game.ts` | | Planned (task 22), cut candidate |
+| R16 Score, bonuses, maximum, rank | `score.ts` | | Planned (task 10a) |
+| R17 Phone HUD, notes, Field Guide, visual sound cues | `src/ui/` | | Planned (tasks 9, 19) |
+| R18.1 First person, fog, low ambient light | `render/scene.ts`, `render/manor.ts` | Eye (headless screenshots, 2026-11-21) | Done |
+| R18.2 Light cone from the phone | `render/lights.ts` | Eye | Partly: the cone starts at the camera, not the phone (task 8) |
+| R18.3 to R18.6 Ghost sprites from `public/art/`, red eyes, bathroom, gothic props | `render/sprites.ts`, `render/manor.ts` | | Planned (tasks 10b, 17, 28). The art itself is done (v8) |
+| R18.7 Reduced motion and low flash | `render/lights.ts` (flicker reduced) | Eye | Partly: low-flash switch planned (task 20) |
+| R19 Audio | `src/audio/` | | Planned (task 14) |
+| R20 Settings and accessibility | `src/ui/menus.ts` | | Planned (task 20) |
+| R21 Respect rules | Steering `product.md`; design section 10; art in `tools/art/` | Eye: the art was reviewed by the owner (v8); a defect that read as a cross was removed | Art: done. Game text and video: planned (tasks 9, 28, 30) |
+| R22.1 Static build under `/QubroGhostHunter/` | `vite.config.ts`, `.github/workflows/deploy.yml` | Build in CI | Done. Live site waits for the repo to be public and Pages enabled |
+| R22.2 README, CREDITS, LICENSE | Root files | Script: `check:submission` | Done |
+| R22.3 At least 50 fps per room | | Chrome DevTools MCP (v10): 60 fps in four rooms, dev server, old design without ghosts | Partly (task 27: production build, all rooms, ghosts active) |
+| R22.4 Low quality setting | `render/scene.ts` | | Planned (tasks 20, 27) |
+| R23 Kiroween rules | `COMPLIANCE.md`, `tools/submission-check.mjs`, hooks in `.kiro/hooks/` | Script, and the hand checklist in `COMPLIANCE.md` | In progress |

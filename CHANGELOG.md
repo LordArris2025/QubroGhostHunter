@@ -4,6 +4,16 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v11 (2026-11-22, steering and spec rewritten for the approved design, no game code changed)
+
+- The owner approved all 14 decisions of the design plan on 2026-11-22 and approved changing the steering docs.
+- Steering (`.kiro/steering/`, all four files): new pitch (gothic colonial manor beside a kampung graveyard), one verb (shine, then capture in a bottle for 100 or banish for 50), ghost tiers, gadgets, win and lose, respect rules, palette, inverted sound rule, schedule (done by 29 Nov, feature freeze end of 27 Nov) and the cut order (tier 3 ghosts first, then the mirror and the thorn branch).
+- `requirements.md`: rewritten in EARS, R1 to R23 (flow, prologue, manor, bag, phone light and battery, sanity, the one verb, determinism, six ghosts, mirror, score and rank, HUD and notes, rendering, audio, settings, respect rules, performance, Kiroween rules).
+- `design.md`: rewritten. Room roles and item placement (the study becomes the bathroom; lantern and talisman removed; iron nail, sweets, thorn branch, mirror), game state, every rule with starting numbers, ghost table with a `SCOPE` switch for cuts, no-soft-lock rules (gadgets are never used up, the last bottle is kept for the pontianak), prologue shots, controls, audio, UI, test strategy, two owner playtests.
+- `tasks.md`: tasks 7 to 30 grouped by day (23 to 29 Nov), ordered so the game stays playable after each one; playtest 1 on 25 Nov, playtest 2 on 27 Nov at 15:00 Malaysia time; the Definition of done adds a playable check and a hooks note.
+- `docs/TRACEABILITY.md` rewritten for the new requirement numbers. The game code still follows the old design until task 7, and the documents say so.
+- Docs: README, JUDGES, COMPLIANCE, ARCHITECTURE (note on top, task numbers), USER_GUIDE (planned controls and goal), KIRO_USAGE (spec, steering, honest hook results), DEVPOST_SUBMISSION (planned description), kiro-log.
+
 ## v10 (2026-11-22, Chrome DevTools MCP: first frame-rate measurement)
 - New `.kiro/settings/mcp.json`: the Chrome DevTools MCP server (`chrome-devtools-mcp` 1.13.0, Apache-2.0, pinned), run with `npx` for development only. It is not a game dependency and is not in `package.json`. Data collection is off: `--no-usage-statistics` (plus the matching environment variable) and `--no-performance-crux`; `--isolated` uses a throwaway Chrome profile.
 - First measured frame rate: the Kiro CLI drove a real Chrome window through the MCP and timed 5 seconds of frames in four rooms. All four ran at the display's 60 Hz (300 frames, p95 frame time 16.8 to 17.6 ms, worst 17.8 ms) on a MacBook Air M1, with no console errors. Two runs agreed. Prompt in `tools/perf/fps-prompt.txt`, transcript in `docs/evidence/kiro-cli-mcp-fps.txt`.

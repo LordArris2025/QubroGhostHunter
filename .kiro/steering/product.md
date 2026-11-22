@@ -1,25 +1,62 @@
 # Product: Qubro Ghost Hunter
 
-Entry for Kiroween 2026, Costume Contest category.
+Entry for Kiroween 2026, Costume Contest category. Design approved by the owner on 2026-11-22
+(plan "Pelan Reka Bentuk", 14 decisions).
 
 ## Pitch
-A first-person haunted manor in the browser. The player is a ghost hunter armed with a
-phone (modern, cold, glowing HUD) in a house that answers with handwritten notes (warm,
-analog, unsettling). The design is the main feature: fog, light, sound, and the clash
-between the phone UI and the handwritten notes.
 
-## Core loop
-1. Explore manor rooms in first person, in the dark.
-2. Find keys, a lantern and clues to open locked doors.
-3. Retrieve the talisman from the attic and return to the foyer.
-4. A ghost roams, stalks, then hunts. Darkness and proximity drain sanity.
+A first-person ghost hunt in the browser. A gothic colonial manor stands beside a kampung
+graveyard, and Malaysian folklore ghosts live in it. The hunter carries a phone (cold, modern,
+glowing HUD) and a bag of glass bottles. The house answers with handwritten notes (warm, analog,
+unsettling). The design is the main feature: fog, moonlight, red eyes in the dark, inverted
+sound, and the clash between the phone and the notes.
+
+## Core loop (one verb)
+
+1. Prologue outside: graveyard lane, full moon, iron gate, front door (2D backdrops from `public/art/`).
+2. Explore the manor in the dark. Light comes only from the phone. Find gadgets, keys and notes.
+3. Meet a ghost, set up the right gadget, shine the phone light on it until it is weakened.
+4. Capture it in a bottle (100 points) or banish it with light (50 points).
+5. Finale in the attic: calm the pontianak, capture her in a bottle and seal it with the iron nail.
+6. Score screen with a rank and the Ghost Field Guide.
+
+## Ghosts
+
+- Tier 1 (must ship): pontianak (main chaser, finale), toyol (kitchen tutorial).
+- Tier 2 (planned): penanggal (ballroom), hantu air (bathroom, avoid only).
+- Tier 3 (only if time allows): jiangshi (cellar), orang minyak (library).
+- The pontianak's cry is inverted: quiet means near, loud means far. She is calmed, never destroyed.
+
+## Gadgets
+
+Phone (light, scanner, Field Guide, limited battery), 3 glass bottles, iron nail, sweets,
+thorn branch, hand mirror. No weapons. The player is vulnerable, not powerful.
 
 ## Win / lose
-- Win: return to the foyer holding the talisman.
-- Lose: sanity reaches 0, or the ghost catches you while hunting.
+
+- Win: the pontianak is captured and sealed with the iron nail in the attic.
+- Lose: sanity reaches 0, or the pontianak catches the player while hunting.
+
+## Respect rules (not negotiable)
+
+- No pocong. No religious symbols, verses, prayers or bomoh rituals as mechanics. No mocking of religion.
+- No gore. No toyol face and no baby body: only silhouette, red eyes and sound.
+- No Addams Family names, characters, music or set designs. Public architectural styles only.
+- Folklore is told as "in folklore", with the project's own inventions labelled as such.
 
 ## Constraints
+
 - Static site on GitHub Pages. No backend, no accounts, no analytics.
-- Small scope. A playable 10 to 15 minute run beats extra features.
-- Must be playable with keyboard and mouse. Offer a reduced-motion / low-flash option.
-- Original or properly credited assets only (see CREDITS.md).
+- Keep mechanics simple. A complete 8 to 12 minute run beats extra features.
+- Keyboard and mouse. Reduced-motion and low-flash options. Visual cues for important sounds.
+- All text in English, with Malay folklore terms.
+- Original or properly credited assets only (see CREDITS.md). Art lives in `public/art/`,
+  described by `public/art/manifest.json`.
+
+## Schedule (owner's target)
+
+- Everything, including testing, video and submission materials, done by 29 Nov 2026.
+- Feature freeze at the end of 27 Nov 2026. After that only fixes, tuning and polish.
+- Official deadline: 4 Dec 2026, 2:00 PM Pacific.
+- If behind: cut tier 3 ghosts first, then the mirror and the thorn branch. Never cut the
+  prologue, the pontianak, the toyol or the sound.

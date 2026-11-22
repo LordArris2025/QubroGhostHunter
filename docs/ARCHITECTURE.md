@@ -1,6 +1,10 @@
 # Architecture
 
-Status: matches the code as of v10 (2026-11-22). Parts that are not built are marked **Planned**.
+Status: matches the code as of v11 (2026-11-22). Parts that are not built are marked **Planned**.
+
+**Note (v11):** the spec was rewritten for the approved new design (see
+[design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built
+today, which still follows the old design (lantern, talisman, study, one generic ghost). Task 7 starts the change.
 
 ## 1. Overview
 
@@ -39,8 +43,8 @@ ESLint enforces this: `src/game/**` may not import `three` or use `window`, `doc
 | `src/render/manor.ts` | The manor as procedural meshes: rooms of different heights, textures drawn on a canvas, faceless portraits, bookshelves, windows, chandeliers, beams, locked doors | Yes |
 | `src/render/controls.ts` | Pointer-lock mouse look and WASD. Every move is passed through a constrain function (walls, locked doors) | Yes |
 | `src/main.ts` | Entry point and frame loop. Holds the `GameState`; crossing a doorway calls `move` | Yes |
-| `src/audio/` | Synthesized ambience, footsteps, ghost drone | Planned (task 7) |
-| `src/ui/` | Phone HUD, handwritten notes, menus | Planned (tasks 9, 10, 13) |
+| `src/audio/` | Synthesized ambience, footsteps, ghost drone | Planned (task 14) |
+| `src/ui/` | Phone HUD, handwritten notes, menus | Planned (tasks 8, 9, 12, 19, 20) |
 
 ## 3. The manor
 
@@ -127,7 +131,7 @@ cause a burst of moves. All randomness comes from the seeded RNG, so a run is re
   candles (warm, flickering) in the foyer, library, kitchen and study; faint blue moonlight in the
   foyer, library, ballroom and attic. The other rooms are lit only by your flashlight. Flicker is
   gentle, never goes to black, and drops to a quarter when the browser asks for reduced motion.
-  There are about ten lights, which is fine on a desktop GPU but is measured in task 14.
+  There are about ten lights, which is fine on a desktop GPU but is measured in task 27.
 
 ## 5a. Art pipeline (v8)
 
@@ -189,12 +193,12 @@ flowchart LR
 
 - Only the walls and doors stop the player. Furniture and portraits are decoration and have no
   collision yet, so they are kept shallow and against the walls.
-- Items cannot be picked up yet (task 8), so locked doors cannot be opened in normal play.
+- Items cannot be picked up yet (tasks 8 and 9), so locked doors cannot be opened in normal play.
   `?items=all` in the address starts with every item, as a testing aid. `?room=`, `?yaw=`, `?pitch=` and `?clean=1` start in a
   chosen room and view without text, which is how each room is checked with a headless screenshot.
 - Light levels were set from calculation and one headless screenshot, not tuned on a real display.
   If it is too dark or too bright, use `?light=` and tell the maintainer the value that looks right.
-- The flashlight does not yet affect the game state (the `lit` input of `tick`); that comes with task 12.
+- The flashlight does not yet affect the game state (the `lit` input of `tick`); that comes with task 8.
 - The bundle is over 500 kB because of Three.js. Code splitting is not done.
 - Performance: measured once (v10): 60 fps, the display cap, in four rooms on a MacBook Air M1, dev server.
-  Production build, other machines and the full game are not measured yet (task 14).
+  Production build, other machines and the full game are not measured yet (task 27).

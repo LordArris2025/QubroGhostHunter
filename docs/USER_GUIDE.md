@@ -20,12 +20,15 @@ built yet are marked **Planned**; the honest status of the whole project is in [
 | `F` | Flashlight on or off |
 | `Esc` | Release the mouse |
 
-**Planned:** pick up and use (task 8), phone HUD (task 9), handwritten notes
-(task 10), pause and settings (task 13).
+**Planned (new design, v11 spec):** `E` interact and capture, `Q` banish, `1` `2` `3` gadgets, `Tab` Field Guide,
+`M` mute, `Esc` pause and settings. The full list is in the design, section 9.
 
 ## 3. Goal
 
-Find the lantern and the keys, open the locked doors, take the talisman from the attic and return
+**Planned (new design):** after a prologue outside, catch the toyol in the kitchen to get back your iron nail,
+then calm the pontianak in the attic: shine your phone light on her and capture her in a bottle sealed with the nail.
+
+**Built today (old design, until task 7):** find the lantern and the keys, open the locked doors, take the talisman from the attic and return
 to the foyer. Darkness and the ghost drain your sanity. At 0 sanity, or if the ghost catches you
 while it hunts, you lose. The exact rules are in [ARCHITECTURE.md](ARCHITECTURE.md) section 4.
 
@@ -36,8 +39,8 @@ attic) with walls you cannot pass and two doors that stay shut. Crossing a doorw
 shown in the top-left corner. It is dark and foggy on purpose: your flashlight (`F`) is the main light, with a few
 flickering candles and faint moonlight. Look for faceless portraits, bookshelves, moonlit windows and a slipped chandelier.
 
-Not connected yet: picking up items (task 8), so the two locked doors cannot be opened in normal
-play, and time (sanity and the ghost, task 12). To try the locked doors, add `?items=all` to the
+Not connected yet: picking up items (tasks 8 and 9), so the two locked doors cannot be opened in normal
+play, and time (sanity and the ghost, task 8). To try the locked doors, add `?items=all` to the
 address; you then start holding every item and the doors open as you walk up to them.
 If the house is too dark or too bright on your screen, add `?light=1.5` (brighter) or `?light=0.7`
 (darker) to the address.

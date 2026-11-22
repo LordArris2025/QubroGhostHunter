@@ -183,3 +183,25 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Disagreed / notes:**
   - 60 fps is the display's refresh cap, so the result says "no dropped frames", not how much headroom there is. It was measured on the dev server, on one machine, before ghosts and sound exist.
   - Kiro powers are still not used, because no need came up.
+
+## v11: steering and spec rewritten for the approved design (not a numbered task)
+
+- **Asked:** The owner approved all 14 decisions of the design plan (`Qubro-Pelan-Reka-Bentuk-v6.pdf`) and approved updating the steering docs. Update `.kiro/steering/`, then rewrite requirements (EARS), design and tasks. Order the tasks for the fastest path to a complete, playable game from prologue to ending, keep the game playable after every task, polish last, plan two owner playtests. No game code. Target: everything done by 29 Nov 2026, feature freeze at the end of 27 Nov; if behind, cut tier 3 first, then the mirror and the thorn branch. Record whether the hooks fired.
+- **Files:** `.kiro/steering/{product,structure,style-and-atmosphere,tech}.md`, `.kiro/specs/qubro-ghost-hunter/{requirements,design,tasks}.md`, `docs/TRACEABILITY.md` (rewritten), README, JUDGES, COMPLIANCE, `docs/ARCHITECTURE.md`, `docs/USER_GUIDE.md`, `docs/KIRO_USAGE.md`, `docs/DEVPOST_SUBMISSION.md`, CHANGELOG, `package.json` (11.0.0).
+- **Hard:**
+  - The plan's schedule (v7 to v16, ending 2 Dec) no longer fit the new 7-day target, so the tasks were re-planned by day. The plan text was read from the PDF with macOS PDFKit, because no PDF tool was installed.
+  - Making the run impossible to soft-lock. Three rules came out of writing the design: gadgets are never used up, a failed attempt can be retried, and a capture that would use the last bottle while the pontianak is free is refused. Skipping the kitchen is prevented by the toyol taking the nail at the door.
+  - Keeping every task playable: task 8 needs items before the interaction task, so it has a temporary walk-over pickup and a placeholder win, both replaced later.
+  - The first versions of the new files had no blank lines between blocks (the repo uses them, and a table right after a paragraph can render wrong on GitHub). A small script added them.
+- **Hooks (did they fire?):**
+  - `protect-steering` (PreToolUse): unclear from the agent's side. The four steering writes went through with no hook output in the tool results. A hook "ask" is shown to the owner, so the owner was asked whether a confirmation appeared. The hook's command works when run by hand with simulated input.
+  - Gap found: the blank-line script edited the steering files through the shell, and the hook only matches file tools, so that edit was not guarded. The edit only added blank lines, after the owner's approval.
+  - `post-task-checks`, `post-task-docs` (PostTaskExec): did not fire; no spec task was run through the task runner. The checks and the Definition of done were done by hand.
+  - `test-game-logic-on-save` (PostFileSave): did not fire; no `src/game/` file changed.
+- **Disagreed / notes (decisions made in the design, please check):**
+  - "Tier 2: penanggal and hantu air (avoid only)" was read as: the hantu air is avoid-only, the penanggal is caught with the thorn branch (as in the plan), and becomes avoid-only if the thorn branch is cut.
+  - The pontianak cannot be banished and cannot be caught before the finale; before it, the phone light only drives her back. She enters the manor once the toyol is dealt with, so the tutorial is safe.
+  - The phone battery from decision 5 is kept but simple: it recharges while the light is off, so it can never run out for good.
+  - Rank "Pawang Rumah" comes from the plan. A pawang is a traditional Malay shaman-like specialist, close to the bomoh that the respect rules keep out of the mechanics. It is used only as a rank title, not a ritual or mechanic, but the owner may want a different word.
+  - Playtest 2 is fixed at 27 Nov 15:00 Malaysia time, and whatever is unfinished then is cut. That makes the cut decision automatic instead of a late-night call.
+  - All numbers in the design are starting values for the playtests, not tested values.

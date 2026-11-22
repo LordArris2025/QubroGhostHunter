@@ -1,80 +1,323 @@
 # Design: Qubro Ghost Hunter
 
-## Architecture
-Pure logic in `src/game/` is the source of truth. Presentation layers read game state and
-send actions. They never mutate it.
+Rewritten in v11 (2026-11-22) for the approved design (plan "Pelan Reka Bentuk", 14 decisions,
+approved 2026-11-22). Requirements are in `requirements.md` (R1 to R23). Every number below is a
+**starting value** to tune in the two owner playtests; change it here when it changes in code.
+
+## 1. Principles
+
+- **One verb.** Shine the phone light on a ghost until it is weakened, then capture (bottle, 100)
+  or banish (battery, 50). Every ghost differs only in its *condition* for the lock meter to fill.
+- **Simple mechanics.** One lock meter per ghost, one battery, one sanity value, three bottles.
+  No inventory screen, no crafting, no combat.
+- **No soft locks.** Gadgets are never used up, a failed attempt can be retried, and the last
+  bottle is kept for the pontianak (R7.5). A property test checks that the run stays winnable.
+- **Playable after every task.** Each task ends with a run that can be played from the start to
+  the furthest point built so far.
+- **Cut switches.** Tier and gadget scope live in one table (`SCOPE` in `src/game/ghosts.ts`), so a
+  cut is one line plus a doc update.
+
+## 2. Architecture
+
+Pure logic in `src/game/` is the source of truth. Presentation layers read state and send actions.
 
 ```
-input (keys/mouse) -> main.ts -> game actions -> new GameState
-                                      |
-                  render/ (Three.js)  audio/ (Web Audio)  ui/ (HUD, notes)
+input (keys/mouse) -> main.ts -> actions + TickInput -> game.ts -> new GameState
+                                                   |
+               render/ (Three.js)   audio/ (Web Audio)   ui/ (prologue, HUD, notes, guide, menus)
 ```
 
-The renderer owns continuous position within a room. The logic owns discrete state: current
-room, inventory, sanity, ghost room and mode, status.
+The renderer owns continuous positions (player, ghost sprites inside a room, beam geometry). It
+reports facts to the logic as a `TickInput` each frame: which ghosts are inside the beam, the
+player's room, whether breath is held, whether the mirror is raised, and distances for nearby ghosts.
+The logic owns discrete state and all rules.
 
-## Pure modules (`src/game/`)
-| Module | Responsibility |
-| --- | --- |
-| `rng.ts` | Seeded RNG (mulberry32). Only source of randomness. |
-| `manor.ts` | Rooms, doors, locks, item placement, adjacency, shortest path, solvability. |
-| `inventory.ts` | Immutable inventory add/has. |
-| `sanity.ts` | Sanity drain/restore per tick, clamped to 0..100. |
-| `ghost.ts` | Ghost state machine: wander, stalk, hunt. |
-| `game.ts` | `GameState`, `move`, `pickUp`, `tick`. Win/lose rules. |
+### Modules
 
-## Manor
-Rooms: foyer, library, kitchen, ballroom, study, cellar, attic.
-Doors: foyer-library, foyer-kitchen, foyer-ballroom, library-study, kitchen-cellar (locked,
-cellarKey), ballroom-attic (locked, atticKey).
-Items: lantern (kitchen), cellarKey (study), atticKey (cellar), talisman (attic).
-Solution path: foyer -> library -> study (cellarKey) -> library -> foyer -> kitchen (lantern)
--> cellar (atticKey) -> kitchen -> foyer -> ballroom -> attic (talisman) -> ballroom -> foyer.
+| Module | Responsibility | Status |
+|---|---|---|
+| `game/rng.ts` | Seeded RNG (mulberry32), the only randomness | Built, kept |
+| `game/manor.ts` | Rooms, doors, locks, item placement, adjacency, shortest path, solvability | Built; rooms and items change (task 7) |
+| `game/layout.ts` | Floor plan, doorways, collision | Built; `study` renamed `bathroom` |
+| `game/inventory.ts` | Immutable bag add/has | Built, kept |
+| `game/sanity.ts` | Sanity drain/restore, clamp | Built; inputs change (task 8) |
+| `game/battery.ts` | Battery drain, recharge, relight level, banish cost | New (task 8) |
+| `game/ghost.ts` | Room-level chaser: wander, stalk, hunt (used by the pontianak) | Built, kept |
+| `game/ghosts.ts` | Ghost table (tier, room, condition, capturable, banishable) and `SCOPE` | New (task 10) |
+| `game/encounter.ts` | Lock meter, weakened window, capture and banish, last-bottle rule | New (task 10) |
+| `game/score.ts` | Points, bonuses, maximum, rank | New (task 10) |
+| `game/hazards.ts` | Bathroom water level, grab | New (task 17) |
+| `game/game.ts` | `GameState`, actions, `tick`, win and lose | Built; extended each task |
+| `render/scene.ts`, `controls.ts`, `lights.ts`, `manor.ts` | Renderer, controls, lights, rooms | Built; phone light and bathroom change |
+| `render/sprites.ts` | Loads SVG art as textures, billboards and wall planes, eyes layer, using `manifest.json` | New (task 10) |
+| `render/beam.ts` | Which ghosts are inside the phone cone | New (task 10) |
+| `audio/engine.ts`, `audio/reverb.ts`, `audio/voices.ts` | Context, master gain and limiter, room reverb, positioned voices | New (task 14) |
+| `ui/screens.ts` | Title, lose, score screens (plain first, styled later) | New (task 8) |
+| `ui/prologue.ts` | The four prologue shots | New (task 12) |
+| `ui/hud.ts`, `ui/notes.ts`, `ui/guide.ts`, `ui/menus.ts` | Phone HUD, notes, Field Guide, pause and settings | New (tasks 9, 19, 20) |
 
-## Ghost rules
-- Mode from sanity: wander above 60, stalk 30..60, hunt below 30.
-- Move interval in seconds: wander 8, stalk 5, hunt 2.5.
-- Wander: random adjacent room. Stalk/hunt: next step on the shortest path to the player.
-- Ghost ignores locks.
+## 3. The manor
 
-## Sanity rules (per second)
-- Drain 1.5 in the dark without lantern.
-- Drain +3 if ghost is in the same room, +1.5 if adjacent.
-- Restore 1 when lit (lantern held or lit by flashlight/room) and the ghost is 2+ rooms away.
-- Clamped to 0..100.
+Seven rooms (`layout.ts` keeps the existing floor plan; the study becomes the bathroom):
 
-## Win / lose
-- Lost if sanity is 0, or ghost is in the player's room in hunt mode.
-- Won if the player is in the foyer holding the talisman.
-- Lose is checked before win on the same tick.
+```
+                 [attic]           locked: atticKey
+                    |
+                [ballroom]
+                    |
+ [library] ---- [foyer] ---- [kitchen]
+    |                            |
+ [bathroom]                  [cellar]    locked: cellarKey
+```
 
-## Rendering
-Built (task 3): `src/render/scene.ts` (renderer, fog, camera, resize, placeholder world) and
-`src/render/controls.ts` (pointer lock, WASD). See `docs/ARCHITECTURE.md` for current status.
-Planned design: exponential fog, near-black clear colour, hemisphere ambient at very low intensity, spot
-light as flashlight, flickering point lights. Rooms are simple box geometry. Pointer lock
-for look, WASD for move.
+| Room | Look and props | Ghost | Items and notes |
+|---|---|---|---|
+| Foyer (start) | Grand stair (decor), grandfather clock, chandelier, faceless portrait, candles | Pontianak enters here after the toyol | Note 1 "The cry" (quiet = near) |
+| Kitchen | Tins, plates, candles | Toyol (tutorial) | Sweets, note 2 (toyol and sweets); the nail drops here |
+| Library | Bookshelves, cobwebbed window, candles | Orang minyak (tier 3) | Hand mirror, cellar key, note 3 (penanggal and thorns) |
+| Bathroom (was study) | Cracked tiles, bath, drain, standing water, no candles | Hantu air (tier 2) | Attic key, note 4 (water) |
+| Ballroom | Checkerboard floor, slipped chandelier, tall windows | Penanggal (tier 2) | Thorn branch, snag points at two windows |
+| Cellar | Stone, broken and empty bottle racks (the story without text), Chinese coffin | Jiangshi (tier 3) | Note 5 (the old owner's bottles; holding breath) |
+| Attic | Low beams, coffin bed, moon window (`window-moon.svg`) | Pontianak finale | Final note (starts the finale) |
 
-## Audio (task 7, not built yet)
-Noise buffers through filters for wind and room tone, oscillators for drone, scheduled
-envelopes for creaks and footsteps. Master gain node. Context created on first gesture.
+Items (`ItemId`): `nail`, `sweets`, `thorn`, `mirror`, `cellarKey`, `atticKey`. The old `lantern`
+and `talisman` are removed. Bottles are a count, not an item. Candle-lit rooms: foyer, library, kitchen.
+**Critical path** (tier 1 and 2, about 8 to 12 minutes): prologue -> foyer (toyol takes the nail)
+-> kitchen (sweets, catch the toyol, pick up the nail; the pontianak enters the foyer) -> foyer ->
+library -> bathroom (attic key, leave before the water is full) -> library -> foyer -> ballroom
+(penanggal: avoid or catch) -> attic (final note, finale) -> score screen. The cellar and the
+library's tier 3 ghost are side content.
 
-Echo and fear (requirements R7.4 to R7.7):
-- **Reverb per room:** one `ConvolverNode` with a synthetic impulse response (decaying noise).
-  The tail length and brightness follow the room: ballroom about 3.5 s and airy, cellar and
-  kitchen short and wet on stone, attic dry and close, library damped by books. The impulse
-  changes when the player crosses a doorway, with a short crossfade.
-- **3D position:** ghost and house sounds (creaks, knocks, whispers, far footsteps, a door
-  somewhere) play through `PannerNode` (HRTF) at a point in the manor. The listener follows the camera.
-- **Through walls:** when the ghost is in another room its sounds go through a low-pass filter
-  and lose level, so you hear it behind the wall. Position comes from the ghost room centre.
-- **Fear curve:** wander is room tone and rare creaks. Stalk adds a low drone and a slow
-  heartbeat. Hunt raises the heartbeat rate and level and shortens the gaps between sounds.
-  Silence is used on purpose: sound drops for a moment before a scare.
-- **Safety:** no sudden loud peaks (limiter on the master), volume and mute controls, no strobing
-  visual paired with sound.
+## 4. Game state
 
-## Testing
-Vitest unit tests per module. fast-check properties: sanity stays in 0..100, manor is
-solvable, ghost always moves to a valid adjacent room, same seed gives same ghost path,
-finished games ignore actions, inventory never holds duplicates.
+```ts
+interface GameState {
+  status: 'playing' | 'won' | 'lost'; lossReason?: 'sanity' | 'caught';
+  room: RoomId; inventory: ItemId[]; bottles: number;            // empty bottles, starts at 3
+  roomItems: Record<RoomId, ItemId[]>; notesRead: NoteId[];
+  sanity: number; lowestSanity: number; battery: number; lightOn: boolean;
+  pontianak: { active: boolean; ghost: Ghost; catchTimer: number; repel: number;
+               finale: 'none' | 'facing' | 'turned'; phaseTimer: number };
+  ghosts: Record<GhostId, GhostEncounter>;   // lock, weakened timer, state, position hints
+  water: number; grabbed: boolean;           // bathroom hazard
+  placed: { sweets?: boolean; thorn?: 0 | 1 }; mirrorCooldown: number; breath: number;
+  score: { points: number; bonuses: BonusId[] }; guide: GhostId[]; time: number;
+}
+```
+
+Actions: `move`, `pickUp`, `readNote`, `toggleLight`, `placeSweets`, `setThorn(point)`,
+`raiseMirror`, `capture(ghost)`, `banish(ghost)`. `tick(state, dt, input, rng)` runs in this
+order: battery, beam and lock meters, ghosts, hazards, sanity, bonuses, then win/lose. Lose is
+checked before win on the same tick. A finished run ignores every action and tick (R1.7).
+
+## 5. Rules and numbers
+
+### Phone light and battery (R5)
+
+- Battery 0..100, starts 100. Drain 0.8/s while on (about 2 minutes of light). Recharge 0.5/s while off.
+- At 0 the light turns off; it can be turned on again from 15. Banish costs 20.
+- The cone starts at the phone (right, below the camera). Beam test: angle to the ghost's centre
+  within 15 degrees and distance at most 8 m, line of sight inside the same room.
+
+### Sanity (R6)
+
+- Drain 1.5/s in the dark. Extra drain: pontianak in the same room +3, adjacent +1.5; another
+  active ghost in the same room +1. Restore 1/s when lit and the pontianak is 2 or more rooms away
+  (or not yet active). Clamped to 0..100. `lowestSanity` tracks the minimum for the bonus.
+
+### Lock meter (R7)
+
+- Fills 1/s while the light is on, the ghost is in the beam and its condition holds; drains 1/s
+  otherwise. Full at the ghost's lock time. Then weakened for 5 s; capture with `E`, banish with `Q`.
+- Last-bottle rule: capture of a non-pontianak ghost is refused when `bottles === 1` and the
+  pontianak is free. The phone says "Keep the last bottle for her."
+
+### Ghost table (`ghosts.ts`)
+
+| Ghost | Tier | Room | Condition for the lock meter | Lock time | Capture | Banish | Sanity |
+|---|---|---|---|---|---|---|---|
+| Pontianak | 1 | roams; finale in attic | Finale only, while turned away | 3 s | Yes, needs nail | No | R6 |
+| Toyol | 1 | kitchen | Sweets placed and it is eating | 1.5 s | Yes | Yes | +1 same room |
+| Penanggal | 2 | ballroom | Snagged on the thorn branch | 2 s | Yes | Yes | +1 same room |
+| Hantu air | 2 | bathroom | None, avoid only | - | No | No | grab -30 |
+| Jiangshi | 3 | cellar | Player holds breath | 2 s | Yes | Yes | +1 same room |
+| Orang minyak | 3 | library | Beam held without a break (own invention) | 4 s | Yes | Yes | +1 same room |
+
+`SCOPE` starts as `{ tier2: true, tier3: false, thorn: true, mirror: true }` and is switched on as
+tasks land. A ghost outside scope is not placed. If `thorn` is off, the penanggal is avoid-only.
+
+### Pontianak (R9)
+
+- Inactive (only a far cry) until the toyol is captured or banished; then she enters the foyer.
+- Room-level movement from `ghost.ts`: wander above sanity 60 (move every 8 s), stalk 30..60 (5 s,
+  shortest path), hunt below 30 (2.5 s). She ignores locks. Inside a room the renderer drifts her
+  sprite toward the player, about 0.25 m above the floor (manifest `feet`).
+- Caught: in the player's room in hunt mode for 3 s continuously (catch timer resets when she leaves).
+- Repel (before the finale): beam on her for 1.5 s, then she moves to the adjacent room farthest
+  from the player and her move timer restarts.
+- Finale: reading the final note in the attic with the nail starts it. She is in the attic; the
+  catch rule is off; sanity drains as "same room". Phases: facing 6 s (drifts closer), turned away
+  4 s (wails at the moon window). The lock fills only while turned away. The mirror (if in scope)
+  turns her away at once. Capture needs a bottle and the nail: the bottle is sealed, the cry
+  stops, the closing note shows, the run is won.
+
+### Toyol (R10)
+
+- At the door shut the nail moves from the bag to the toyol, and the phone shows "Something small
+  took your iron nail. It ran to the kitchen."
+- Without sweets it runs from the beam (its sprite moves to the farthest corner; no lock).
+- `1` places the sweets at a fixed spot on the kitchen table; the toyol comes and eats for 8 s,
+  then hides for 4 s and comes again while the sweets stay. Shown as floor-level red eyes and
+  silhouette only (`toyol.svg`, `toyol-eyes.svg`).
+- Captured or banished: the nail drops at its spot (pick up with `E`).
+
+### Penanggal (R11)
+
+- Drifts between the ballroom windows as a flickering glow (`penanggal.svg`, additive trails).
+- `2` sets the thorn branch at the nearer of two snag points (window ledges). When she passes a
+  set snag point she is snagged for 8 s. The branch can be picked up and set again.
+
+### Hantu air (R12)
+
+- Water 0..1 rises over 25 s while the player is in the bathroom and falls twice as fast outside.
+- Full while inside: a pale hand rises (`hantu-air.svg` at the bath water line), sanity -30, the
+  player is pushed to the doorway, the water resets to 0.5 and the bonus is lost for the run.
+- Bonus when the player leaves the bathroom holding the attic key and was never grabbed.
+
+### Jiangshi (R13, tier 3)
+
+- Hops toward the player in the cellar (one hop per 0.8 s, small vertical bob). Space holds breath
+  up to 6 s; then a gasp (sanity -5) and 3 s before breath can be held again.
+
+### Orang minyak (R14, tier 3)
+
+- A wall plane (`orang-minyak.svg`, `mount: wall`) moving between fixed points on the library walls
+  and ceiling. The lock resets to 0 the moment the beam leaves him.
+
+### Hand mirror (R15)
+
+- Hold `3` to raise. Works on the pontianak or jiangshi facing the player within 4 m. Cooldown 20 s.
+
+### Score and rank (R16)
+
+- Capture 100, banish 50. Bonuses +25 each: Steady nerves (`lowestSanity >= 50` at the end),
+  Sealed with the nail (always given with the pontianak capture), Hantu air avoided.
+- Maximum = `100 * min(C, 3) + 50 * max(C - 3, 0) + 25 * B`, where `C` is the number of ghosts in
+  scope that can be captured or banished and `B` the bonuses in scope. With tier 1 and 2 and the
+  thorn: C = 3 (toyol, penanggal, pontianak), B = 3, maximum 375.
+- Rank by percentage of the maximum: Pelatih (Trainee) < 40, Pemburu (Hunter) 40..69,
+  Pemburu Mahir (Skilled Hunter) 70..89, Pawang Rumah (House Pawang) >= 90.
+
+## 6. Prologue (R2)
+
+DOM overlay (`ui/prologue.ts`) above the canvas. No 3D, so it is cheap and fast to build.
+
+| Shot | Art | Min / max time | Cue | Detail |
+|---|---|---|---|---|
+| Title | `backdrop-manor.svg` | until start | wind | Title, "Start", "Skip prologue" toggle on restart |
+| 1 Lane | `backdrop-lane.svg` | 4 / 12 s | wind, insects, owl, far dog | Slow zoom toward the vanishing point (960,470) when `W` is held |
+| 2 Moon | `backdrop-moon.svg` | 4 / 10 s | dog stops at once, very faint cry | The figure is in the art; a slow pan up |
+| 3 Gate | `backdrop-gate.svg` | 4 / 10 s | leaves, soft feet, gate creak on advance | Red eye pairs flicker as small overlays (nearest pair at 300,700) |
+| 4 Door | `backdrop-door.svg` | 4 / 10 s | giggle, running feet, silence | Painted toyol eyes at (1025,984) fade out |
+| Shut | black | 1.5 s | door shuts, hall echo | Then the foyer and the phone tutorial message |
+
+`W` or `E` advances after the minimum time. `Enter` skips at any time; a skip still runs the door
+shut and the nail theft (R2.5, R10.1). A fog layer (CSS gradient in `#AEBFD8`) drifts over each
+shot. With reduced motion there is no zoom or pan; shots cross-fade.
+
+## 7. Rendering (R18)
+
+- Kept: exponential fog, low ambient light, candles, moonlight, procedural rooms (tasks 3 to 6).
+- Phone light: the existing spot light moves to the phone position; `F` toggles it through the
+  battery rule. A small phone frame in the lower right of the HUD shows that the light is the phone.
+- Ghost sprites: SVG files loaded as textures (`THREE.TextureLoader` on the SVG URL, drawn at
+  1024 px wide), camera-facing billboards with `depthWrite: false`; the eyes layer is a second
+  billboard with additive blending, shown even outside the beam (R18.4). Placement uses manifest
+  `feet`, `anchor`, `waterLine` or `center` and `worldHeightMeters`.
+- Bathroom: tiled wall and floor textures, a bath box, a water plane whose height follows `water`.
+- Props (polish task): cobweb corners, `portrait-faceless.svg` replacing procedural portraits where
+  it fits, `window-moon.svg` in the attic.
+
+## 8. Audio (R19)
+
+All synthesized. Context starts on the first gesture (the start click). Master gain, then a
+compressor as a limiter, then the output. `M` mutes.
+
+- **Ambience:** filtered noise for wind and room tone, short chirps for insects, an owl (two-tone
+  sine glide), a far dog (filtered noise bursts).
+- **Reverb per room:** one `ConvolverNode` with a synthetic impulse (decaying noise). Ballroom
+  about 3.5 s and airy; cellar and bathroom short and wet; attic dry and close; library damped.
+  Crossfade on room change.
+- **Positioned voices:** `PannerNode` (HRTF) for ghosts and house sounds. Through walls: low-pass
+  and lower level when the source is in another room.
+- **Inverted cry (R9.5):** the pontianak's cry level is `lerp(0.15, 1, roomDistance / 3)` and,
+  in the same room, also scales with metres; the phone shows a "cry" indicator whose ring tightens
+  as she gets nearer (R17.5).
+- **Voices:** toyol giggle and tiny running feet, penanggal wet drag, dripping and water rise,
+  jiangshi hop and bell, orang minyak slick scrape. No speech.
+- **Fear curve:** wander is room tone and rare creaks; stalk adds a low drone and slow heartbeat;
+  hunt raises the heartbeat. Sound drops briefly before a reveal. No sudden loud peaks.
+
+## 9. UI (R17, R20)
+
+- **Phone HUD** (cold): battery bar, sanity, bottle icons (`icon-bottle.svg` x3), gadget icons,
+  score, scanner (bars that jitter when a ghost is in the room or the pontianak is adjacent),
+  cry indicator, message line, prompts such as "E: capture" or "Q: banish (20%)".
+- **Notes** (warm): paper `#E8D7AE`, ink, handwriting style, uneven rotation, stains. A
+  handwriting web font is an asset: ask the owner before adding one, and list it in CREDITS
+  (open licence only). Until then a system cursive stack is used.
+- **Field Guide:** `Tab` opens it on the phone. Entries unlock on capture or banish.
+- **Menus:** `Esc` pauses (pointer lock released): resume, volume, mute, reduced motion, low flash,
+  quality, restart.
+- All text is English with Malay terms.
+
+### Controls
+
+| Key | Action |
+|---|---|
+| `W A S D`, mouse | Move, look |
+| `F` | Phone light on or off |
+| `E` | Interact (pick up, read, open); capture when a ghost is weakened |
+| `Q` | Banish when a ghost is weakened |
+| `1` / `2` / `3` (hold) | Place sweets / set thorn branch / raise mirror |
+| `Space` (hold) | Hold breath (tier 3) |
+| `Tab` | Field Guide |
+| `M` | Mute |
+| `Esc` | Pause and settings |
+| `Enter` | Skip the prologue |
+
+## 10. Respect rules (R21)
+
+Checked by hand against a short checklist before each playtest and before release: no pocong; no
+religious symbols, script, verses or rituals (the jiangshi's talisman uses abstract brush marks,
+per the manifest); no gore (penanggal trails are glowing ribbons, not organs); toyol is eyes and
+silhouette only; no Addams Family material; notes say "in folklore" and label our inventions
+(orang minyak's condition, hantu air in a bathroom, the nail as a bottle seal).
+
+## 11. Testing
+
+- Vitest unit tests per module; fast-check properties:
+  - sanity and battery stay in 0..100; score stays in 0..maximum;
+  - the manor is solvable; the run stays winnable from any reachable state under random action
+    sequences (no soft lock: the nail can always be recovered and a bottle is always left for the pontianak);
+  - the lock meter never fills while a ghost's condition is false;
+  - a finished run never changes; inventory has no duplicates; same seed gives the same run.
+- A scripted full-run test: prologue skipped, toyol caught, key taken, finale won, score and rank checked.
+- Visual checks: headless screenshots with `?room=` and `?clean=1`; frame rate with the Chrome
+  DevTools MCP on the production build (`vite preview`).
+- Testing aids (kept and extended): `?room=`, `?yaw=`, `?pitch=`, `?clean=1`, `?light=`, plus
+  `?skip=1` (no prologue), `?items=all` (all items, nail and keys), `?finale=1` (start in the attic finale).
+
+## 12. Owner playtests
+
+Two rounds, played by the owner on his own machine with `./run.sh`.
+
+- **Playtest 1** (end of 25 Nov, after the first playable version): one full run from the title to
+  the score screen, then a second run trying to lose.
+- **Playtest 2** (27 Nov, 15:00 Malaysia time, before feature freeze): a full run with everything
+  built by then. Anything not finished at that moment is cut by the cut order.
+- Notes go in `docs/playtest-1.md` and `docs/playtest-2.md` (the owner may write in Malay; the agent
+  adds an English summary). Questions asked each time: Where did you get stuck? Was it scary or
+  only dark? Could you tell where the pontianak was by sound? Was any rule unclear? How long did
+  the run take? Anything that feels disrespectful? Each finding becomes a fix item, sorted by
+  "blocks the run" first.

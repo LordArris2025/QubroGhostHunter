@@ -1,81 +1,167 @@
 # Tasks: Qubro Ghost Hunter
 
+Rewritten in v11 (2026-11-22) for the approved design. Order: the fastest path to a complete,
+playable run from the prologue to the ending. Smallest useful steps first, polish last.
+
 ## Definition of done (every task)
 
 1. `npm run typecheck`, `npm run lint`, `npm test` pass.
-2. Append an entry to `docs/kiro-log.md` (task, what was asked, files, what was hard, disagreements).
-3. Update every affected document, and only claim what is built:
+2. **Playable:** the game still runs from the start to the furthest point built so far, with no
+   console errors. Say in the log how this was checked (owner run, headless screenshot or MCP).
+3. Append an entry to `docs/kiro-log.md` (task, what was asked, files, what was hard, disagreements,
+   whether the hooks fired).
+4. Update every affected document, and only claim what is built:
    - `CHANGELOG.md` and the version in `package.json`
    - `docs/ARCHITECTURE.md` (modules, rules, limits) and `docs/USER_GUIDE.md` (controls, goal)
    - `JUDGES.md` (status, numbers) and `README.md` (status)
-   - `docs/KIRO_USAGE.md` (what Kiro features were used)
+   - `docs/KIRO_USAGE.md` (what Kiro features were used) and `docs/TRACEABILITY.md` (requirement status)
    - `COMPLIANCE.md` (status of any rule the task touches) and `CREDITS.md` for new assets, fonts or libraries
    - `docs/DEVPOST_SUBMISSION.md` if the feature list changed
-4. Run `npm run check:submission` and note any new FAIL.
-   These steps are backed by the hooks in `.kiro/hooks/` and by the `docs-keeper` agent in
-   `.kiro/agents/`. Keep `docs/TRACEABILITY.md` up to date when a requirement is built.
-5. Every change gets the next whole version number (v1, v2, v3 ...): bump `package.json`
+5. Run `npm run check:submission` and note any new FAIL.
+   These steps are backed by the hooks in `.kiro/hooks/` and by the `docs-keeper` agent in `.kiro/agents/`.
+6. Every change gets the next whole version number (v1, v2, v3 ...): bump `package.json`
    (`npm version major --no-git-tag-version`), add a matching top entry `## vN (date, summary)` to
    `CHANGELOG.md`, update the documents, then make the backup zip. Nothing is edited after the zip.
    The zip and GitHub update tooling is owner-only and is not part of the repository.
 
-Rules source: https://kiroween.devpost.com/rules (deadline 4 Dec 2026, 2:00 PM PT).
+## Schedule and cut rule
+
+- Target: everything done (testing, video, submission materials) by **29 Nov 2026**.
+- **Feature freeze at the end of 27 Nov.** After that: fixes, tuning, polish, release only.
+- Playtest 2 starts on 27 Nov at 15:00 Malaysia time whatever the state. Anything not finished then
+  is cut, in this order: tier 3 ghosts (tasks 24, 23), then the mirror (22) and the thorn branch (21).
+  The prologue, pontianak, toyol and sound are never cut.
+- If a day slips, move the next day's tasks up and cut from the end of the feature list, not from polish of tier 1.
+- Official deadline 4 Dec 2026, 2:00 PM PT. 30 Nov to 4 Dec is emergency buffer only.
+- Rules source: https://kiroween.devpost.com/rules
+
+## Done (built before the redesign, reused)
 
 - [x] 1. Steering docs, spec, project scaffold
-  - Steering, spec, package.json, Vite, strict TypeScript, Vitest, fast-check, ESLint, deploy workflow, LICENSE placeholder, README, CREDITS
-  - _Requirements: R9.2, R9.3_
-- [x] 2. Manor model and inventory (pure)
-  - `rng.ts`, `manor.ts`, `inventory.ts` with unit and property tests
-  - _Requirements: R1, R2_
-- [x] 2b. Sanity and ghost AI (pure)
-  - `sanity.ts`, `ghost.ts` with unit and property tests
-  - _Requirements: R3, R4_
-- [x] 2c. Game state and win/lose rules (pure)
-  - `game.ts` combining the modules, with unit and property tests
-  - _Requirements: R1, R2, R3, R4, R5_
-- [x] 3. Three.js bootstrap
-  - Renderer, resize handling, game loop, pointer-lock first-person camera, WASD
-  - _Requirements: R6.1_
-- [x] 4. Manor geometry
-  - Pure floor plan and collision (`src/game/layout.ts`), procedural rooms with their own height and surfaces, faceless portraits, bookshelves, windows, chandeliers, locked doors; crossing a doorway calls `move`
-  - _Requirements: R1_
-- [x] 5. Fog and lighting
-  - Exponential fog, low ambient, flickering candles in four rooms, faint moonlight in four rooms (`src/render/lights.ts`); reduced-motion lowers the flicker
-  - _Requirements: R6.1, R6.3_
-- [x] 6. Flashlight and lantern
-  - Spot light cone toggled with `F`; the lantern adds a warm light around the player. Its sanity effect is already in `sanity.ts` and starts to matter when time runs (task 12)
-  - _Requirements: R6.2, R3.3_
-- [ ] 7. Web Audio engine
-  - Context on first gesture, ambience, footsteps, creaks, master volume and mute
-  - Reverb that changes per room (convolver with a synthetic impulse), 3D positioned ghost and house sounds (panner), muffling through walls, fear curve by ghost mode (drone, heartbeat), master limiter
-  - _Requirements: R7_
-- [ ] 8. Interaction
-  - Raycast pick-up of items and notes, door use, locked-door feedback
-  - _Requirements: R1.2, R2_
-- [ ] 9. Phone HUD
-  - Sanity meter, ghost proximity scanner, cold styling
-  - _Requirements: R8.1, R8.3_
-- [ ] 10. Handwritten notes
-  - Note overlay in paper/ink style, note content and placement
-  - _Requirements: R8.2, R8.3_
-- [ ] 11. Ghost presence
-  - Visible apparition in rooms, proximity drone, hunt-mode cues
-  - _Requirements: R4, R7.2_
-- [ ] 12. Game flow
-  - Wire `tick` into the loop, win and lose conditions, restart
-  - _Requirements: R3.5, R4.5, R5_
-- [ ] 13. Menus and settings
-  - Title, pause, win, lose screens; volume, reduced motion, low flash
-  - _Requirements: R9.1, R6.3, R7.3_
-- [ ] 14. Performance pass
-  - Frame budget, pixel ratio cap, low-quality fallback
-- [ ] 15. Atmosphere polish
-  - Tune fog, light, audio balance, and the phone vs notes contrast
-  - _Requirements: R6, R7, R8_
-- [ ]* 16. Optional: photo mode or ghost capture mini-game
-- [ ] 17. Release
-  - Real LICENSE, README screenshots, CREDITS complete, Pages deploy verified
-  - Public GitHub repo, `npm run check:submission` has no FAIL, all `ADD_*` placeholders replaced
-  - Video recorded (public YouTube, under 3:00), Kiro write-up and description pasted into Devpost
-  - Final read of https://kiroween.devpost.com/rules, submit before 4 Dec 2026, 2:00 PM PT
-  - _Requirements: R9.2, R9.3, R10_
+  - _Requirements: R22.1, R22.2_
+- [x] 2. Manor model and inventory (pure): `rng.ts`, `manor.ts`, `inventory.ts`
+  - _Requirements: R3, R4.2, R4.3, R4.4_
+- [x] 2b. Sanity and ghost AI (pure): `sanity.ts`, `ghost.ts`
+  - _Requirements: R6, R9.2, R8_
+- [x] 2c. Game state and win/lose rules (pure): `game.ts`
+  - _Requirements: R1.7, R6.5_
+- [x] 3. Three.js bootstrap: renderer, loop, pointer-lock camera, WASD
+  - _Requirements: R18.1_
+- [x] 4. Manor geometry: floor plan and collision (`layout.ts`), procedural rooms, locked doors
+  - _Requirements: R3.2, R3.3, R3.4_
+- [x] 5. Fog and lighting: fog, low ambient, candles, moonlight, reduced flicker
+  - _Requirements: R18.1, R18.7_
+- [x] 6. Flashlight (becomes the phone light in task 8)
+  - _Requirements: R18.2_
+
+## Day 1, Mon 23 Nov: a run from start to a (placeholder) ending
+
+- [ ] 7. New design in the pure model
+  - `manor.ts`: `study` becomes `bathroom`; items `nail`, `sweets`, `thorn`, `mirror`, `cellarKey`, `atticKey` placed as in design section 3; `lantern` and `talisman` removed; `bottles: 3`. Until task 13 the nail lies on the kitchen floor
+  - `layout.ts` and `render/manor.ts`: rename only, so the game looks and plays as before
+  - Update tests; solvability property with the new items
+  - _Requirements: R3.1, R3.5, R4.1 to R4.5_
+- [ ] 8. Game flow skeleton
+  - Wire `tick` into the loop with `TickInput`; new pure `battery.ts`; phone light through the battery rule (`F`); sanity runs
+  - Plain title, lose and win screens (`ui/screens.ts`), restart without reload, a one-line text status (battery, sanity, bottles, room)
+  - Temporary walk-over pickup (replaced by `E` in task 9); placeholder win: enter the attic holding the nail (replaced in task 10)
+  - `?skip=1`, `?items=all` testing aids
+  - Playable: title -> kitchen (nail) -> bathroom (attic key) -> attic -> placeholder win, or lose by sanity
+  - _Requirements: R1.1, R1.3, R1.4, R1.5, R1.7, R5, R6_
+- [ ] 9. Interaction
+  - `E` by distance and view direction: pick up items, read notes, locked-door message; prompt line
+  - Items shown as small sprites from the gadget icons; notes as a plain overlay (styled in task 19)
+  - Note texts 1 to 5 and the final note (English, Malay terms, "in folklore")
+  - _Requirements: R3.3, R4.2, R4.6, R17.6, R21.5_
+
+## Day 2, Tue 24 Nov: the one verb and the real ending
+
+- [ ] 10a. Shine and capture logic (pure)
+  - `ghosts.ts` (table and `SCOPE`), `encounter.ts` (lock meter, weakened window, capture, banish, last-bottle rule), `score.ts` (points, bonuses, maximum, rank)
+  - Properties: lock never fills while the condition is false; score in 0..maximum; no soft lock
+  - _Requirements: R7, R8, R16_
+- [ ] 10b. Pontianak finale
+  - `render/sprites.ts` (SVG billboards from the manifest, eyes layer), `render/beam.ts` (cone test)
+  - Attic finale: final note with the nail starts it; facing and turned-away phases; capture with bottle and nail; win; score screen (plain) with points and rank. Removes the placeholder win
+  - `?finale=1` testing aid
+  - _Requirements: R1.3, R9.6, R9.7, R9.8, R18.3, R18.4_
+- [ ] 11. Pontianak as the chaser
+  - Room-level movement from `ghost.ts`, sprite drifting inside the room, red eyes in the dark, catch after 3 s in hunt mode, repel with the light
+  - Until task 13 she activates when the nail is picked up (temporary trigger)
+  - _Requirements: R9.2, R9.3, R9.4, R1.4_
+- [ ] 12. Prologue
+  - Title on `backdrop-manor.svg`; four shots (lane, moon, gate, door) with fog layer, eye overlays, advance, auto-advance, skip; door shut; phone tutorial message. Silent until task 14
+  - Reduced motion: cross-fades only
+  - _Requirements: R1.1, R1.2, R2.1, R2.2, R2.3, R2.5, R2.6_
+
+## Day 3, Wed 25 Nov: the first playable version
+
+- [ ] 13. Toyol tutorial
+  - Nail theft at the door shut; toyol in the kitchen as eyes and silhouette; flees the light; `1` places the sweets; capture or banish; nail drops
+  - The pontianak now activates when the toyol is dealt with (replaces the task 11 trigger)
+  - _Requirements: R10, R9.1, R21.3_
+- [ ] 14. Audio core
+  - Engine, start on gesture, master gain and limiter, `M` mute, ambience, footsteps, reverb per room, 3D panners, muffling through walls, fear curve
+  - Inverted pontianak cry and the cry indicator on the status line; toyol giggle; prologue cues
+  - _Requirements: R19, R9.5, R2.4, R17.5_
+- [ ] 15. **Owner playtest 1** (evening 25 Nov)
+  - Owner plays a full run (title to score screen) and a run trying to lose, using the questions in design section 12
+  - Notes in `docs/playtest-1.md`; the agent adds an English summary and a sorted fix list
+
+## Day 4, Thu 26 Nov: tier 2 and the two UI voices
+
+- [ ] 16. Fixes from playtest 1 (time-boxed to half a day; "blocks the run" items first)
+- [ ] 17. Hantu air
+  - `hazards.ts`: water rises and falls, grab, push to the doorway, bonus; bathroom look (tiles, bath, drain, water plane); drips and rising water sound and cue
+  - _Requirements: R12, R18.5, R16.2_
+- [ ] 18. Penanggal, avoid-only
+  - Drifts between the ballroom windows as a flickering glow, sanity drain, wet drag sound
+  - _Requirements: R11.1, R11.2, R11.4_
+- [ ] 19. Phone HUD, notes and Field Guide
+  - Styled phone HUD (battery, sanity, bottle and gadget icons, score, scanner glitch, cry indicator, prompts); handwritten note style; Field Guide on `Tab` with entries that open on capture or banish
+  - Ask the owner before adding any web font
+  - _Requirements: R17_
+
+## Day 5, Fri 27 Nov: last features, playtest 2, feature freeze
+
+- [ ] 20. Menus and settings
+  - `Esc` pause menu: resume, volume, mute, reduced motion (default from the browser), low flash, quality, restart; styled title, lose and score screens
+  - _Requirements: R1.6, R20, R18.7, R22.4_
+- [ ] 21. Thorn branch (cut candidate)
+  - `2` sets the branch at a snag point; the penanggal snags for 8 s and can be captured or banished
+  - _Requirements: R11.3_
+- [ ] 22. Hand mirror (cut candidate)
+  - Hold `3`: the pontianak backs away (outside the finale) or turns away (in the finale); cooldown
+  - _Requirements: R15_
+- [ ] 23. Jiangshi (tier 3, cut first)
+  - Cellar, hops toward the player, hold breath with `Space`, hop and bell sounds; mirror pushes it back if task 22 is in
+  - _Requirements: R13_
+- [ ] 24. Orang minyak (tier 3, cut first)
+  - Library walls and ceiling, unbroken beam condition, slick scrape sound
+  - _Requirements: R14_
+- [ ] 25. **Owner playtest 2** (27 Nov, 15:00 Malaysia time, whatever the state)
+  - Full run with everything built; record cuts; notes in `docs/playtest-2.md` with an English summary
+- [ ] 26. Fixes from playtest 2, then **feature freeze** (end of 27 Nov)
+  - Set `SCOPE` to what shipped; mark cut items as "cut" in requirements, traceability and docs
+
+## Day 6, Sat 28 Nov: polish and testing (no new features)
+
+- [ ] 27. Performance pass
+  - Production build (`npm run build`, `vite preview`), frame rate per room with ghosts active through the Chrome DevTools MCP, pixel ratio cap, low quality setting
+  - _Requirements: R22.3, R22.4_
+- [ ] 28. Atmosphere polish
+  - Props from `public/art/` (cobwebs, faceless portraits, attic moon window), dust in the cone, fog and light tuning, audio balance, phone versus notes contrast
+  - Respect rules review of all art and text (design section 10)
+  - _Requirements: R18.6, R21, R17.7_
+- [ ] 29. Full test pass
+  - Full runs in Chrome, Edge and Firefox; run time measured; `npm run check:submission`; last bug fixes
+  - _Requirements: R20.3, R22.1_
+
+## Day 7, Sun 29 Nov: release and submission materials
+
+- [ ] 30. Release
+  - Repo public, Pages deploy verified in a private window, README screenshots, all `ADD_*` placeholders replaced
+  - Video under 3:00 on YouTube, following the plan (prologue, toyol, pontianak, tier 2, Kiro, score); no third-party music
+  - Devpost description and Kiro write-up final; optional blog post and social post (the owner writes his own post)
+  - Final read of the rules; submit, or keep the form ready with a clear submit date before 4 Dec 2026, 2:00 PM PT
+  - _Requirements: R22.1, R22.2, R23_

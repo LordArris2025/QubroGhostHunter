@@ -4,7 +4,7 @@ Write-up for the Kiroween 2026 submission form. It follows the questions in the 
 what was used and what was not. Update it after every change (the per-task record is in
 [kiro-log.md](kiro-log.md)).
 
-Status: v10, 2026-11-22.
+Status: v11, 2026-11-22.
 
 ## Which Kiro apps
 
@@ -24,22 +24,29 @@ Status: v10, 2026-11-22.
 
 The spec lives in `.kiro/specs/qubro-ghost-hunter/`:
 
-- `requirements.md`: EARS requirements R1 to R10, each testable.
-- `design.md`: architecture, manor graph, ghost and sanity rules, audio design, test strategy.
-- `tasks.md`: ordered tasks (1 to 17) with a "Definition of done" that every task follows.
+- `requirements.md`: EARS requirements R1 to R23, each testable (rewritten in v11 for the new design).
+- `design.md`: architecture, manor and room roles, game state, every rule with its starting numbers, ghost table, prologue, rendering, audio, UI and controls, respect rules, test strategy, owner playtests.
+- `tasks.md`: ordered tasks (1 to 30, grouped by day from 23 to 29 Nov 2026) with a "Definition of done" that every task follows, two owner playtests and a written cut order.
 - [TRACEABILITY.md](TRACEABILITY.md): each requirement mapped to the module that implements it and the test that checks it.
 
 How it helped: the pure-logic modules were written against the requirements and the property tests
 check the same rules. Writing the rules first exposed a mismatch (the design said sanity restores
 when the ghost is not in the room, the requirement said it drains when adjacent); it was fixed in
 the design before more code was built on it. A later request (echoing, positioned sound) went into
-the requirements (R7.4 to R7.7) and the design before any audio code. Comparison with vibe coding:
+the requirements (R7.4 to R7.7) and the design before any audio code. In v11 the whole spec was
+rewritten from the owner-approved design plan before any new game code: the plan's 14 decisions became
+requirements, the plan's open details (where each item lies, what each ghost needs, the numbers) were decided in
+the design, and the tasks were ordered so the game stays playable after every task. Rules that could leave a run
+unwinnable (for example using the last bottle on a minor ghost) were found while writing the design and turned into
+requirements (R7.5) with a planned property test. Comparison with vibe coding:
 not measured. We did not build the same feature both ways.
 
 ## Steering docs
 
 `.kiro/steering/` has four files: `product.md`, `tech.md`, `structure.md`,
-`style-and-atmosphere.md`. They are always included. The strategy that mattered most was rules
+`style-and-atmosphere.md`. They are always included. In v11 all four were rewritten for the new design, with the
+owner's approval: the folklore roster and tiers, the respect rules, the palette, the inverted sound rule, the schedule
+and the cut order now steer every task. The strategy that mattered most was rules
 that can be checked: `tech.md` says `src/game/` must stay pure, and ESLint enforces it. `tech.md`
 also says to ask before adding a dependency. The `style-and-atmosphere.md` rules (scarce warm
 light, cool blue only from the moon, no strobing, reduced motion) shaped the lighting code.
@@ -55,10 +62,17 @@ Four hooks in `.kiro/hooks/`, created with Kiro's hook tool:
 | `post-task-docs` | PostTaskExec (agent) | Reminds the agent of the Definition of done: new whole version, changelog, all affected documents |
 | `test-game-logic-on-save` | PostFileSave on `src/game/*.ts` | Runs the tests when game logic is saved |
 
-Honest status: the hooks were added late in the build (v5) and become active when a new session
-starts, so they have not yet run in a live session. The command in `protect-steering` was tested
-by hand with simulated input (it prints the "ask" decision for a steering path and nothing for
-other paths). We will update this section with real results.
+Honest status (v11, first session after the hooks were added):
+
+- `protect-steering`: the agent wrote the four steering files with the file-write tool. Each write went
+  through with no sign of the hook in the tool result. If the hook asked, the confirmation is shown to the
+  owner, not to the agent, so from the agent's side it cannot be confirmed that it fired; the owner was asked.
+  The hook command itself still works: run by hand with simulated input it prints the "ask" decision for a
+  steering path and nothing for other paths. A gap was found: a later formatting pass edited the same files
+  with a shell command, and the hook only watches file tools, so a shell edit is not guarded.
+- `post-task-checks` and `post-task-docs`: did not fire. They trigger on a spec task run, and v11 rewrote the
+  spec without running a spec task. The agent ran the same checks and the Definition of done by hand.
+- `test-game-logic-on-save`: did not fire. No file in `src/game/` was saved in v11.
 
 ## Custom agents
 
@@ -128,6 +142,5 @@ update this section if PBT finds a real bug later.
 
 ## Gaps to close before submitting
 
-- Run the hooks and the `docs-keeper` agent in a real session and record the result here.
-- Decide on a browser MCP.
+- Record the hooks firing during the first spec task (task 7), and run the `docs-keeper` agent.
 - Do not describe features that were not used.
