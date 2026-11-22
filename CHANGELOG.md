@@ -4,6 +4,16 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v16 (2026-11-22, task 7: new design in the pure model)
+- `manor.ts`: the study is now the bathroom; items are `nail`, `sweets`, `thorn`, `mirror`, `cellarKey`, `atticKey` (lantern and talisman removed), placed as in design section 3. Until task 13 the nail lies on the kitchen floor.
+- `game.ts`: `GameState.bottles`, starting at 3 (R4.1). The old win (return to the foyer with the talisman) is replaced by a placeholder: enter the attic holding the nail (task 10 replaces it). `sanity.ts` and `render/lights.ts` lose the lantern input and light.
+- `layout.ts`, `render/manor.ts`, `render/lights.ts`: rename only (study to bathroom); the look and the walking are unchanged.
+- Tests: 56 to 61. New: item placement, solvability for any placement of the items in rooms without a lock in front, monotone reachability, bottles, the placeholder win.
+- Checked: typecheck, lint, tests, build, and headless Chrome screenshots with no JavaScript errors in the console (not a play-through by the owner).
+## v15 (2026-11-22, live test of the steering hook: it did not block)
+- In a new session (hooks loaded 4 of 4 at session start) the live test was run: a shell `echo` naming `.kiro/steering/tech.md` and a one-blank-line edit of `tech.md` with the file tool. Neither was blocked and Kiro's own approval prompt did not appear for the edit either. The edit was reverted at once (the SHA-1 of `tech.md` is the same as before).
+- The Kiro IDE log has no line that shows any hook running. So the v13 fix is not proven live, and in this session the steering guard did not protect anything. Cause not known; options are in `docs/KIRO_USAGE.md`.
+- Docs: KIRO_USAGE, JUDGES, README, COMPLIANCE, kiro-log. No game code, spec, steering or hook files changed.
 ## v14 (2026-11-22, documentation brought up to date)
 
 - Every document checked for stale versions and status after v11 to v13. Updated: README and JUDGES (status v14, hook findings, test numbers re-run, hook test result), COMPLIANCE (Kiro write-up row), USER_GUIDE (status line was still "v4"; new verify rows for the art build and the hook test), ARCHITECTURE (status, build table rows for the art and hook scripts), TRACEABILITY (status line), `docs/README.md` (index row for `tools/hooks/`), KIRO_USAGE (status).

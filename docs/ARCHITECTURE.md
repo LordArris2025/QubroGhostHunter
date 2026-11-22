@@ -1,10 +1,10 @@
 # Architecture
 
-Status: matches the code as of v14 (2026-11-22). Parts that are not built are marked **Planned**.
+Status: matches the code as of v16 (2026-11-22). Parts that are not built are marked **Planned**.
 
 **Note (v11):** the spec was rewritten for the approved new design (see
 [design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built
-today, which still follows the old design (lantern, talisman, study, one generic ghost). Task 7 starts the change.
+today. Since v16 (task 7) the pure model follows the new design (bathroom, six new items, 3 bottles); the ghost is still one generic ghost until tasks 10 to 13.
 
 ## 1. Overview
 
@@ -39,7 +39,7 @@ ESLint enforces this: `src/game/**` may not import `three` or use `window`, `doc
 | `src/game/game.ts` | `GameState`, `move`, `pickUp`, `tick`, win and lose rules | Yes |
 | `src/game/layout.ts` | Floor plan (room rectangles, doorways), `roomAt`, collision (`isWalkable`, `resolveMovement`), which doorways are open for the items held. Pure, no Three.js | Yes |
 | `src/render/scene.ts` | Renderer, scene, camera, exponential fog, dim ambient light, resize | Yes |
-| `src/render/lights.ts` | Scarce light: flashlight (spot light on the camera, `F`), lantern light, flickering candles in four rooms, faint cool moonlight in four rooms. `?light=1.5` scales all light for tuning | Yes |
+| `src/render/lights.ts` | Scarce light: flashlight (spot light on the camera, `F`), flickering candles in four rooms, faint cool moonlight in four rooms. `?light=1.5` scales all light for tuning | Yes |
 | `src/render/manor.ts` | The manor as procedural meshes: rooms of different heights, textures drawn on a canvas, faceless portraits, bookshelves, windows, chandeliers, beams, locked doors | Yes |
 | `src/render/controls.ts` | Pointer-lock mouse look and WASD. Every move is passed through a constrain function (walls, locked doors) | Yes |
 | `src/main.ts` | Entry point and frame loop. Holds the `GameState`; crossing a doorway calls `move` | Yes |
@@ -53,23 +53,27 @@ flowchart TD
   foyer --- library
   foyer --- kitchen
   foyer --- ballroom
-  library --- study
+  library --- bathroom
   kitchen -. "locked: cellarKey" .- cellar
   ballroom -. "locked: atticKey" .- attic
 ```
 
 | Item | Where | Opens or does |
 |---|---|---|
-| lantern | kitchen | Counts as light for sanity |
-| cellarKey | study | Kitchen to cellar door |
-| atticKey | cellar | Ballroom to attic door |
-| talisman | attic | Win item |
+| nail | kitchen (floor, until task 13) | Placeholder win item |
+| sweets | kitchen | Planned: toyol lure (task 13) |
+| thorn | ballroom | Planned: penanggal snare (task 21) |
+| mirror | library | Planned: pushes the pontianak back (task 22) |
+| cellarKey | library | Kitchen to cellar door |
+| atticKey | bathroom | Ballroom to attic door |
+
+The cellar and the attic hold no item. Bottles are a count in `GameState` (`bottles`, starts at 3), not an item.
 
 `isSolvable()` collects items from reachable rooms until nothing new is found, then checks that
 every item and every room is reachable. A test also checks that a broken layout is rejected.
 
 Floor plan (`layout.ts`, metres, x east, z south): the foyer is the 8 m by 8 m hub at the centre.
-The library (west) leads north to the study, the kitchen (east) leads north to the cellar, and
+The library (west) leads north to the bathroom, the kitchen (east) leads north to the cellar, and
 the ballroom (south, 12 m by 10 m) leads south to the attic. A doorway is 1.4 m wide.
 Locked doors are real door meshes that disappear once the key is held.
 
@@ -80,7 +84,7 @@ stateDiagram-v2
   [*] --> playing
   playing --> lost: sanity is 0 (checked first)
   playing --> lost: hunting ghost in the player's room
-  playing --> won: in the foyer holding the talisman
+  playing --> won: in the attic holding the nail (placeholder until task 10)
   won --> won: all actions ignored
   lost --> lost: all actions ignored
 ```
@@ -93,10 +97,10 @@ stateDiagram-v2
 
 | Condition | Change |
 |---|---|
-| In the dark and no lantern | -1.5 |
+| In the dark | -1.5 |
 | Ghost in the same room | -3 |
 | Ghost one room away | -1.5 |
-| In light (flashlight, lit room or lantern) and ghost 2 or more rooms away | +1 |
+| In light (flashlight or lit room) and ghost 2 or more rooms away | +1 |
 
 Clamped to 0..100.
 
@@ -127,8 +131,8 @@ cause a burst of moves. All randomness comes from the seeded RNG, so a run is re
   is a wall until the key is held. When the player crosses a doorway, `main.ts` calls `move`.
 - Decoration uses the seeded RNG, so the manor looks the same every time.
 - Light (`lights.ts`): a very dim ambient light so shapes are never pure black; a flashlight
-  (spot light, about 24 degrees, with a slight shiver); a lantern light when the lantern is held;
-  candles (warm, flickering) in the foyer, library, kitchen and study; faint blue moonlight in the
+  (spot light, about 24 degrees, with a slight shiver);
+  candles (warm, flickering) in the foyer, library, kitchen and bathroom; faint blue moonlight in the
   foyer, library, ballroom and attic. The other rooms are lit only by your flashlight. Flicker is
   gentle, never goes to black, and drops to a quarter when the browser asks for reduced motion.
   There are about ten lights, which is fine on a desktop GPU but is measured in task 27.

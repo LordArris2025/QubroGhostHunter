@@ -5,13 +5,13 @@ import { ITEM_IDS } from './manor';
 
 describe('inventory', () => {
   it('adds an item', () => {
-    const inv = addItem(EMPTY_INVENTORY, 'lantern');
-    expect(hasItem(inv, 'lantern')).toBe(true);
-    expect(hasItem(inv, 'talisman')).toBe(false);
+    const inv = addItem(EMPTY_INVENTORY, 'nail');
+    expect(hasItem(inv, 'nail')).toBe(true);
+    expect(hasItem(inv, 'mirror')).toBe(false);
   });
 
   it('does not mutate the previous inventory', () => {
-    addItem(EMPTY_INVENTORY, 'lantern');
+    addItem(EMPTY_INVENTORY, 'nail');
     expect(EMPTY_INVENTORY).toEqual([]);
   });
 

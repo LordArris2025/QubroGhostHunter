@@ -1,6 +1,6 @@
 # User guide
 
-For judges and players. Status: describes the build as of v14 (2026-11-22). The game itself has not changed since v6; v7 to v14 added art, tools, the new spec and docs. Features that are not
+For judges and players. Status: describes the build as of v16 (2026-11-22). The game itself has not changed since v6; v7 to v16 added art, tools, the new spec and docs; v16 renamed the study to the bathroom and changed the items in the game logic. Features that are not
 built yet are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
@@ -28,13 +28,12 @@ built yet are marked **Planned**; the honest status of the whole project is in [
 **Planned (new design):** after a prologue outside, catch the toyol in the kitchen to get back your iron nail,
 then calm the pontianak in the attic: shine your phone light on her and capture her in a bottle sealed with the nail.
 
-**Built today (old design, until task 7):** find the lantern and the keys, open the locked doors, take the talisman from the attic and return
-to the foyer. Darkness and the ghost drain your sanity. At 0 sanity, or if the ghost catches you
+**Built today (placeholder rules):** find the keys, open the locked doors and enter the attic holding the iron nail (a placeholder ending until the pontianak finale). Darkness and the ghost drain your sanity. At 0 sanity, or if the ghost catches you
 while it hunts, you lose. The exact rules are in [ARCHITECTURE.md](ARCHITECTURE.md) section 4.
 
 ## 4. What is playable today
 
-You can walk through the whole manor: seven rooms (foyer, library, study, kitchen, cellar, ballroom,
+You can walk through the whole manor: seven rooms (foyer, library, bathroom, kitchen, cellar, ballroom,
 attic) with walls you cannot pass and two doors that stay shut. Crossing a doorway updates the room
 shown in the top-left corner. It is dark and foggy on purpose: your flashlight (`F`) is the main light, with a few
 flickering candles and faint moonlight. Look for faceless portraits, bookshelves, moonlit windows and a slipped chandelier.
@@ -49,7 +48,7 @@ Other optional address switches, for looking at a room quickly or taking screens
 
 | Switch | Effect |
 |---|---|
-| `?room=ballroom` | Start in the middle of that room (foyer, library, study, kitchen, cellar, ballroom, attic) |
+| `?room=ballroom` | Start in the middle of that room (foyer, library, bathroom, kitchen, cellar, ballroom, attic) |
 | `?yaw=90` | Start looking that way, in degrees: 0 is north, 90 is west, 180 is south, 270 is east |
 | `?pitch=-10` | Start looking up or down, in degrees |
 | `?clean=1` | Hide the on-screen text |
@@ -79,7 +78,7 @@ browser and `./run.sh stop` to stop the server.
 |---|---|
 | `npm run typecheck` | TypeScript strict mode |
 | `npm run lint` | ESLint, including the rule that `src/game/` stays free of Three.js and the DOM |
-| `npm test` | 56 unit and property-based tests |
+| `npm test` | 61 unit and property-based tests |
 | `npm run build` | Production build into `dist/` |
 | `npm run check:submission` | Kiroween 2026 rules that a script can check (see [COMPLIANCE.md](../COMPLIANCE.md)) |
 | `bash tools/art/build.sh` | Rebuilds every file in `public/art/` from its seeded generator (byte for byte) |

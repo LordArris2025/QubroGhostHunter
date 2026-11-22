@@ -6,16 +6,15 @@ export const GHOST_ADJACENT_DRAIN = 1.5;
 export const LIGHT_RESTORE = 1;
 
 export interface SanityInput {
-  /** True if the player is lit by a flashlight or a lit room. */
+  /** True if the player is lit by the light or a lit room. */
   lit: boolean;
-  hasLantern: boolean;
   /** Ghost distance in rooms: 0 = same room, 1 = adjacent. */
   ghostDistance: number;
 }
 
 /** Sanity change per second. Negative drains, positive restores. */
 export function sanityRate(input: SanityInput): number {
-  const inLight = input.lit || input.hasLantern;
+  const inLight = input.lit;
   let rate = 0;
   if (!inLight) rate -= DARK_DRAIN;
   if (input.ghostDistance <= 0) rate -= GHOST_SAME_ROOM_DRAIN;

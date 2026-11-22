@@ -17,7 +17,7 @@ export interface Point {
 export const ROOM_RECTS: Readonly<Record<RoomId, Rect>> = {
   foyer: { minX: -4, maxX: 4, minZ: -4, maxZ: 4 },
   library: { minX: -12, maxX: -4, minZ: -4, maxZ: 4 },
-  study: { minX: -12, maxX: -4, minZ: -12, maxZ: -4 },
+  bathroom: { minX: -12, maxX: -4, minZ: -12, maxZ: -4 },
   kitchen: { minX: 4, maxX: 12, minZ: -4, maxZ: 4 },
   cellar: { minX: 4, maxX: 12, minZ: -12, maxZ: -4 },
   ballroom: { minX: -6, maxX: 6, minZ: 4, maxZ: 14 },
@@ -45,7 +45,7 @@ export const DOORWAYS: readonly Doorway[] = [
   { a: 'foyer', b: 'library', x: -4, z: 0, orientation: 'vertical', width: DOOR_WIDTH },
   { a: 'foyer', b: 'kitchen', x: 4, z: 0, orientation: 'vertical', width: DOOR_WIDTH },
   { a: 'foyer', b: 'ballroom', x: 0, z: 4, orientation: 'horizontal', width: DOOR_WIDTH },
-  { a: 'library', b: 'study', x: -8, z: -4, orientation: 'horizontal', width: DOOR_WIDTH },
+  { a: 'library', b: 'bathroom', x: -8, z: -4, orientation: 'horizontal', width: DOOR_WIDTH },
   { a: 'kitchen', b: 'cellar', x: 8, z: -4, orientation: 'horizontal', width: DOOR_WIDTH },
   { a: 'ballroom', b: 'attic', x: 0, z: 14, orientation: 'horizontal', width: DOOR_WIDTH },
 ];

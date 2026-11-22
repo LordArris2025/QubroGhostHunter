@@ -9,17 +9,14 @@ function walk(state: GameState, ...rooms: RoomId[]): GameState {
   return rooms.reduce(move, state);
 }
 
+/** A full walk on the critical path of the new design, ending in the attic with the nail. */
 function solve(): GameState {
   let s = createGame();
-  s = walk(s, 'library', 'study');
-  s = pickUp(s, 'cellarKey');
-  s = walk(s, 'library', 'foyer', 'kitchen');
-  s = pickUp(s, 'lantern');
-  s = walk(s, 'cellar');
+  s = walk(s, 'library', 'bathroom');
   s = pickUp(s, 'atticKey');
-  s = walk(s, 'kitchen', 'foyer', 'ballroom', 'attic');
-  s = pickUp(s, 'talisman');
-  return walk(s, 'ballroom', 'foyer');
+  s = walk(s, 'library', 'foyer', 'kitchen');
+  s = pickUp(s, 'nail');
+  return walk(s, 'foyer', 'ballroom', 'attic');
 }
 
 describe('game', () => {
@@ -41,24 +38,38 @@ describe('game', () => {
   });
 
   it('picks up an item once and removes it from the room', () => {
-    const s = pickUp(walk(createGame(), 'kitchen'), 'lantern');
-    expect(s.inventory).toContain('lantern');
-    expect(s.roomItems.kitchen).toEqual([]);
-    expect(pickUp(s, 'lantern')).toBe(s);
+    const s = pickUp(walk(createGame(), 'kitchen'), 'sweets');
+    expect(s.inventory).toContain('sweets');
+    expect(s.roomItems.kitchen).toEqual(['nail']);
+    expect(pickUp(s, 'sweets')).toBe(s);
   });
 
   it('cannot pick up an item from another room', () => {
     const s = createGame();
-    expect(pickUp(s, 'lantern')).toBe(s);
+    expect(pickUp(s, 'nail')).toBe(s);
   });
 
-  it('wins when returning to the foyer with the talisman', () => {
+  it('starts with 3 bottles and no items (R4.1)', () => {
+    const s = createGame();
+    expect(s.bottles).toBe(3);
+    expect(s.inventory).toEqual([]);
+  });
+
+  it('keeps the placeholder win: enter the attic holding the nail', () => {
     const s = solve();
     expect(s.status).toBe('won');
-    expect(s.room).toBe('foyer');
+    expect(s.room).toBe('attic');
   });
 
-  it('does not win without the talisman', () => {
+  it('does not win in the attic without the nail', () => {
+    let s = walk(createGame(), 'library', 'bathroom');
+    s = pickUp(s, 'atticKey');
+    s = walk(s, 'library', 'foyer', 'ballroom', 'attic');
+    expect(s.room).toBe('attic');
+    expect(s.status).toBe('playing');
+  });
+
+  it('does not win by walking back to the foyer', () => {
     expect(walk(createGame(), 'library', 'foyer').status).toBe('playing');
   });
 
@@ -91,7 +102,7 @@ describe('game', () => {
     expect(move(won, 'library')).toBe(won);
     expect(tick(won, 1, false, createRng(1))).toBe(won);
     const lost = tick({ ...createGame(), sanity: 0.1 }, 1, false, createRng(1));
-    expect(pickUp(lost, 'lantern')).toBe(lost);
+    expect(pickUp(lost, 'nail')).toBe(lost);
   });
 
   it('ignores invalid dt', () => {

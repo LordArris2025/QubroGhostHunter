@@ -3,13 +3,13 @@ export const ROOM_IDS = [
   'library',
   'kitchen',
   'ballroom',
-  'study',
+  'bathroom',
   'cellar',
   'attic',
 ] as const;
 export type RoomId = (typeof ROOM_IDS)[number];
 
-export const ITEM_IDS = ['lantern', 'cellarKey', 'atticKey', 'talisman'] as const;
+export const ITEM_IDS = ['nail', 'sweets', 'thorn', 'mirror', 'cellarKey', 'atticKey'] as const;
 export type ItemId = (typeof ITEM_IDS)[number];
 
 export interface Door {
@@ -25,21 +25,24 @@ export const DOORS: readonly Door[] = [
   { a: 'foyer', b: 'library' },
   { a: 'foyer', b: 'kitchen' },
   { a: 'foyer', b: 'ballroom' },
-  { a: 'library', b: 'study' },
+  { a: 'library', b: 'bathroom' },
   { a: 'kitchen', b: 'cellar', lockedBy: 'cellarKey' },
   { a: 'ballroom', b: 'attic', lockedBy: 'atticKey' },
 ];
 
+/**
+ * Where each item lies at the start (design section 3). Until task 13 the nail lies on the
+ * kitchen floor; from then on the toyol holds it (R4.1). Bottles are a count, not an item.
+ */
 export const INITIAL_ROOM_ITEMS: Readonly<Record<RoomId, readonly ItemId[]>> = {
   foyer: [],
-  library: [],
-  kitchen: ['lantern'],
-  ballroom: [],
-  study: ['cellarKey'],
-  cellar: ['atticKey'],
-  attic: ['talisman'],
+  library: ['mirror', 'cellarKey'],
+  kitchen: ['nail', 'sweets'],
+  ballroom: ['thorn'],
+  bathroom: ['atticKey'],
+  cellar: [],
+  attic: [],
 };
-
 export function findDoor(x: RoomId, y: RoomId): Door | undefined {
   return DOORS.find((d) => (d.a === x && d.b === y) || (d.a === y && d.b === x));
 }

@@ -4,7 +4,7 @@ Write-up for the Kiroween 2026 submission form. It follows the questions in the 
 what was used and what was not. Update it after every change (the per-task record is in
 [kiro-log.md](kiro-log.md)).
 
-Status: v14, 2026-11-22.
+Status: v16, 2026-11-22.
 
 ## Which Kiro apps
 
@@ -79,6 +79,18 @@ Honest status (v11 to v13, the first session after the hooks were added):
   (`bash tools/hooks/test-protect-steering.sh`). Not yet seen working live: a harmless shell command naming a
   steering path was not blocked in the same session, and the log shows no hook reload after the file changed, so
   the new version should take effect in a new session. To be re-tested there.
+- **Live test in a new session (v15): the hook did not block.** The log shows `hooks.reload.loaded
+  {"read":4,"registered":4}` at session start (15:34:37, after the v13 file change), so the hook files were loaded.
+  Then (1) `echo "hook live test: .kiro/steering/tech.md"` ran with exit code 0 and was not blocked, and (2) a
+  one-blank-line `str_replace` on `.kiro/steering/tech.md` succeeded, with no "BLOCKED by protect-steering" message and
+  no approval prompt. The edit was reverted straight away; the file's SHA-1 is unchanged. The log has no line
+  that mentions a hook running (the only hook lines are the load lines), so there is no evidence the hook ran,
+  and the simulated tests (5 of 5) only prove the script, not that Kiro calls it. Possible causes, none verified:
+  the IDE may not run PreToolUse command hooks for these tool calls; the `matcher` may not match the tool IDs
+  the IDE uses (the log names the shell tool `run_command` in the policy line and `execute_bash` in the stream
+  line); or hook runs are not logged. Writes to `.kiro/hooks/` need the owner's approval, so nothing was changed.
+  Result: `protect-steering` is not working live in this build. Do not claim it as a working guard.
+- Task 7 (v16): no hook can be shown to have fired. The Kiro IDE log has no hook line apart from the load at session start. `post-task-checks` and `post-task-docs` trigger on a spec task run from Kiro's task view, and task 7 was done through chat, so they most likely did not apply; the agent ran typecheck, lint, tests and the Definition of done by hand. `test-game-logic-on-save` (PostFileSave on `src/game/*.ts`): the game files were edited by shell scripts (Python), not by the file tool, and no test run by a hook appears in the log. `protect-steering` did not block (see the v15 test above). Result: all four hooks are unproven in a live session.
 - `post-task-checks` and `post-task-docs`: did not fire. They trigger on a spec task run, and v11 rewrote the
   spec without running a spec task. The agent ran the same checks and the Definition of done by hand.
 - `test-game-logic-on-save`: did not fire. No file in `src/game/` was saved in v11.
@@ -151,5 +163,5 @@ update this section if PBT finds a real bug later.
 
 ## Gaps to close before submitting
 
-- In a new session, re-test `protect-steering` live, record the hooks firing during task 7, and run the `docs-keeper` agent.
+- `protect-steering` failed its live test in v15 (not blocked, no log line). Find out why (the owner decides about changing the hook), re-test, record the hooks firing during task 7, and run the `docs-keeper` agent.
 - Do not describe features that were not used.

@@ -3,7 +3,7 @@ import { ROOM_RECTS } from '../game/layout';
 import type { RoomId } from '../game/manor';
 
 /**
- * Light is scarce. Warm light comes from a flashlight, a lantern and a few candles; the only
+ * Light is scarce. Warm light comes from a flashlight and a few candles; the only
  * cool light is faint moonlight. Everything else stays dark. All values can be scaled with
  * `?light=1.5` in the address while tuning. Flicker is gentle (no blackouts, no strobing) and
  * is reduced when the browser asks for reduced motion.
@@ -20,7 +20,7 @@ const CANDLES: ReadonlyArray<{ room: RoomId; dx: number; dz: number; intensity: 
   { room: 'foyer', dx: 1.5, dz: 1.5, intensity: 30 },
   { room: 'library', dx: 1.0, dz: -1.5, intensity: 40 },
   { room: 'kitchen', dx: -1.0, dz: 1.5, intensity: 40 },
-  { room: 'study', dx: 1.0, dz: 1.0, intensity: 28 },
+  { room: 'bathroom', dx: 1.0, dz: 1.0, intensity: 28 },
 ];
 
 /** Faint cool light as if from the windows. */
@@ -35,8 +35,6 @@ export interface Lighting {
   update(dt: number): void;
   toggleFlashlight(): boolean;
   readonly flashlightOn: boolean;
-  /** The lantern adds a warm light around the player. */
-  setLantern(held: boolean): void;
 }
 
 export function createLighting(scene: Scene, camera: PerspectiveCamera): Lighting {
@@ -72,12 +70,8 @@ export function createLighting(scene: Scene, camera: PerspectiveCamera): Lightin
   camera.add(flash);
   camera.add(flash.target);
 
-  const lantern = new PointLight(0xffb066, 0, 9, 2);
-  lantern.position.set(0, 0, 0);
-  camera.add(lantern);
 
   let on = true;
-  let lanternHeld = false;
   let t = 0;
 
   return {
@@ -87,9 +81,6 @@ export function createLighting(scene: Scene, camera: PerspectiveCamera): Lightin
     toggleFlashlight() {
       on = !on;
       return on;
-    },
-    setLantern(held) {
-      lanternHeld = held;
     },
     update(dt) {
       t += dt;
@@ -103,7 +94,6 @@ export function createLighting(scene: Scene, camera: PerspectiveCamera): Lightin
       // The flashlight shivers a little, never goes out by itself.
       const shake = 1 + 0.03 * amount * Math.sin(t * 17) * Math.sin(t * 5.3);
       flash.intensity = on ? 220 * scale * shake : 0;
-      lantern.intensity = lanternHeld ? 30 * scale * (1 + 0.06 * amount * Math.sin(t * 9)) : 0;
     },
   };
 }

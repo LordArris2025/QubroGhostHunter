@@ -33,8 +33,47 @@ describe('manor', () => {
     expect(isSolvable()).toBe(true);
   });
 
+  it('puts the items where design section 3 says', () => {
+    expect(INITIAL_ROOM_ITEMS.kitchen).toEqual(['nail', 'sweets']);
+    expect(INITIAL_ROOM_ITEMS.library).toEqual(['mirror', 'cellarKey']);
+    expect(INITIAL_ROOM_ITEMS.bathroom).toEqual(['atticKey']);
+    expect(INITIAL_ROOM_ITEMS.ballroom).toEqual(['thorn']);
+    expect(ITEM_IDS).not.toContain('lantern');
+    expect(ITEM_IDS).not.toContain('talisman');
+    expect(ROOM_IDS).toContain('bathroom');
+    expect(ROOM_IDS).not.toContain('study');
+  });
+
+  it('has the attic key outside the attic and the cellar key outside the cellar', () => {
+    expect(INITIAL_ROOM_ITEMS.attic).not.toContain('atticKey');
+    expect(INITIAL_ROOM_ITEMS.cellar).not.toContain('cellarKey');
+  });
+
+  it('is solvable for any placement of the items in rooms that have no lock in front of them', () => {
+    const open = ['foyer', 'library', 'kitchen', 'bathroom', 'ballroom'] as const;
+    fc.assert(
+      fc.property(fc.array(fc.constantFrom(...open), { minLength: 6, maxLength: 6 }), (where) => {
+        const items: Record<(typeof ROOM_IDS)[number], (typeof ITEM_IDS)[number][]> = {
+          foyer: [], library: [], kitchen: [], bathroom: [], ballroom: [], cellar: [], attic: [],
+        };
+        ITEM_IDS.forEach((item, i) => items[where[i]!].push(item));
+        return isSolvable(items);
+      }),
+    );
+  });
+
+  it('never loses a reachable room when the player holds more items', () => {
+    fc.assert(
+      fc.property(fc.subarray([...ITEM_IDS]), fc.constantFrom(...ITEM_IDS), (held, extra) => {
+        const before = reachableRooms(START_ROOM, held);
+        const after = reachableRooms(START_ROOM, [...held, extra]);
+        return before.every((r) => after.includes(r));
+      }),
+    );
+  });
+
   it('detects an unsolvable layout', () => {
-    const bad = { ...INITIAL_ROOM_ITEMS, study: [], attic: ['talisman', 'cellarKey'] } as const;
+    const bad = { ...INITIAL_ROOM_ITEMS, bathroom: [], attic: ['atticKey'] } as const;
     expect(isSolvable(bad)).toBe(false);
   });
 

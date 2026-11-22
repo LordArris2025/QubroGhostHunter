@@ -37,7 +37,6 @@ if (wantedRoom && (ROOM_IDS as readonly string[]).includes(wantedRoom)) {
 }
 
 const lighting = createLighting(ctx.scene, ctx.camera);
-lighting.setLantern(game.inventory.includes('lantern'));
 
 // Temporary prompt. The real title and pause screens come in task 13.
 const prompt = document.createElement('div');

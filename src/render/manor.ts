@@ -61,7 +61,7 @@ interface RoomStyle {
 const STYLE: Readonly<Record<RoomId, RoomStyle>> = {
   foyer: { height: 4.6, wall: 'paper', floor: 'checker', wallColor: 0x8a7260, floorColor: 0x8a8680, windowY: 2.4, windowH: 2.0 },
   library: { height: 3.2, wall: 'paper', floor: 'planks', wallColor: 0x5c4c6c, floorColor: 0x6a4e36, windowY: 1.8, windowH: 1.4 },
-  study: { height: 2.6, wall: 'paper', floor: 'planks', wallColor: 0x486060, floorColor: 0x5a4230, windowY: 1.6, windowH: 1.2 },
+  bathroom: { height: 2.6, wall: 'paper', floor: 'planks', wallColor: 0x486060, floorColor: 0x5a4230, windowY: 1.6, windowH: 1.2 },
   kitchen: { height: 2.8, wall: 'stone', floor: 'flagstone', wallColor: 0x6c7868, floorColor: 0x7a766e, windowY: 1.7, windowH: 1.2 },
   ballroom: { height: 6.2, wall: 'paper', floor: 'checker', wallColor: 0x7c5658, floorColor: 0x9a968e, windowY: 3.0, windowH: 2.8 },
   cellar: { height: 2.3, wall: 'stone', floor: 'flagstone', wallColor: 0x504c46, floorColor: 0x5e5a52, windowY: 1.6, windowH: 0.7 },
@@ -489,7 +489,7 @@ export function createManor(): ManorView {
 
     // faceless portraits on inside walls
     const portraitCount: Record<RoomId, number> = {
-      foyer: 3, library: 2, study: 2, kitchen: 0, ballroom: 4, cellar: 0, attic: 1,
+      foyer: 3, library: 2, bathroom: 2, kitchen: 0, ballroom: 4, cellar: 0, attic: 1,
     };
     let toHang = portraitCount[room];
     for (const o of sideList) {
@@ -511,8 +511,8 @@ export function createManor(): ManorView {
       }
     }
 
-    // bookshelves (library, study): shallow, so they sit inside the player's wall margin
-    if (room === 'library' || room === 'study') {
+    // bookshelves (library, bathroom): shallow, so they sit inside the player's wall margin
+    if (room === 'library' || room === 'bathroom') {
       let shelves = room === 'library' ? 4 : 2;
       for (const o of sideList) {
         if (shelves <= 0) break;

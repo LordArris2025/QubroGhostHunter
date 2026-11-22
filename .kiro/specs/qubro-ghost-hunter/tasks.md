@@ -56,7 +56,7 @@ playable run from the prologue to the ending. Smallest useful steps first, polis
 
 ## Day 1, Mon 23 Nov: a run from start to a (placeholder) ending
 
-- [ ] 7. New design in the pure model
+- [x] 7. New design in the pure model
   - `manor.ts`: `study` becomes `bathroom`; items `nail`, `sweets`, `thorn`, `mirror`, `cellarKey`, `atticKey` placed as in design section 3; `lantern` and `talisman` removed; `bottles: 3`. Until task 13 the nail lies on the kitchen floor
   - `layout.ts` and `render/manor.ts`: rename only, so the game looks and plays as before
   - Update tests; solvability property with the new items

@@ -9,9 +9,9 @@
 | Rule-by-rule evidence | [COMPLIANCE.md](COMPLIANCE.md) |
 | How Kiro was used | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) and [docs/kiro-log.md](docs/kiro-log.md) |
 
-**Honest status (updated 2026-11-22, v14):** the project is early. v11 rewrote the steering docs and the spec
+**Honest status (updated 2026-11-22, v16):** the project is early. v11 rewrote the steering docs and the spec
 (requirements R1 to R23, design, 30 tasks) for the design the owner approved on 2026-11-22; no game code changed, so the
-game below still plays the old design. v12 and v13 found, from the Kiro IDE log, that the steering-guard hook
+game below still looks and plays as before: v16 (task 7) moved only the pure model to the new design. v12 and v13 found, from the Kiro IDE log, that the steering-guard hook
 had not been doing the guarding, and fixed it (details in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md)). The pure game logic is built and
 tested. The manor is built in 3D (seven rooms, collision, locked doors, faceless portraits, bookshelves,
 moonlit windows) in fog, lit by a flashlight, a few flickering candles and faint moonlight. Echoing 3D
@@ -37,7 +37,7 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 
 | Criterion | Where the evidence is |
 |---|---|
-| Potential Impact | A short, replayable horror game built on Malaysian folklore. Planned goal (v11 spec): catch the toyol to get your iron nail back, then calm the pontianak in the attic and seal her in a bottle. The current build still has the old goal (find the talisman and return to the foyer). See [docs/USER_GUIDE.md](docs/USER_GUIDE.md) |
+| Potential Impact | A short, replayable horror game built on Malaysian folklore. Planned goal (v11 spec): catch the toyol to get your iron nail back, then calm the pontianak in the attic and seal her in a bottle. The current build still has a placeholder goal (enter the attic holding the nail). See [docs/USER_GUIDE.md](docs/USER_GUIDE.md) |
 | Technological Implementation (use of Kiro) | Steering docs in `.kiro/steering/`, an EARS spec in `.kiro/specs/qubro-ghost-hunter/`, property-based tests with fast-check, a requirement-to-test table in `docs/TRACEABILITY.md`, four hooks in `.kiro/hooks/` (one of them a steering guard with its own test script, checked against the Kiro IDE log), a custom `docs-keeper` agent in `.kiro/agents/`, a per-task log in `docs/kiro-log.md`, the Kiro CLI run headless as an independent reproducibility check, the Chrome DevTools MCP driving a real browser to measure frame rate (`docs/evidence/`), all art generated as seeded code by the agent and checked by the agent reading its own renders (`tools/art/`), and lint rules that enforce the "pure logic" architecture. Details and gaps: [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) |
 | Design | Style rules in [style-and-atmosphere.md](.kiro/steering/style-and-atmosphere.md). Built so far: fog, a manor with rooms of different heights and surfaces, details such as faceless portraits and a slipped chandelier. Lighting is built: a flashlight cone, flickering candles in some rooms and cool moonlight (the only blue). Not built yet: prologue, ghosts, echoing sound, HUD and notes (tasks 10 to 19) |
 | Innovation / Idea | Phone HUD versus handwritten notes as the central contrast, and sanity driven by darkness and ghost distance. Planned: folklore rules as mechanics (sweets for the toyol, thorns for the penanggal) and the pontianak's inverted cry (quiet means near) |
@@ -49,7 +49,7 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 - Sanity model, ghost AI (wander, stalk, hunt) and win/lose rules, all deterministic from a seed.
 - Floor plan and collision as pure logic: the player stays on walkable floor and changes room only
   through an open doorway (checked by a property test over random walks).
-- 56 automated tests, including property-based tests (fast-check) for invariants such as
+- 61 automated tests, including property-based tests (fast-check) for invariants such as
   "sanity stays between 0 and 100" and "a finished run never changes".
 - 25 original SVG art files in `public/art/` with a manifest of anchor points, rebuilt byte for byte by
   `bash tools/art/build.sh` (not wired into the game yet).
@@ -58,8 +58,8 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 
 ## Numbers we measured
 
-- `npm test`: 56 tests in 7 files, all passing (re-run 2026-11-22, v14).
-- Steering-guard hook: 5 of 5 simulated cases pass (`bash tools/hooks/test-protect-steering.sh`, 2026-11-22). Not yet seen blocking live; to be re-tested in a new session.
+- `npm test`: 61 tests in 7 files, all passing (re-run 2026-11-22, v16).
+- Steering-guard hook: 5 of 5 simulated cases pass (`bash tools/hooks/test-protect-steering.sh`, 2026-11-22). **Live test in a new session (v15) failed: a shell command and a file edit naming `.kiro/steering/` were not blocked, and the Kiro IDE log shows no hook running.** The hook is not a working guard at present.
 - Frame rate (2026-11-22, v10): 60 fps, the display's cap, in the foyer, library, ballroom and cellar on a
   MacBook Air M1 in Chrome (1280 × 573 at pixel ratio 2, dev server). 300 frames in 5 s per room,
   p95 frame time at most 17.6 ms, worst frame 17.8 ms. Measured by the Kiro CLI through the Chrome

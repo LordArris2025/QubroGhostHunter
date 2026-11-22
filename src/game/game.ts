@@ -17,6 +17,8 @@ export type LossReason = 'sanity' | 'ghost';
 export interface GameState {
   readonly room: RoomId;
   readonly inventory: Inventory;
+  /** Empty bottles left. A bottle is used up only by a capture (R4.5). */
+  readonly bottles: number;
   readonly roomItems: Readonly<Record<RoomId, readonly ItemId[]>>;
   readonly sanity: number;
   readonly ghost: Ghost;
@@ -26,12 +28,14 @@ export interface GameState {
   readonly time: number;
 }
 
+export const START_BOTTLES = 3;
 export const GHOST_START_ROOM: RoomId = 'ballroom';
 
 export function createGame(): GameState {
   return {
     room: START_ROOM,
     inventory: EMPTY_INVENTORY,
+    bottles: START_BOTTLES,
     roomItems: INITIAL_ROOM_ITEMS,
     sanity: MAX_SANITY,
     ghost: createGhost(GHOST_START_ROOM),
@@ -55,7 +59,8 @@ function evaluate(state: GameState): GameState {
   if (state.ghost.room === state.room && state.ghost.mode === 'hunt') {
     return { ...state, status: 'lost', lossReason: 'ghost' };
   }
-  if (state.room === START_ROOM && hasItem(state.inventory, 'talisman')) {
+  // Placeholder win until the pontianak finale (task 10): enter the attic holding the nail.
+  if (state.room === 'attic' && hasItem(state.inventory, 'nail')) {
     return { ...state, status: 'won' };
   }
   return state;
@@ -87,7 +92,6 @@ export function tick(state: GameState, dt: number, lit: boolean, rng: Rng): Game
 
   const sanity = stepSanity(state.sanity, dt, {
     lit,
-    hasLantern: hasItem(state.inventory, 'lantern'),
     ghostDistance: ghostDistance(state),
   });
   const ghost = stepGhost(state.ghost, dt, state.room, sanity, rng);
