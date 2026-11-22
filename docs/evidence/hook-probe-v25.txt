@@ -1,0 +1,1 @@
+Harmless probe file written by the agent in v25 to test whether the protect-steering hook (matcher "write") runs on a file-writing tool. Not a steering file.

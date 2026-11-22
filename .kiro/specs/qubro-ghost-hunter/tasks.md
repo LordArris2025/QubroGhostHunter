@@ -97,7 +97,8 @@ so it can look deeper and more real than the flat pictures. Ends at the front do
   - Title on `backdrop-manor.svg`, pause (mouse released), prompt "E: push the door open", the door opens and the screen fades to black, an end card with "Walk the lane again"
   - Testing aids: `?skip=1`, `?z=`, `?yaw=`, `?clean=1`
   - _Requirements: R1.1, R1.5, R1.6, R2.5_
-- [ ] P6. **Owner test of phase 1** with `./run.sh`; notes go in `docs/playtest-phase1.md`; fixes follow from them
+- [x] P6. **Owner test of phase 1** with `./run.sh`; notes go in `docs/playtest-phase1.md`; fixes follow from them
+  - Fixes from the owner's tests were made in v23 and v24; the owner approved phase 1 after v24 (recorded in v25)
 ## On hold: the interior and everything after (owner designs phase 2)
 The interior game of v19 to v21 (tasks 8 and 9: battery, sanity, screens, `E` pickup, notes) is built and
 tested, but `index.html` no longer loads it (`src/main-interior.ts` is kept, unused). The tasks below are not a plan.
