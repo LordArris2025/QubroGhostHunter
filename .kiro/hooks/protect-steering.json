@@ -2,10 +2,21 @@
   "version": "v1",
   "hooks": [
     {
-      "name": "Ask before changing steering docs",
+      "name": "Ask before changing steering docs (file tools)",
       "trigger": "PreToolUse",
-      "description": "The owner's rule: steering docs in .kiro/steering/ must not be changed without asking first. Blocks (exit code 2) any file tool or shell command that targets that folder and tells the agent to ask the owner in the chat. The owner approves with 'touch owner/steering-unlock' (valid 15 minutes). Logic and tests: tools/hooks/protect-steering.sh.",
-      "matcher": "^(fs_write|str_replace|fs_append|delete_file|semantic_rename|smart_relocate|run_command)$",
+      "description": "The owner's rule: steering docs in .kiro/steering/ must not be changed without asking first. Blocks (exit code 2) any file-writing tool that targets that folder and tells the agent to ask the owner in the chat. The owner approves with 'touch owner/steering-unlock' (valid 15 minutes). Logic and tests: tools/hooks/protect-steering.sh. v20: the matcher is the documented category tag 'write' instead of a regular expression of tool names, which never matched in v15.",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "bash tools/hooks/protect-steering.sh"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "Ask before changing steering docs (shell)",
+      "trigger": "PreToolUse",
+      "description": "Same guard for shell commands that name the steering folder. Uses the documented category tag 'shell'.",
+      "matcher": "shell",
       "action": {
         "type": "command",
         "command": "bash tools/hooks/protect-steering.sh"

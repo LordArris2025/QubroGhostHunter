@@ -68,7 +68,7 @@ playable run from the prologue to the ending. Smallest useful steps first, polis
   - `?skip=1`, `?items=all` testing aids
   - Playable: title -> kitchen (nail) -> bathroom (attic key) -> attic -> placeholder win, or lose by sanity
   - _Requirements: R1.1, R1.3, R1.4, R1.5, R1.7, R5, R6_
-- [ ] 9. Interaction
+- [x] 9. Interaction
   - `E` by distance and view direction: pick up items, read notes, locked-door message; prompt line
   - Items shown as small sprites from the gadget icons; notes as a plain overlay (styled in task 19)
   - Note texts 1 to 5 and the final note (English, Malay terms, "in folklore")

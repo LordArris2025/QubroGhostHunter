@@ -2,19 +2,24 @@ import {
   createGame,
   move,
   pickUp,
+  readNote,
   tick,
   toggleLight,
   withAllItems,
   type GameState,
 } from './game/game';
+import { itemName, lockedMessage, pickTarget, promptFor, targetsIn } from './game/interact';
 import { openDoorways, resolveMovement, ROOM_RECTS, roomAt, START_POSITION } from './game/layout';
 import { ROOM_IDS, type RoomId } from './game/manor';
+import { NOTES } from './game/notes';
 import { createRng, type Rng } from './game/rng';
 import { createFirstPersonControls } from './render/controls';
-import { createItemMarkers } from './render/items';
+import { createItemSprites } from './render/items';
 import { createLighting } from './render/lights';
 import { createManor } from './render/manor';
 import { createRenderContext, EYE_HEIGHT } from './render/scene';
+import { createNoteOverlay } from './ui/notes';
+import { createPromptLine } from './ui/prompt';
 import { createScreens, type ScreenName } from './ui/screens';
 import { createStatusLine } from './ui/status';
 
@@ -25,8 +30,8 @@ app.style.cssText = 'position:fixed;inset:0;background:#050507;';
 const ctx = createRenderContext(app);
 const manor = createManor();
 ctx.scene.add(manor.group);
-const markers = createItemMarkers();
-ctx.scene.add(markers.group);
+const sprites = createItemSprites();
+ctx.scene.add(sprites.group);
 const lighting = createLighting(ctx.scene, ctx.camera);
 
 // Testing aids, all optional in the address:
@@ -59,7 +64,12 @@ const controls = createFirstPersonControls(
 );
 
 const status = createStatusLine(app);
-if (clean) status.hide();
+const promptLine = createPromptLine(app);
+if (clean) {
+  status.hide();
+  promptLine.hide();
+}
+const noteOverlay = createNoteOverlay(app, closeNote);
 
 /** Builds a new run, with the testing aids applied again, and puts the player at its start. */
 function newRun(): GameState {
@@ -76,12 +86,13 @@ function newRun(): GameState {
   controls.setLook(0, 0);
   rng = createRng(baseSeed + runs++);
   manor.setHeldItems(g.inventory);
-  markers.sync(g.roomItems);
+  sprites.sync(g);
   lighting.setPhoneLight(g.lightOn);
   return g;
 }
 
 function startRun() {
+  noteOverlay.hide();
   started = true;
   game = newRun();
   refreshScreen();
@@ -95,6 +106,7 @@ function wantedScreen(): ScreenName | null {
   if (!started) return 'title';
   if (game.status === 'won') return 'won';
   if (game.status === 'lost') return 'lost';
+  if (noteOverlay.isOpen) return null;
   if (!controls.isLocked) return clean ? null : 'paused';
   return null;
 }
@@ -114,9 +126,45 @@ if (params.has('yaw') || params.has('pitch')) {
 }
 refreshScreen();
 
+/** Puts the note down and goes back to the game. A click or key press allows the mouse capture. */
+function closeNote() {
+  noteOverlay.hide();
+  controls.lock();
+  refreshScreen();
+}
+
+/** What `E` does: pick up, read, or try a locked door, by distance and view direction. */
+function interact() {
+  const target = pickTarget(
+    targetsIn(game),
+    ctx.camera.position.x,
+    ctx.camera.position.z,
+    ctx.camera.rotation.y,
+  );
+  if (!target) return;
+  if (target.kind === 'item') {
+    game = pickUp(game, target.item);
+    manor.setHeldItems(game.inventory);
+    sprites.sync(game);
+    promptLine.say(`Picked up: ${itemName(target.item)}.`);
+  } else if (target.kind === 'note') {
+    game = readNote(game, target.note);
+    sprites.sync(game);
+    noteOverlay.show(NOTES[target.note]);
+    // Reading stops game time, because time runs only while the mouse is captured (R1.6).
+    document.exitPointerLock();
+  } else {
+    promptLine.say(lockedMessage(target.key));
+  }
+}
+
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'KeyF' && !e.repeat && started && controls.isLocked) {
+  if (e.repeat || !started) return;
+  if (e.code === 'KeyF' && controls.isLocked) {
     game = toggleLight(game);
+  } else if (e.code === 'KeyE') {
+    if (noteOverlay.isOpen) closeNote();
+    else if (controls.isLocked && game.status === 'playing') interact();
   }
 });
 
@@ -134,23 +182,20 @@ function frame(now: number) {
     const room = roomAt(ctx.camera.position.x, ctx.camera.position.z);
     if (room && room !== game.room) game = move(game, room);
 
-    // Temporary walk-over pickup; task 9 replaces it with E.
-    const here = markers.near(
-      game.room,
-      ctx.camera.position.x,
-      ctx.camera.position.z,
-      game.roomItems[game.room],
-    );
-    if (here.length > 0) {
-      for (const item of here) game = pickUp(game, item);
-      manor.setHeldItems(game.inventory);
-      markers.sync(game.roomItems);
-    }
-
     game = tick(game, dt, { roomLit: lighting.hasCandle(game.room) }, rng);
     if (game.status !== 'playing') document.exitPointerLock();
   }
 
+  const target =
+    started && game.status === 'playing' && controls.isLocked
+      ? pickTarget(
+          targetsIn(game),
+          ctx.camera.position.x,
+          ctx.camera.position.z,
+          ctx.camera.rotation.y,
+        )
+      : null;
+  promptLine.setPrompt(target ? promptFor(target) : null);
   lighting.setPhoneLight(game.lightOn);
   status.update(game);
   refreshScreen();

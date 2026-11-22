@@ -5,6 +5,7 @@ import {
   ghostDistance,
   move,
   pickUp,
+  readNote,
   tick,
   toggleLight,
   withAllItems,
@@ -13,6 +14,7 @@ import {
 } from './game';
 import { ITEM_IDS, ROOM_IDS, type RoomId } from './manor';
 import { BATTERY_DRAIN, MAX_BATTERY } from './battery';
+import { NOTE_IDS } from './notes';
 import { createRng } from './rng';
 import { MAX_SANITY } from './sanity';
 
@@ -162,6 +164,21 @@ describe('game', () => {
     expect(toggleLight(s)).toBe(s);
   });
 
+  it('records a note read in its own room once (R4.6)', () => {
+    const s0 = createGame();
+    expect(s0.notesRead).toEqual([]);
+    const s1 = readNote(s0, 'cry');
+    expect(s1.notesRead).toEqual(['cry']);
+    expect(readNote(s1, 'cry')).toBe(s1);
+  });
+
+  it('refuses a note from another room and ignores notes after the run ends', () => {
+    const s = createGame();
+    expect(readNote(s, 'toyol')).toBe(s);
+    const won = solve();
+    expect(readNote(won, 'final')).toBe(won);
+  });
+
   it('gives every item and empties the rooms with withAllItems', () => {
     const s = withAllItems(createGame());
     expect(s.inventory).toHaveLength(ITEM_IDS.length);
@@ -172,12 +189,14 @@ describe('game', () => {
     | { t: 'move'; to: RoomId }
     | { t: 'pick'; item: (typeof ITEM_IDS)[number] }
     | { t: 'light' }
+    | { t: 'note'; note: (typeof NOTE_IDS)[number] }
     | { t: 'tick'; dt: number; lit: boolean };
 
   const action: fc.Arbitrary<Action> = fc.oneof(
     fc.constantFrom(...ROOM_IDS).map((to): Action => ({ t: 'move', to })),
     fc.constantFrom(...ITEM_IDS).map((item): Action => ({ t: 'pick', item })),
     fc.constant<Action>({ t: 'light' }),
+    fc.constantFrom(...NOTE_IDS).map((note): Action => ({ t: 'note', note })),
     fc
       .record({ dt: fc.double({ min: 0, max: 20, noNaN: true }), lit: fc.boolean() })
       .map((a): Action => ({ t: 'tick', ...a })),
@@ -198,12 +217,15 @@ describe('game', () => {
                 ? pickUp(s, a.item)
                 : a.t === 'light'
                   ? toggleLight(s)
-                  : tick(s, a.dt, { roomLit: a.lit }, rng);
+                  : a.t === 'note'
+                    ? readNote(s, a.note)
+                    : tick(s, a.dt, { roomLit: a.lit }, rng);
           if (ended && s !== prev) return false;
           if (s.status !== 'playing') ended = true;
           if (s.sanity < 0 || s.sanity > MAX_SANITY) return false;
           if (s.battery < 0 || s.battery > MAX_BATTERY) return false;
           if (s.exhausted && s.lightOn) return false;
+          if (new Set(s.notesRead).size !== s.notesRead.length) return false;
           if (new Set(s.inventory).size !== s.inventory.length) return false;
           const total =
             s.inventory.length + ROOM_IDS.reduce((n, r) => n + s.roomItems[r].length, 0);

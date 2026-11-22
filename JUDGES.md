@@ -9,8 +9,8 @@
 | Rule-by-rule evidence | [COMPLIANCE.md](COMPLIANCE.md) |
 | How Kiro was used | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) and [docs/kiro-log.md](docs/kiro-log.md) |
 
-**Honest status (updated 2026-11-22, v19):** the project is early. v11 rewrote the steering docs and the spec
-(requirements R1 to R23, design, 30 tasks) for the design the owner approved on 2026-11-22; v16 (task 7) moved the pure model to the new design and v19 (task 8) added the game flow (title, pause, lose and win screens, restart, phone battery, text status, walk-over pickup). The goal is still a placeholder: enter the attic holding the nail. v12 and v13 found, from the Kiro IDE log, that the steering-guard hook
+**Honest status (updated 2026-11-22, v21):** the project is early. v11 rewrote the steering docs and the spec
+(requirements R1 to R23, design, 30 tasks) for the design the owner approved on 2026-11-22; v16 (task 7) moved the pure model to the new design and v19 (task 8) added the game flow (title, pause, lose and win screens, restart, phone battery, text status) and v21 (task 9) added `E` interaction (pick up, six notes, locked-door message, prompt). The goal is still a placeholder: enter the attic holding the nail. v12 and v13 found, from the Kiro IDE log, that the steering-guard hook
 had not been doing the guarding, and fixed it (details in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md)). The pure game logic is built and
 tested. The manor is built in 3D (seven rooms, collision, locked doors, faceless portraits, bookshelves,
 moonlit windows) in fog, lit by a phone light with a battery, a few flickering candles and faint moonlight. Echoing 3D
@@ -36,7 +36,7 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 
 | Criterion | Where the evidence is |
 |---|---|
-| Potential Impact | A short, replayable horror game built on Malaysian folklore. Planned goal (v11 spec): catch the toyol to get your iron nail back, then calm the pontianak in the attic and seal her in a bottle. The current build still has a placeholder goal (enter the attic holding the nail), reachable by picking up the nail and the attic key by walking over them. See [docs/USER_GUIDE.md](docs/USER_GUIDE.md) |
+| Potential Impact | A short, replayable horror game built on Malaysian folklore. Planned goal (v11 spec): catch the toyol to get your iron nail back, then calm the pontianak in the attic and seal her in a bottle. The current build still has a placeholder goal (enter the attic holding the nail), reachable by picking up the nail (kitchen) and the attic key (bathroom) with `E`. See [docs/USER_GUIDE.md](docs/USER_GUIDE.md) |
 | Technological Implementation (use of Kiro) | Steering docs in `.kiro/steering/`, an EARS spec in `.kiro/specs/qubro-ghost-hunter/`, property-based tests with fast-check, a requirement-to-test table in `docs/TRACEABILITY.md`, four hooks in `.kiro/hooks/` (one of them a steering guard with its own test script, checked against the Kiro IDE log), a custom `docs-keeper` agent in `.kiro/agents/`, a per-task log in `docs/kiro-log.md`, the Kiro CLI run headless as an independent reproducibility check, the Chrome DevTools MCP driving a real browser to measure frame rate (`docs/evidence/`), all art generated as seeded code by the agent and checked by the agent reading its own renders (`tools/art/`), and lint rules that enforce the "pure logic" architecture. Details and gaps: [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) |
 | Design | Style rules in [style-and-atmosphere.md](.kiro/steering/style-and-atmosphere.md). Built so far: fog, a manor with rooms of different heights and surfaces, details such as faceless portraits and a slipped chandelier. Lighting is built: a phone-light cone with a battery, flickering candles in some rooms and cool moonlight (the only blue). Not built yet: prologue, ghosts, echoing sound, HUD and notes (tasks 10 to 19) |
 | Innovation / Idea | Phone HUD versus handwritten notes as the central contrast, and sanity driven by darkness and ghost distance. Planned: folklore rules as mechanics (sweets for the toyol, thorns for the penanggal) and the pontianak's inverted cry (quiet means near) |
@@ -57,8 +57,8 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 
 ## Numbers we measured
 
-- `npm test`: 79 tests in 9 files, all passing (re-run 2026-11-22, v19).
-- Steering-guard hook: 5 of 5 simulated cases pass (`bash tools/hooks/test-protect-steering.sh`, 2026-11-22). **Live test in a new session (v15) failed: a shell command and a file edit naming `.kiro/steering/` were not blocked, and the Kiro IDE log shows no hook running.** The hook is not a working guard at present.
+- `npm test`: 95 tests in 11 files, all passing (re-run 2026-11-22, v21).
+- Steering-guard hook: 5 of 5 simulated cases pass (`bash tools/hooks/test-protect-steering.sh`, 2026-11-22). **Live test in a new session (v15) failed: a shell command and a file edit naming `.kiro/steering/` were not blocked, and the Kiro IDE log shows no hook running.** The hook is not a working guard at present. v20 rebuilt it (documented matcher tags, a log line per call as proof) and it is not tested live yet.
 - Frame rate (2026-11-22, v10): 60 fps, the display's cap, in the foyer, library, ballroom and cellar on a
   MacBook Air M1 in Chrome (1280 × 573 at pixel ratio 2, dev server). 300 frames in 5 s per room,
   p95 frame time at most 17.6 ms, worst frame 17.8 ms. Measured by the Kiro CLI through the Chrome

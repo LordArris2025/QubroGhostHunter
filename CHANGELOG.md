@@ -4,6 +4,18 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v21 (2026-11-22, task 9: interaction)
+- `E` now acts by distance and view direction (pure `game/interact.ts`: reach 1.8 m, view cone about 40 degrees, nearest target wins): it picks up an item, reads a note, or tries a locked door and shows "Locked. It needs the attic key." (R3.3). A prompt line shows what `E` will do (R17.6): "E: pick up iron nail", "E: read the note", "E: try the door".
+- Items are small sprites made from the gadget icons in `public/art/` (nail, sweets, thorn, mirror); the two keys have no icon and are drawn in code. Notes are small pages in the rooms, dimmed once read. The temporary walk-over pickup of v19 is gone.
+- `game/notes.ts`: six handwritten notes (foyer, kitchen, library, bathroom, cellar, attic) in English with Malay terms, saying "in folklore" for folklore and labelling the project's own inventions (R21.5). `GameState.notesRead` and the action `readNote` record a note once (R4.6). Notes show in a plain paper overlay (`ui/notes.ts`) that does not use the phone's look. Reading releases the mouse, so game time stops until the note is put down (click or `E`).
+- Tests: 79 to 95 in 11 files (notes, interaction geometry including a property test, `readNote`, and the random-action property now covers notes).
+- Not built: the styled handwritten font and the Field Guide (task 19), the final note starting the finale (task 10b). The final note can be read in the attic; it does nothing else yet.
+## v20 (2026-11-22, protect-steering hook rebuilt and made self-testing)
+- Owner approved trying to fix the hook. A test in the v19 session showed that the loaded hook never called its script: a file write and an edit left no trace, while the script (now logging) had been changed to leave one line per call.
+- `.kiro/hooks/protect-steering.json`: the matcher was a regular expression of tool names with `^( | )$`. It is now two hooks that use the documented category tags `write` and `shell`. The `timeout` stays on the hook. Most likely cause of the v15 failure: the matcher never matched (not proven; see KIRO_USAGE).
+- `tools/hooks/protect-steering.sh`: writes one line per call (time, tool name) to `$TMPDIR/qubro-protect-steering.log` before it decides. A line there is direct proof that Kiro ran the guard, because Kiro's own log has no hook-run lines.
+- `tools/hooks/test-protect-steering.sh`: uses Kiro's documented input names (`tool_name`, `tool_input`) and checks the log; 6 of 6 pass.
+- Not proven live yet: the IDE reads hooks at session start, so the new matcher needs a new session. Test: ask the agent for one harmless write, then look for a line in the log file. No game code changed.
 ## v19 (2026-11-22, task 8: game flow skeleton)
 - New pure `game/battery.ts` (R5): the phone light drains 0.8 per second and recharges 0.5 per second, the battery stays in 0..100, and after it hits 0 the light is refused until 15. Tests in `battery.test.ts`, including a property test.
 - `game.ts`: `GameState` gains `battery`, `lightOn`, `exhausted`; new action `toggleLight`; `tick(state, dt, input, rng)` now takes a `TickInput` (`roomLit`) instead of a boolean, and runs battery, then ghost and sanity. Sanity counts the player as lit when the phone light is on or a candle burns in the room (R6.1). New `withAllItems` for `?items=all`. Tests: 61 to 79 in 9 files, including the random-action property with the battery and light.

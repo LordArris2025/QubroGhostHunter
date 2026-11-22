@@ -1,6 +1,6 @@
 # User guide
 
-For judges and players. Status: describes the build as of v19 (2026-11-22). v19 (task 8) added the game flow: title, pause, lose and win screens, restart, the phone battery, a text status and walk-over pickup. Features that are not
+For judges and players. Status: describes the build as of v21 (2026-11-22). v21 (task 9) added `E` interaction. v19 (task 8) added the game flow: title, pause, lose and win screens, restart, the phone battery, a text status and walk-over pickup. Features that are not
 built yet are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
@@ -20,7 +20,9 @@ built yet are marked **Planned**; the honest status of the whole project is in [
 | `F` | Phone light on or off (it uses the battery) |
 | `Esc` | Pause (releases the mouse; game time stops) |
 
-**Planned (new design, v11 spec):** `E` interact and capture, `Q` banish, `1` `2` `3` gadgets, `Tab` Field Guide,
+| `E` | Pick up an item, read a note, try a locked door (look at it, within about two metres); close a note |
+
+**Planned (new design, v11 spec):** `E` also captures, `Q` banish, `1` `2` `3` gadgets, `Tab` Field Guide,
 `M` mute, `Esc` pause and settings. The full list is in the design, section 9.
 
 ## 3. Goal
@@ -28,7 +30,7 @@ built yet are marked **Planned**; the honest status of the whole project is in [
 **Planned (new design):** after a prologue outside, catch the toyol in the kitchen to get back your iron nail,
 then calm the pontianak in the attic: shine your phone light on her and capture her in a bottle sealed with the nail.
 
-**Built today (placeholder rules):** walk over the items to pick them up: the nail in the kitchen, the attic key in the bathroom (via the library). Then enter the attic holding the iron nail (a placeholder ending until the pontianak finale). Darkness and the ghost drain your sanity. At 0 sanity, or if the ghost catches you
+**Built today (placeholder rules):** look at an item and press `E`: the nail in the kitchen, the attic key in the bathroom (via the library). Notes lie in six rooms and tell the folklore rules; press `E` to read, click or `E` to put them down (game time stops while you read). Then enter the attic holding the iron nail (a placeholder ending until the pontianak finale). Darkness and the ghost drain your sanity. At 0 sanity, or if the ghost catches you
 while it hunts, you lose. The exact rules are in [ARCHITECTURE.md](ARCHITECTURE.md) section 4.
 
 ## 4. What is playable today
@@ -38,7 +40,7 @@ attic) with walls you cannot pass and two doors that stay shut. Crossing a doorw
 in the status line. It is dark and foggy on purpose: your phone light (`F`) is the main light, with a few
 flickering candles and faint moonlight. Look for faceless portraits, bookshelves, moonlit windows and a slipped chandelier.
 
-Not built yet: `E` to pick up and read notes (task 9), the prologue, the real ghosts and the finale. To try the locked doors quickly, add `?items=all` to the
+Not built yet: the styled phone HUD and handwriting font, the prologue, the real ghosts and the finale. To try the locked doors quickly, add `?items=all` to the
 address; you then start holding every item and the doors open as you walk up to them (the attic then ends the run at once, because it is the placeholder win).
 If the house is too dark or too bright on your screen, add `?light=1.5` (brighter) or `?light=0.7`
 (darker) to the address.

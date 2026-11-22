@@ -1,6 +1,6 @@
 # Architecture
 
-Status: matches the code as of v19 (2026-11-22). Parts that are not built are marked **Planned**.
+Status: matches the code as of v21 (2026-11-22). Parts that are not built are marked **Planned**.
 
 **Note (v11):** the spec was rewritten for the approved new design (see
 [design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built
@@ -37,15 +37,18 @@ ESLint enforces this: `src/game/**` may not import `three` or use `window`, `doc
 | `src/game/sanity.ts` | Sanity drain and restore per second, clamped to 0..100 | Yes |
 | `src/game/battery.ts` | Phone battery: drain 0.8/s while the light is on, recharge 0.5/s while off, clamp 0..100, refuse the light after 0 until 15 | Yes |
 | `src/game/ghost.ts` | Ghost state machine: wander, stalk, hunt | Yes |
-| `src/game/game.ts` | `GameState`, `move`, `pickUp`, `toggleLight`, `tick` with a `TickInput`, `withAllItems`, win and lose rules | Yes |
+| `src/game/game.ts` | `GameState`, `move`, `pickUp`, `readNote`, `toggleLight`, `tick` with a `TickInput`, `withAllItems`, win and lose rules | Yes |
 | `src/game/layout.ts` | Floor plan (room rectangles, doorways), `roomAt`, collision (`isWalkable`, `resolveMovement`), which doorways are open for the items held. Pure, no Three.js | Yes |
 | `src/render/scene.ts` | Renderer, scene, camera, exponential fog, dim ambient light, resize | Yes |
 | `src/render/lights.ts` | Scarce light: phone light (spot light on the camera, switched by the game state; `F`), `hasCandle(room)` for the game, flickering candles in four rooms, faint cool moonlight in four rooms. `?light=1.5` scales all light for tuning | Yes |
 | `src/render/manor.ts` | The manor as procedural meshes: rooms of different heights, textures drawn on a canvas, faceless portraits, bookshelves, windows, chandeliers, beams, locked doors | Yes |
 | `src/render/controls.ts` | Pointer-lock mouse look and WASD. Every move is passed through a constrain function (walls, locked doors) | Yes |
-| `src/render/items.ts` | Temporary item blocks on the floor and the walk-over test (task 9 replaces it) | Yes |
+| `src/game/notes.ts` | The six handwritten notes (text, room), `notesInRoom` | Yes |
+| `src/game/interact.ts` | Where items and notes lie, which targets `E` can use in a room (items, notes, locked doors), choosing the target by reach and view cone, prompt and locked-door texts. Pure | Yes |
+| `src/render/items.ts` | Item sprites (gadget icons from `public/art/`, keys drawn in code) and note pages in the rooms | Yes |
+| `src/ui/notes.ts`, `src/ui/prompt.ts` | Plain paper overlay for a note; prompt line and message line | Yes |
 | `src/ui/screens.ts`, `src/ui/status.ts` | Plain title, pause, lose and win screens; the one-line text status | Yes |
-| `src/main.ts` | Entry point and frame loop. Holds the `GameState`; crossing a doorway calls `move`; picks up items by walking over them; calls `tick` only while a run is going and the mouse is captured; shows the screens; restart builds a new run | Yes |
+| `src/main.ts` | Entry point and frame loop. Holds the `GameState`; crossing a doorway calls `move`; `E` picks up, reads or tries a door through `interact.ts`; calls `tick` only while a run is going and the mouse is captured; shows the screens; restart builds a new run | Yes |
 | `src/audio/` | Synthesized ambience, footsteps, ghost drone | Planned (task 14) |
 | `src/ui/` (rest) | Phone HUD, handwritten notes, menus | Planned (tasks 9, 12, 19, 20) |
 
@@ -202,7 +205,7 @@ flowchart LR
 
 - Only the walls and doors stop the player. Furniture and portraits are decoration and have no
   collision yet, so they are kept shallow and against the walls.
-- Items are picked up by walking over small blocks (temporary, v19); `E` pickup, sprites and notes come in task 9. `?skip=1` skips the title and `?items=all` starts with every item, as testing aids. `?room=`, `?yaw=`, `?pitch=` and `?clean=1` start in a
+- Items and notes are used with `E` (v21). The sprites are not lit and are dimmed by hand; positions were chosen by calculation and checked in a few headless screenshots, and props have no collision, so a sprite may overlap a prop. `?skip=1` skips the title and `?items=all` starts with every item, as testing aids. `?room=`, `?yaw=`, `?pitch=` and `?clean=1` start in a
   chosen room and view without text, which is how each room is checked with a headless screenshot.
 - Light levels were set from calculation and one headless screenshot, not tuned on a real display.
   If it is too dark or too bright, use `?light=` and tell the maintainer the value that looks right.

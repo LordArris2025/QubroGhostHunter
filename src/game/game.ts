@@ -10,6 +10,7 @@ import {
   type ItemId,
   type RoomId,
 } from './manor';
+import { NOTES, type NoteId } from './notes';
 import type { Rng } from './rng';
 import { MAX_SANITY, stepSanity } from './sanity';
 
@@ -22,6 +23,8 @@ export interface GameState {
   /** Empty bottles left. A bottle is used up only by a capture (R4.5). */
   readonly bottles: number;
   readonly roomItems: Readonly<Record<RoomId, readonly ItemId[]>>;
+  /** Notes the player has read, in order, without duplicates (R4.6). */
+  readonly notesRead: readonly NoteId[];
   readonly sanity: number;
   /** Phone battery, 0..100 (R5.5). */
   readonly battery: number;
@@ -45,6 +48,7 @@ export function createGame(): GameState {
     inventory: EMPTY_INVENTORY,
     bottles: START_BOTTLES,
     roomItems: INITIAL_ROOM_ITEMS,
+    notesRead: [],
     sanity: MAX_SANITY,
     ...START_PHONE,
     ghost: createGhost(GHOST_START_ROOM),
@@ -110,6 +114,17 @@ export function pickUp(state: GameState, item: ItemId): GameState {
 
 function phoneOf(state: GameState): PhoneState {
   return { battery: state.battery, lightOn: state.lightOn, exhausted: state.exhausted };
+}
+
+/**
+ * Records that the player read a note. The note must lie in the player's room. Reading it again, or
+ * a note from another room, returns the same state (the screen can still show it again).
+ */
+export function readNote(state: GameState, note: NoteId): GameState {
+  if (state.status !== 'playing') return state;
+  if (NOTES[note].room !== state.room) return state;
+  if (state.notesRead.includes(note)) return state;
+  return { ...state, notesRead: [...state.notesRead, note] };
 }
 
 /** Switches the phone light (F). A refused switch-on returns the same state (R5.4). */

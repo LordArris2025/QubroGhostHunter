@@ -75,8 +75,8 @@ export function createScreens(parent: HTMLElement, handlers: ScreenHandlers): Sc
           text('h1', 'Qubro Ghost Hunter', title),
           text(
             'p',
-            'A haunted manor, the dark, and a phone with a battery. WASD move, mouse look, F phone light, Esc pause. ' +
-              'For now: take the nail from the kitchen, the attic key from the bathroom, and enter the attic.',
+            'A haunted manor, the dark, and a phone with a battery. WASD move, mouse look, F phone light, E use, Esc pause. ' +
+              'For now: pick up the nail in the kitchen and the attic key in the bathroom, then enter the attic.',
             small,
           ),
           button('Start', handlers.onStart),
@@ -84,7 +84,7 @@ export function createScreens(parent: HTMLElement, handlers: ScreenHandlers): Sc
       } else if (name === 'paused') {
         root.append(
           text('p', 'Paused. Click to continue.', 'color:#cfd8dc;'),
-          text('p', 'WASD move · mouse look · F phone light · Esc pause', small),
+          text('p', 'WASD move · mouse look · F phone light · E use · Esc pause', small),
         );
       } else if (name === 'lost') {
         root.append(

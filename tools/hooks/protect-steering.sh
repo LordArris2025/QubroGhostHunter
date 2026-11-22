@@ -9,6 +9,11 @@
 # owner/ is in .gitignore, so the unlock file never reaches GitHub. Agents must never create it.
 
 input=$(cat)
+# Proof that Kiro really calls this script: one line per call, outside the repository.
+# Kiro's own log has no hook-run lines, so this file is the evidence. Set STEERING_GUARD_LOG to move it.
+log="${STEERING_GUARD_LOG:-${TMPDIR:-/tmp}/qubro-protect-steering.log}"
+name=$(printf '%s' "$input" | sed -n 's/.*"tool_name" *: *"\([^"]*\)".*/\1/p' | head -n 1)
+printf '%s called tool=%s bytes=%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${name:-unknown}" "${#input}" >> "$log" 2>/dev/null
 case "$input" in
   *.kiro/steering/*) ;;
   *) exit 0 ;;

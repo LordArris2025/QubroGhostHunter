@@ -4,7 +4,7 @@ Write-up for the Kiroween 2026 submission form. It follows the questions in the 
 what was used and what was not. Update it after every change (the per-task record is in
 [kiro-log.md](kiro-log.md)).
 
-Status: v19, 2026-11-22.
+Status: v21, 2026-11-22.
 
 ## Which Kiro apps
 
@@ -57,7 +57,7 @@ Four hooks in `.kiro/hooks/`, created with Kiro's hook tool:
 
 | Hook | Trigger | What it does |
 |---|---|---|
-| `protect-steering` | PreToolUse on file-writing tools and shell commands | Blocks (exit code 2) any call that targets `.kiro/steering/` and tells the agent to ask the owner in the chat; the owner unlocks with `touch owner/steering-unlock` (15 minutes). Script: `tools/hooks/protect-steering.sh`, tests: `tools/hooks/test-protect-steering.sh` |
+| `protect-steering` | PreToolUse on file-writing tools (`write` tag) and shell commands (`shell` tag), two hook entries (v20) | Blocks (exit code 2) any call that targets `.kiro/steering/` and tells the agent to ask the owner in the chat; the owner unlocks with `touch owner/steering-unlock` (15 minutes). Script: `tools/hooks/protect-steering.sh`, tests: `tools/hooks/test-protect-steering.sh` |
 | `post-task-checks` | PostTaskExec | Runs typecheck, lint and tests after a task |
 | `post-task-docs` | PostTaskExec (agent) | Reminds the agent of the Definition of done: new whole version, changelog, all affected documents |
 | `test-game-logic-on-save` | PostFileSave on `src/game/*.ts` | Runs the tests when game logic is saved |
@@ -92,6 +92,8 @@ Honest status (v11 to v13, the first session after the hooks were added):
   Result: `protect-steering` is not working live in this build. Do not claim it as a working guard.
 - Task 7 (v16): no hook can be shown to have fired. The Kiro IDE log has no hook line apart from the load at session start. `post-task-checks` and `post-task-docs` trigger on a spec task run from Kiro's task view, and task 7 was done through chat, so they most likely did not apply; the agent ran typecheck, lint, tests and the Definition of done by hand. `test-game-logic-on-save` (PostFileSave on `src/game/*.ts`): the game files were edited by shell scripts (Python), not by the file tool, and no test run by a hook appears in the log. `protect-steering` did not block (see the v15 test above). Result: all four hooks are unproven in a live session.
 - Task 8 (v19): no hook can be shown to have fired. After `hooks.reload.loaded {"read":4,"registered":4}` at the start of the session (16:39), the Kiro IDE log has policy lines for every tool call and no line that mentions a hook, a block, PostFileSave or PostTaskExec. `protect-steering`: no steering file was touched, so there was nothing to block; its live failure from v15 is still open. `post-task-checks` and `post-task-docs`: task 8 was done in chat, not from the task view, so they most likely did not apply; the agent ran typecheck, lint, tests, build and the Definition of done by hand. `test-game-logic-on-save`: files in `src/game/` were written with the file tool and a Python script; the log shows the writes as allowed but no test run started by a hook.
+- **v20, hook investigation (owner approved trying a fix):** the guard script was changed to append one line per call to `$TMPDIR/qubro-protect-steering.log` (outside the repository). In the v19 session, with the hooks loaded at 16:39 (`registered: 4`), a `fs_write` to `/tmp`, an `fs_write` and a `str_replace` on a workspace file all left no line, so the loaded hook never called the script (the first write changed the script itself; the later ones tested the new script). A temporary extra hook file was picked up with a Kiro log warning ("Hook has no matcher and will run on every tool call") but, as the log says, "hooks load at session start", so it could not be tested in the same session; it was deleted. Kiro's log has no hook-run lines at all. Docs read in v20 (kiro.dev/docs/hooks/types): the Pre Tool Use matcher is a tool ID, a category tag (`read`, `write`, `shell`, `web`, `spec`), `@mcp`-style source selectors, or a regex; the JSON file also accepts `*` and `?` wildcards. Our v15 matcher was `^(fs_write|str_replace|...|run_command)$`. The most likely cause is that this was not interpreted as intended (for example as a wildcard pattern, or the IDE's tool IDs differ from the policy-log names), but this is not proven. v20 uses the plain tags `write` and `shell`. **Live result pending:** it needs a new session; then one harmless write plus a look at the log file settles it. If the log still has no line, the IDE does not run PreToolUse command hooks for this agent, and the guard must be described as not working.
+- Task 9 (v21): same picture as task 8. No hook line in the Kiro IDE log after the session-start load, and `$TMPDIR/qubro-protect-steering.log` was not created. The hooks were loaded once at session start (16:39); the v20 hook file and matcher are not active in this session, so `protect-steering` v20 is still untested live. `post-task-checks`, `post-task-docs`: not triggered (task done in chat). `test-game-logic-on-save`: no evidence.
 - `post-task-checks` and `post-task-docs`: did not fire. They trigger on a spec task run, and v11 rewrote the
   spec without running a spec task. The agent ran the same checks and the Definition of done by hand.
 - `test-game-logic-on-save`: did not fire. No file in `src/game/` was saved in v11.
@@ -166,5 +168,5 @@ update this section if PBT finds a real bug later.
 
 ## Gaps to close before submitting
 
-- `protect-steering` failed its live test in v15 (not blocked, no log line). Find out why (the owner decides about changing the hook), re-test, record the hooks firing during tasks 7 and 8, and run the `docs-keeper` agent.
+- `protect-steering` failed its live test in v15 (not blocked, no log line). v20 rebuilt it; live re-test in a new session is pending (see the v20 note above). Then record the hooks firing during tasks 7 and 8, and run the `docs-keeper` agent.
 - Do not describe features that were not used.
