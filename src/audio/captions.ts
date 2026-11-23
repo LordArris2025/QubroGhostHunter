@@ -20,6 +20,12 @@ export const CUE_IDS = [
   'upstairs',
   'chain',
   'spiders',
+  'crawl',
+  'tongue',
+  'lunge',
+  'repel',
+  'zap',
+  'capture',
 ] as const;
 export type CueId = (typeof CUE_IDS)[number];
 
@@ -44,4 +50,10 @@ export const CAPTIONS: Readonly<Partial<Record<CueId, string>>> = {
   upstairs: '[slow footsteps cross the floor upstairs]',
   chain: '[the chandelier chain creaks as it swings]',
   spiders: '[many small legs scuttle over the walls]',
+  crawl: '[nails scrape across the ceiling above you]',
+  tongue: '[a long wet hiss from under the chandelier]',
+  lunge: '[she screams and rushes at you]',
+  repel: '[she shrieks and pulls back from the light]',
+  zap: '[electric crackle]',
+  capture: '[a long sigh, then silence. She is in the bottle]',
 };

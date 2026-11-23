@@ -40,7 +40,8 @@ import {
   roundTable,
 } from './hall-furniture';
 import { ceilingTexture, floorTexture, moteTexture, notebookTexture, shaftTexture, wallpaperTexture } from './hall-textures';
-import { rottenWoodTexture } from './outside-textures';
+import { helpTexture, rottenWoodTexture } from './outside-textures';
+import { HAND_LAYER } from './hands';
 import { createSpiders } from './spiders';
 /**
  * Phase 2 (v26): the hall inside the manor. Dark: no lamp, no candle burns. The flashlight is the
@@ -61,6 +62,8 @@ export interface HallView {
   readonly notebookHovered: boolean;
   /** Hides the notebook once it has been picked up. */
   setNotebookTaken(taken: boolean): void;
+  /** True while the ray points at the floating help button within reach (v30: the button is in the hall too). */
+  readonly helpHovered: boolean;
 }
 
 export function createHall(camera: PerspectiveCamera): HallView {
@@ -341,6 +344,14 @@ export function createHall(camera: PerspectiveCamera): HallView {
   );
   rayMesh.visible = false;
   group.add(rayMesh);
+  // ----- the floating help button (v30), as outside: it floats at the player's right and follows -----
+  const helpMaterial = new MeshBasicMaterial({ map: helpTexture(), transparent: true, fog: false, depthWrite: false });
+  const helpButton = new Mesh(new PlaneGeometry(0.2, 0.2), helpMaterial);
+  helpButton.layers.set(HAND_LAYER); // drawn over the world, like the hands
+  helpButton.position.set(0.62, 1.5, -1.95);
+  group.add(helpButton);
+  const helpTarget = new Vector3();
+  let helpHover = false;
   const raycaster = new Raycaster();
   const aim = new Vector2(0, 0);
   const rayOrigin = new Vector3();
@@ -385,28 +396,40 @@ export function createHall(camera: PerspectiveCamera): HallView {
       if (pointerOn) {
         camera.updateMatrixWorld();
         raycaster.setFromCamera(aim, camera);
+        const helpHit = raycaster.intersectObject(helpButton)[0];
+        helpHover = helpHit !== undefined && helpHit.distance <= 3;
         const bookHit = taken ? undefined : raycaster.intersectObject(notebook, true)[0];
         hovered = bookHit !== undefined && bookHit.distance <= 2.4;
         const wallHit = raycaster.intersectObjects(solids, true)[0];
-        const end = hovered && bookHit ? bookHit.point : wallHit ? wallHit.point : raycaster.ray.origin.clone().addScaledVector(raycaster.ray.direction, 12);
+        const end = helpHover && helpHit ? helpHit.point : hovered && bookHit ? bookHit.point : wallHit ? wallHit.point : raycaster.ray.origin.clone().addScaledVector(raycaster.ray.direction, 12);
         const dir = end.clone().sub(rayOrigin);
         const length = dir.length();
         rayMesh.visible = length > 0.01;
         rayMesh.position.copy(rayOrigin).addScaledVector(dir, 0.5);
-        rayMesh.scale.set(hovered ? 2.2 : 1, length, hovered ? 2.2 : 1);
+        const any = hovered || helpHover;
+        rayMesh.scale.set(any ? 2.2 : 1, length, any ? 2.2 : 1);
         rayMesh.quaternion.setFromUnitVectors(up, dir.normalize());
-        (rayMesh.material as MeshBasicMaterial).opacity = hovered ? 0.95 : 0.4;
+        (rayMesh.material as MeshBasicMaterial).opacity = any ? 0.95 : 0.4;
       } else {
         hovered = false;
+        helpHover = false;
         rayMesh.visible = false;
       }
       cover.emissive.setHex(hovered ? 0x2a1c0c : 0x000000);
+      helpTarget.set(px + 0.62, 1.5 + (calm ? 0 : Math.sin(time * 1.3) * 0.025), pz - 0.75);
+      helpButton.position.lerp(helpTarget, Math.min(1, dt * 2.5));
+      helpButton.lookAt(camera.position);
+      helpButton.scale.setScalar(helpHover ? 1.15 : 1);
+      helpMaterial.color.setHex(helpHover ? 0xffffff : 0xb9d3e0);
     },
     setRayOrigin(origin) {
       rayOrigin.copy(origin);
     },
     setPointerEnabled(on) {
       pointerOn = on;
+    },
+    get helpHovered() {
+      return helpHover;
     },
     get notebookHovered() {
       return hovered;

@@ -1,7 +1,6 @@
 # User guide
 
-For judges and players. Status: describes the build as of v24 (2026-11-23). v22 is phase 1: the walk outside the manor. The interior game of v19 to v21 is not loaded; its notes at the end of this page are history. v19 (task 8) added the game flow: title, pause, lose and win screens, restart, the phone battery, a text status and walk-over pickup. Features that are not
-built yet are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
+For judges and players. Status: describes the build as of v30 (2026-11-23). v22 is phase 1: the walk outside the manor. v26–v29 is phase 2a: the dark hall with furniture, portraits, chandelier and spiders. v30 adds the first ghost: the pontianak attacks in the hall. The interior game of v19 to v21 is not loaded; its notes at the end of this page are history. Features that are not built yet are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
 1. Open the live game from [JUDGES.md](../JUDGES.md) in desktop Chrome, Edge or Firefox. No login, no install. Put on headphones.
@@ -16,26 +15,41 @@ built yet are marked **Planned**; the honest status of the whole project is in [
 | Mouse | Look around |
 | `W A S D` | Walk |
 | `F` | Flashlight on or off (right hand) |
+| `1 2 3` | Flashlight power: 1 lamp, 2 brighter and wider, 3 bright light. 2 stops a lunge at you; 3 also drives her back from the tongue. |
+| `Q` | Electric: captures a weak ghost in the beam into a bottle. A strong ghost shrugs it off. Or right click |
 | `R` | Ray pointer on or off (from the flashlight tip); aim it at the glowing ? sign and click for help |
 | `H` | Help |
-| `E` | Push the front door (near it) |
+| `E` | Pick up the notebook in the hall (phase 2 only) |
+| `P` | Performance panel on or off: FPS, CPU and GPU |
 | `M` | Sound on or off |
 | `Esc` | Pause (releases the mouse; the walk and its sounds stop) |
 ## 3. Goal
-Phase 1 has no enemy and no way to lose. The goal is to reach the door, feel the place, and push it open. The inside of the manor, the ghosts as threats, the gadgets and the real goal are phase 2, designed by the owner.
+Phase 1 (outside): reach the front door and push it open. No enemy, no way to lose.
+
+Phase 2 (the hall): the pontianak wakes 10 to 20 seconds after you come in. Keep your light on her until she is weak (the glass of the light starts to glow), then press `Q` to capture her in a bottle and win. If your sanity reaches 0 from the dark and her nearness, or if she reaches you with her tongue or lunge, you lose. The scanner on your left hand shows how near a ghost is (the signal bar and red blips rise), and her cry is inverted: a faint cry means she is very close, a loud cry means she is far. Use power 2 or 3 light to stop her lunge.
 ## 4. What is playable today
-A walk of about 30 to 60 seconds (66 metres at walking pace; the length is not tuned yet) in a graveyard lane at night: fog, a full moon, iron fences, leaning gravestones, kemboja and banana trees, an
-iron gate with one leaf open, red eyes in the bushes, fog blown across the lane, and a ruined gothic manor: broken windows, boards and hanging shutters, holes in the roof, no light inside, the front door shut. You
-hear wind, insects, an owl, a far dog that stops barking at once, a very faint cry, the gate creaking, a small giggle by the door, running feet and then silence. A caption at the bottom
-says what you hear, for players who cannot hear it. Address switches, for looking and screenshots:
+Two phases:
+
+**Phase 1:** a walk of about 30 to 60 seconds in a graveyard lane at night: fog, a full moon, iron fences, leaning gravestones, kemboja and banana trees, an iron gate with one leaf open, red eyes in the bushes, fog blown across the lane, and a ruined gothic manor (broken windows, boards and hanging shutters, holes in the roof, no light inside, the front door shut). You hear wind, insects, an owl, a far dog that stops at once, a very faint cry, the gate creaking, a small giggle by the door, running feet and then silence. A caption at the bottom says what you hear.
+
+**Phase 2:** after the door, you enter the dark hall of the manor. Only the flashlight lights it, with thin moonlight through cracks in the boarded windows. Peeling damp wallpaper, old furniture under dirty dust-sheets with moth holes, broken furniture (smashed glass cabinet, leaning grandfather clock, chair on its side), cracked plaster and floorboards, creepy portraits in tarnished frames, and a hanging iron and brass chandelier swinging in a draught. Cobwebs, dust floating in the light, spiders crawling and on threads, 44 red-eyed spiders down from the ceiling, a staircase into black, boarded doorways. Sounds: footsteps on wood, floorboard creaks, chandelier creaking, house groaning, slow footsteps upstairs, many legs scuttling, the wind muffled. A notebook on the round table warns you in handwritten text: an evil lives here and you must keep your light.
+
+**The pontianak** wakes 10 to 20 seconds after you enter. She crawls on the ceiling, flies, strikes from the chandelier with a long tongue (our invention, not in folklore), and lunges at you if she is strong. Keep the light on her to weaken her (the lamp at power 1 or 2 weakens her slowly, the bright light at power 3 weakens her faster and also drives her back from the tongue or lunge). Once she is fully weak, the glass of the light glows; press `Q` to capture her in a bottle and win. If your sanity reaches 0 or she catches you, the game ends with "Try the hall again". Her cry (and laugh) are quiet when she is near and loud when she is far, so you hear in the darkness where she is.
+## 5. Address switches and testing aids
 | Switch | Effect |
 |---|---|
 | `?skip=1` | No title screen |
 | `?z=10` | Start at that place on the lane (44 is the start, 0 the gate, -17 by the door) |
 | `?yaw=90` | Start looking that way, in degrees (0 is north, towards the manor) |
-| `?clean=1` | Hide all text and the hands, no title |
-The interior game of v19 to v21 (rooms, battery, sanity, notes) is not loaded; see [ARCHITECTURE.md](ARCHITECTURE.md) section 0.
-## 5. Run it from source
+| `?hall=1` | Start inside the hall (phase 2), skipping the walk |
+| `?light=1` | Start with the flashlight on |
+| `?power=1..3` | Set flashlight power |
+| `?wake=N` | Pontianak wakes after N seconds |
+| `?show=1` | Pontianak hangs still in front of you, 4 m away (screenshots) |
+| `?auto=1` | The hall runs without a captured mouse (headless checks) |
+| `?clean=1` | Hide all text and the hands, no title (screenshots) |
+
+## 6. Run it from source
 
 Requirements: Node.js 20 or newer.
 
@@ -50,19 +64,19 @@ There is also `./run.sh`, which starts the dev server in the background and open
 Chrome (or the default browser if Chrome is not installed). Use `./run.sh --no-open` to skip the
 browser and `./run.sh stop` to stop the server.
 
-## 6. Verify the project
+## 7. Verify the project
 
 | Command | What it checks |
 |---|---|
 | `npm run typecheck` | TypeScript strict mode |
 | `npm run lint` | ESLint, including the rule that `src/game/` stays free of Three.js and the DOM |
-| `npm test` | 61 unit and property-based tests |
+| `npm test` | 134 unit and property-based tests |
 | `npm run build` | Production build into `dist/` |
 | `npm run check:submission` | Kiroween 2026 rules that a script can check (see [COMPLIANCE.md](../COMPLIANCE.md)) |
 | `bash tools/art/build.sh` | Rebuilds every file in `public/art/` from its seeded generator (byte for byte) |
 | `bash tools/hooks/test-protect-steering.sh` | The Kiro hook that guards the steering docs, with simulated input |
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 | Problem | Fix |
 |---|---|

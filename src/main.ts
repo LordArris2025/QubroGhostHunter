@@ -23,8 +23,21 @@ import {
   stepHall,
   type HallState,
 } from './game/hall';
+import {
+  createPontianak as createPontianakState,
+  cryCaption,
+  cryLoudness,
+  laughCaption,
+  pontianakSignal,
+  stepPontianak,
+  useElectric,
+  type PontianakEvent,
+  type PontianakInput,
+  type PontianakState,
+} from './game/pontianak';
 import { createFirstPersonControls } from './render/controls';
-import { createHands, HAND_LAYER } from './render/hands';
+import { createPontianak } from './render/pontianak';
+import { createHands, HAND_LAYER, TORCH_LEVELS } from './render/hands';
 import { createHall } from './render/hall';
 import { createOutside } from './render/outside';
 import { createStatsPanel } from './render/stats';
@@ -37,7 +50,8 @@ import { createPromptLine } from './ui/prompt';
 /**
  * Phase 1 (v22): the walk outside the manor, from the graveyard lane to the front door, with sound.
  * Phase 2 (v26): through the door into the dark hall (old sheeted and broken furniture, portraits,
- * the chandelier, the notebook). No ghost yet.
+ * the chandelier, the notebook).
+ * v30: 10 to 20 s after you come in, the pontianak wakes and hunts (logic in `game/pontianak.ts`).
  * The interior game of v19 to v21 is kept in `main-interior.ts` and is not loaded.
  *
  * Testing aids in the address (all optional):
@@ -46,6 +60,9 @@ import { createPromptLine } from './ui/prompt';
  *   ?yaw=90     start looking that way, in degrees (0 = north, towards the manor)
  *   ?hall=1     start inside the hall (phase 2), skipping the walk (?x= and ?z= place you in it)
  *   ?light=1    start with the flashlight on (?power=1..3 sets its power)
+ *   ?wake=2     the pontianak wakes after that many seconds in the hall (testing)
+ *   ?show=1     the pontianak hangs still in front of you, 4 m away (screenshots of her look)
+ *   ?auto=1     the hall runs without a captured mouse (for headless checks with ?clean=1)
  *   ?clean=1    hide all on-screen text and the hands, for screenshots (also skips the title)
  */
 const app = document.getElementById('app');
@@ -54,6 +71,7 @@ app.style.cssText = 'position:fixed;inset:0;background:#050507;overflow:hidden;'
 
 const params = new URLSearchParams(window.location.search);
 const clean = params.get('clean') === '1';
+const autoplay = params.get('auto') === '1';
 const startZ = Number.isFinite(Number(params.get('z'))) && params.has('z') ? Number(params.get('z')) : START_POSITION.z;
 
 const ctx = createRenderContext(app);
@@ -67,6 +85,8 @@ ctx.scene.add(world.group);
 const outsideFog = ctx.scene.fog;
 const hall = createHall(ctx.camera);
 ctx.scene.add(hall.group);
+const ghost = createPontianak();
+hall.group.add(ghost.group);
 const baseAmbient = ctx.scene.children.filter((c): c is AmbientLight => c instanceof AmbientLight);
 
 const audio = createAudioEngine();
@@ -121,6 +141,40 @@ let mode: Mode = 'outside';
 let hallState: HallState = createHallState();
 let hallFade = 0;
 let hallSounds: Array<{ at: number; cue: CueId; every: number }> = [];
+let pont: PontianakState = createPontianakState(1);
+let power: 1 | 2 | 3 = 1;
+let nextCry = 0;
+let laughNext = true;
+let nextCrawl = 0;
+let hallOver = false;
+// The end of a run in the hall: captured (won) or lost. Plain screen, the phone's cold voice.
+const endCard = document.createElement('div');
+endCard.style.cssText =
+  'position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;' +
+  'text-align:center;background:rgba(0,0,0,0.88);color:#cfd8dc;font:16px system-ui,sans-serif;';
+app.appendChild(endCard);
+function showEnd(won: boolean, why: string): void {
+  hallOver = true;
+  document.exitPointerLock();
+  endCard.replaceChildren();
+  const h = document.createElement('h1');
+  h.textContent = won ? 'The pontianak is in the bottle' : 'The hall takes you';
+  h.style.cssText = `font:600 34px Georgia,serif;letter-spacing:0.06em;margin:0;color:${won ? '#e8eef5' : '#ff6a6a'};`;
+  const p = document.createElement('p');
+  p.textContent = why;
+  p.style.cssText = 'max-width:34em;line-height:1.55;color:#9fb4bd;margin:0;';
+  const again = document.createElement('button');
+  again.textContent = 'Try the hall again';
+  again.style.cssText = 'font:16px system-ui,sans-serif;padding:10px 30px;color:#cfd8dc;background:#0b1424;border:1px solid #6f8fa8;border-radius:8px;cursor:pointer;';
+  again.addEventListener('click', () => {
+    endCard.style.display = 'none';
+    enterHall();
+    hallFade = 0;
+    controls.lock();
+  });
+  endCard.append(h, p, again);
+  endCard.style.display = 'flex';
+}
 if (clean) {
   prompt.hide();
   hands.setVisible(false);
@@ -171,6 +225,16 @@ function enterHall(): void {
   world.setPointerEnabled(false);
   hall.enter(ctx.scene);
   hall.setNotebookTaken(false);
+  pont = createPontianakState(1 + Math.floor(Math.random() * 1e6));
+  if (params.has('wake')) pont = { ...pont, wakeAt: Math.max(0, Number(params.get('wake')) || 0) };
+  if (params.get('show') === '1') {
+    const at = { x: 0, y: 1.9, z: HALL_START.z - 2.6 };
+    pont = { ...pont, phase: 'weak', phaseTime: -1e9, pos: at, target: at, wakeAt: 0 };
+  }
+  nextCry = 0;
+  nextCrawl = 0;
+  hallOver = false;
+  endCard.style.display = 'none';
   for (const a of baseAmbient) a.intensity = 0.01;
   ctx.camera.position.set(HALL_START.x, EYE_HEIGHT, HALL_START.z);
   controls.setLook(0, 0);
@@ -212,6 +276,7 @@ function startRun(): void {
   world.setDoorEyes(0);
   hands.setLight(false);
   hands.setPower(1);
+  power = 1;
   help.hide();
   place();
   started = true;
@@ -224,7 +289,7 @@ const screens = createPhase1Screens(app, { onStart: startRun, onRestart: startRu
 function wantedScreen(): Phase1Screen | null {
   if (!started) return 'title';
   if (help.isOpen || note.isOpen) return null;
-  if (mode === 'hall') return !controls.isLocked && !clean ? 'paused' : null;
+  if (mode === 'hall') return !controls.isLocked && !clean && !autoplay && !hallOver ? 'paused' : null;
   if (!controls.isLocked && !walk.finished) return clean ? null : 'paused';
   return null;
 }
@@ -317,10 +382,16 @@ function closeHelp(): void {
 window.addEventListener('mousedown', (e) => {
   if (e.button !== 0 || !started || !controls.isLocked) return;
   if (mode === 'hall') {
-    if (hall.notebookHovered) openNotebook();
+    if (hall.helpHovered) openHelp();
+    else if (hall.notebookHovered) openNotebook();
   } else if (!walk.finished && world.helpHovered) openHelp();
 });
 
+// Right click: the electric button, like Q.
+window.addEventListener('contextmenu', (e) => e.preventDefault());
+window.addEventListener('mousedown', (e) => {
+  if (e.button === 2 && started && (controls.isLocked || autoplay) && mode === 'hall') electric();
+});
 window.addEventListener('keydown', (e) => {
   if (e.repeat || !started) return;
   if (e.code === 'KeyH') {
@@ -336,19 +407,22 @@ window.addEventListener('keydown', (e) => {
     prompt.say(audio.toggleMute() ? 'Sound off.' : 'Sound on.', 1800);
     return;
   }
-  if (!controls.isLocked || (mode === 'outside' && walk.finished)) return;
+  if ((!controls.isLocked && !autoplay) || (mode === 'outside' && walk.finished)) return;
   if (e.code === 'KeyR') {
     rayOn = !rayOn;
     prompt.say(rayOn ? 'Ray pointer on.' : 'Ray pointer off.', 1500);
   } else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
     const lvl = Number(e.code.slice(5)) as 1 | 2 | 3;
     hands.setPower(lvl);
+    power = lvl;
     if (!phoneOn) {
       phoneOn = true;
       hands.setLight(true);
     }
     audio.play('click');
     prompt.say(`Flashlight power ${lvl}.`, 1500);
+  } else if (e.code === 'KeyQ') {
+    if (mode === 'hall') electric();
   } else if (e.code === 'KeyF') {
     phoneOn = !phoneOn;
     hands.setLight(phoneOn);
@@ -369,7 +443,10 @@ if (params.get('hall') === '1') {
   if (params.has('z')) ctx.camera.position.z = startZ;
   controls.setLook(Number(params.get('yaw')) || 0, Number(params.get('pitch')) || 0);
 }
-if (params.has('power')) hands.setPower((Math.min(3, Math.max(1, Number(params.get('power')) || 1)) as 1 | 2 | 3));
+if (params.has('power')) {
+  power = Math.min(3, Math.max(1, Number(params.get('power')) || 1)) as 1 | 2 | 3;
+  hands.setPower(power);
+}
 if (params.get('light') === '1') {
   phoneOn = true;
   hands.setLight(true);
@@ -452,15 +529,17 @@ let hallLastX = HALL_START.x;
 let hallLastZ = HALL_START.z;
 /** One frame inside the hall. */
 function hallFrame(dt: number): void {
-  const playing = started && controls.isLocked && !help.isOpen && !note.isOpen;
+  const playing = started && (controls.isLocked || autoplay) && !help.isOpen && !note.isOpen;
   const p = { x: ctx.camera.position.x, z: ctx.camera.position.z };
   hall.setPointerEnabled(playing && rayOn);
   const showHud = !clean && started;
   dot.style.display = showHud && controls.isLocked ? 'block' : 'none';
   objective.style.display = showHud ? 'block' : 'none';
   let walking = 0;
-  if (playing) {
+  const live = playing && !hallOver;
+  if (live) {
     hallState = stepHall(hallState, dt);
+    pontianakFrame(dt, p);
     const moved = Math.hypot(p.x - hallLastX, p.z - hallLastZ);
     walking = dt > 0 && moved / dt > 0.3 ? 1 : 0;
     stepDistance += moved;
@@ -483,12 +562,119 @@ function hallFrame(dt: number): void {
   hallLastZ = p.z;
   if (hallFade > 0) hallFade = Math.max(0, hallFade - dt / 2.5);
   blackout.style.opacity = String(hallFade);
-  hands.update(dt, walking, hallSignal(hallState, p));
+  hands.update(dt, walking, Math.max(hallSignal(hallState, p), pontianakSignal(pont, p)));
   ctx.camera.updateMatrixWorld();
+  ghost.update(dt, pont, ctx.camera.position, !!reducedMotion);
   hall.setRayOrigin(hands.lensWorldPosition(lens));
   hall.update(dt, p.x, p.z);
   refreshScreen();
   renderFrame();
+}
+const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const toHer = new Vector3();
+const forward = new Vector3();
+const headPos = new Vector3();
+/** What the logic needs this frame: where you stand, the power, and whether the beam is on her. */
+function pontInput(p: { x: number; z: number }): PontianakInput {
+  let lit = false;
+  if (phoneOn && pont.phase !== 'asleep') {
+    ghost.headPosition(headPos);
+    toHer.copy(headPos).sub(ctx.camera.position);
+    const d = toHer.length();
+    ctx.camera.getWorldDirection(forward);
+    const lvl = TORCH_LEVELS[power - 1];
+    lit = d < lvl.distance && forward.angleTo(toHer) < lvl.angle * 0.85 + Math.min(0.25, 0.5 / Math.max(d, 0.5));
+  }
+  return { player: p, power: phoneOn ? power : 0, lit };
+}
+function sanityText(): string {
+  if (pont.phase === 'asleep') return 'Be careful in the hall. Keep the light with you · H: help';
+  const weak = Math.round(pont.weakness * 100);
+  return `Sanity ${Math.round(pont.sanity)} · She is weakened ${weak}%${pont.phase === 'weak' ? ' · Q: electric NOW' : ''} · H: help`;
+}
+function onGhost(ev: PontianakEvent): void {
+  switch (ev) {
+    case 'wake':
+      cue('crawl');
+      nextCry = pont.time + 1.5; // she laughs soon after she wakes
+      prompt.say('Something moves on the ceiling. Find her with the light.', 3500);
+      break;
+    case 'tongueHit':
+      prompt.say('The tongue lashes across you. Your sanity drops.', 3000);
+      break;
+    case 'lunge':
+      cue('lunge');
+      break;
+    case 'repelled':
+      cue('repel');
+      break;
+    case 'weak':
+      prompt.say('She hangs weak in the air. Keep the light on her and press Q (electric)!', 4000);
+      break;
+    case 'recovered':
+      prompt.say('She is strong again.', 2000);
+      break;
+    case 'caught':
+      showEnd(false, 'She reached you. Next time, use power 2 or 3 when she rushes at you.');
+      break;
+    case 'sanityOut':
+      showEnd(false, 'Your sanity is gone. Keep the light on, and keep away from her.');
+      break;
+    default:
+      break;
+  }
+}
+let lastPhase = pont.phase;
+function pontianakFrame(dt: number, p: { x: number; z: number }): void {
+  const r = stepPontianak(pont, dt, pontInput(p));
+  pont = r.state;
+  for (const ev of r.events) onGhost(ev);
+  if (pont.phase === 'tongue' && lastPhase !== 'tongue') cue('tongue');
+  lastPhase = pont.phase;
+  if (pont.phase !== 'asleep' && pont.outcome === 'playing') {
+    // Her cry, inverted: faint when near, loud when far. The caption tells which, for deaf players.
+    if (pont.time >= nextCry) {
+      nextCry = pont.time + 7 + Math.random() * 4;
+      ctx.camera.getWorldDirection(forward);
+      const side = forward.x * (pont.pos.z - p.z) - forward.z * (pont.pos.x - p.x);
+      const pan = Math.max(-1, Math.min(1, -side / 4));
+      // She takes turns: the shrill laugh (mengilai), then the cry.
+      if (laughNext) {
+        audio.pontianakLaugh(cryLoudness(pont, p), pan);
+        prompt.say(laughCaption(pont, p), 3500);
+      } else {
+        audio.pontianakCry(cryLoudness(pont, p), pan);
+        prompt.say(cryCaption(pont, p), 3500);
+      }
+      laughNext = !laughNext;
+    }
+    if (pont.phase === 'crawl' && pont.time >= nextCrawl) {
+      nextCrawl = pont.time + 5;
+      cue('crawl');
+    }
+  }
+  objective.textContent = sanityText();
+}
+/** The electric button: captures her if she is weak and in the beam. */
+function electric(): void {
+  if (hallOver || !phoneOn) {
+    if (!phoneOn) prompt.say('The flashlight is off. Press F first.', 1800);
+    return;
+  }
+  const p = { x: ctx.camera.position.x, z: ctx.camera.position.z };
+  const input = pontInput(p);
+  const r = useElectric(pont, input);
+  hands.lensWorldPosition(lens);
+  ghost.headPosition(headPos);
+  ctx.camera.getWorldDirection(forward);
+  ghost.zap(lens, input.lit ? headPos : lens.clone().addScaledVector(forward, 3));
+  cue('zap');
+  if (r.result === 'captured') {
+    pont = r.state;
+    cue('capture');
+    window.setTimeout(() => showEnd(true, 'Captured with the electric light. Sealing her with the iron nail comes in a later version.'), 1600);
+  } else if (r.result === 'tooStrong') prompt.say('She is too strong. Weaken her with the light first.', 2200);
+  else if (r.result === 'missed') prompt.say('Missed. Keep the beam on her, and get closer.', 2000);
 }
 // The hall's lights must light the hands too (second pass).
 ctx.scene.traverse((o) => {

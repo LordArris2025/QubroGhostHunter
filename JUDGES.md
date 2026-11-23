@@ -9,7 +9,13 @@
 | Rule-by-rule evidence | [COMPLIANCE.md](COMPLIANCE.md) |
 | How Kiro was used | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) and [docs/kiro-log.md](docs/kiro-log.md) |
 
-**Phase 1 (v22):** the outside of the manor is playable: a first-person walk from a graveyard lane to the front door in 3D, with 3D hands (flashlight and ghost tracker, v23), a ray pointer and a floating help button, a ruined manor and wind-blown fog (v24), fog, a full moon, red eyes in the bushes, and synthesized sound with captions. It ends at the door; the inside is phase 2 and is not built. Not proven: how it sounds and feels (a person has to play it), and the steering hook.
+**Phase 1 (v22):** the outside of the manor is playable: a first-person walk from a graveyard lane to the front door in 3D, with 3D hands (flashlight and ghost tracker, v23), a ray pointer and a floating help button, a ruined manor and wind-blown fog (v24), fog, a full moon, red eyes in the bushes, and synthesized sound with captions. It ends at the door; the inside is phase 2.
+
+**Phase 2a (v26–v29):** the dark hall of the manor after the door. Old furniture under dust-sheets, broken furniture, creepy portraits, a swinging chandelier, red-eyed spiders on threads and crawling, a warning notebook on the round table, all with lighting and sounds. No ghost yet.
+
+**Phase 2b (v30, now built):** the pontianak attacks in the hall, 10–20 s after you enter. She crawls on the ceiling, flies, strikes from the chandelier with a long tongue (our invention), and lunges. Three flashlight uses: lamp (power 1–2) weakens her, bright light (power 3) weakens faster and drives her back, electric (`Q` or right click) captures her when weak. Inverted cry (folklore): quiet when near, loud when far, with captions. Help button in the hall. The game is won by capturing her; lost by sanity 0 or her lunge. Sounds and motion not verified by the agent.
+
+The game stops there; the other rooms and ghosts are planned for later versions. Not proven: how it sounds and feels (a person has to play it).
 
 **History (updated 2026-11-22, v22):** v1 to v21 built the interior game, now kept but not loaded. the project is early. v11 rewrote the steering docs and the spec
 (requirements R1 to R23, design, 30 tasks) for the design the owner approved on 2026-11-22; v16 (task 7) moved the pure model to the new design and v19 (task 8) added the game flow (title, pause, lose and win screens, restart, phone battery, text status) and v21 (task 9) added `E` interaction (pick up, six notes, locked-door message, prompt). The goal is still a placeholder: enter the attic holding the nail. v12 and v13 found, from the Kiro IDE log, that the steering-guard hook

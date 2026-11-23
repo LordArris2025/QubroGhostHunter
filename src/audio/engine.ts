@@ -22,6 +22,13 @@ export interface AudioEngine {
   enterHall(): void;
   /** Fades the wind and the insects to nothing: the silence before the door. */
   hush(): void;
+  /**
+   * v30: the pontianak's cry, inverted as in folklore: `loudness` 0.15 (she is right by you) to 1
+   * (far away). `pan` -1 (left) to 1 (right). Still limited by the compressor: never a jump scare.
+   */
+  pontianakCry(loudness: number, pan: number): void;
+  /** v30: her shrill, rising and falling laugh (mengilai), inverted like the cry. */
+  pontianakLaugh(loudness: number, pan: number): void;
 }
 
 const DEFAULT_VOLUME = 0.8;
@@ -268,7 +275,7 @@ export function createAudioEngine(): AudioEngine {
     });
   }
 
-  function cry(): void {
+  function cry(peak = 0.035, pan = 0.35): void {
     const c = ctx as AudioContext;
     const t = now() + 0.1;
     const o = c.createOscillator();
@@ -285,16 +292,75 @@ export function createAudioEngine(): AudioEngine {
     const lp = c.createBiquadFilter();
     lp.type = 'lowpass';
     lp.frequency.value = 1800;
-    const g = envelope(t, 0.9, 1.3, 1.3, 0.035); // very faint: in folklore, faint means near
+    const g = envelope(t, 0.9, 1.3, 1.3, peak); // very faint: in folklore, faint means near
     o.connect(lp);
     lp.connect(g);
-    out(g, 0.35, 0.9);
+    out(g, pan, 0.9);
     o.start(t);
     vib.start(t);
     o.stop(t + 3.6);
     vib.stop(t + 3.6);
   }
 
+  /**
+   * Mengilai: a long shrill woman's laugh, "hi-hi-hi-hiii", that climbs and then trails down into a
+   * thin wail. Each syllable is a breathy vowel: a pitched voice through two formant filters plus air.
+   */
+  function laugh(peak: number, pan: number): void {
+    const c = ctx as AudioContext;
+    const t0 = now() + 0.05;
+    const bus = c.createGain();
+    bus.gain.value = 1;
+    const f1 = c.createBiquadFilter();
+    f1.type = 'bandpass';
+    f1.frequency.value = 950;
+    f1.Q.value = 3;
+    const f2 = c.createBiquadFilter();
+    f2.type = 'bandpass';
+    f2.frequency.value = 2700;
+    f2.Q.value = 4;
+    const mix = c.createGain();
+    mix.gain.value = 1;
+    bus.connect(f1);
+    bus.connect(f2);
+    f1.connect(mix);
+    f2.connect(mix);
+    out(mix, pan, 0.9);
+    const n = 9 + Math.floor(rng.next() * 4);
+    let t = t0;
+    for (let i = 0; i < n; i++) {
+      const k = i / (n - 1);
+      // Up for the first half, then down; the last syllable is long, a trailing wail.
+      const pitch = 760 + 520 * Math.sin(Math.PI * Math.min(1, k * 1.3)) + rng.next() * 40;
+      const last = i === n - 1;
+      const len = last ? 1.6 : 0.11 + rng.next() * 0.04;
+      const o = c.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(pitch * 1.06, t);
+      o.frequency.exponentialRampToValueAtTime(pitch * (last ? 0.6 : 0.9), t + len);
+      const vib = c.createOscillator();
+      vib.frequency.value = 6.5;
+      const vd = c.createGain();
+      vd.gain.value = last ? 22 : 10;
+      vib.connect(vd);
+      vd.connect(o.frequency);
+      const g = envelope(t, 0.015, len * 0.35, len * 0.6, peak);
+      o.connect(g);
+      g.connect(bus);
+      o.start(t);
+      vib.start(t);
+      o.stop(t + len + 0.05);
+      vib.stop(t + len + 0.05);
+      // Breath on each "hi".
+      const air = noiseSource();
+      const ag = envelope(t, 0.01, len * 0.2, len * 0.5, peak * 0.5);
+      air.connect(ag);
+      ag.connect(bus);
+      air.start(t);
+      air.stop(t + len + 0.05);
+      t += len + 0.05 + rng.next() * 0.03;
+    }
+  }
   function creak(): void {
     const c = ctx as AudioContext;
     const t = now() + 0.02;
@@ -470,7 +536,41 @@ export function createAudioEngine(): AudioEngine {
         case 'spiders':
           for (let i = 0; i < 40; i++) burst(t + rng.next() * 1.8, 0.015, 4000, 9000, 0.01, (rng.next() - 0.5) * 1.8, 0.2);
           break;
+        case 'crawl':
+          // Fingers and nails scraping over plaster overhead.
+          for (let i = 0; i < 10; i++) burst(t + i * 0.13 + rng.next() * 0.05, 0.05, 2500, 7000, 0.016, (rng.next() - 0.5) * 0.8, 0.5);
+          break;
+        case 'tongue':
+          // A wet, drawn-out hiss, then a snap. Quiet.
+          burst(t, 1.3, 600, 2600, 0.03, 0, 0.4);
+          burst(t + 1.35, 0.08, 200, 1800, 0.06, 0, 0.3);
+          break;
+        case 'lunge':
+          burst(t, 0.7, 300, 3000, 0.05, 0, 0.3);
+          tone('sawtooth', 220, 90, t, 0.7).connect(envelope(t, 0.05, 0.2, 0.45, 0.012)).connect(master);
+          break;
+        case 'repel':
+          burst(t, 0.9, 1200, 5000, 0.035, 0, 0.7);
+          break;
+        case 'zap':
+          for (let i = 0; i < 6; i++) burst(t + i * 0.04, 0.03, 3000, 9000, 0.04, 0, 0.1);
+          tone('square', 1800, 600, t, 0.25).connect(envelope(t, 0.005, 0.05, 0.2, 0.01)).connect(master);
+          break;
+        case 'capture':
+          tone('sine', 300, 900, t, 1.4).connect(envelope(t, 0.3, 0.6, 0.6, 0.03)).connect(master);
+          burst(t + 0.2, 1.4, 500, 3000, 0.02, 0, 0.8);
+          break;
       }
+    },
+    pontianakCry(loudness, pan) {
+      if (!ctx) return;
+      const l = Math.min(1, Math.max(0.15, loudness));
+      cry(0.02 + 0.1 * l, Math.max(-1, Math.min(1, pan)));
+    },
+    pontianakLaugh(loudness, pan) {
+      if (!ctx) return;
+      const l = Math.min(1, Math.max(0.15, loudness));
+      laugh(0.006 + 0.03 * l, Math.max(-1, Math.min(1, pan)));
     },
     step(surface = 'gravel') {
       if (!ctx) return;

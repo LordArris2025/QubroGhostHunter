@@ -9,15 +9,17 @@ export interface HelpPanel {
 }
 
 const LINES: ReadonlyArray<readonly [string, string]> = [
-  ['Goal', 'Walk up the lane, through the iron gate, to the front door of the manor. Push the door open.'],
+  ['Goal', 'Walk up the lane to the front door and go in. In the hall the pontianak wakes: keep your light on her until she is weak, then press Q (electric) to capture her in a bottle. If your sanity reaches 0, or she reaches you, you lose.'],
   ['W A S D', 'Walk'],
   ['Mouse', 'Look. The dot in the middle is where you aim.'],
   ['R', 'Ray pointer on or off. It shines from the tip of the flashlight; aim it at the glowing ? sign and click to open this help.'],
-  ['F', 'Flashlight on or off (right hand). Its other mode, capture, comes in phase 2.'],
+  ['F', 'Flashlight on or off (right hand). The lamp weakens a ghost in its beam.'],
+  ['Q', 'Electric (or right click): captures a weak ghost in the beam into a bottle. A strong ghost only shrugs it off.'],
   ['P', 'Performance panel on or off: FPS, CPU (the game\'s main-thread share of each frame) and GPU (drawing time, where the browser allows measuring it).'],
-  ['1 2 3', 'Flashlight power: 1 normal, 2 brighter and wider, 3 brightest and widest.'],
+  ['1 2 3', 'Flashlight power: 1 lamp, 2 brighter and wider, 3 bright light. 2 stops her rush at you; 3 also drives her back from the tongue.'],
+  ['Cry', 'In folklore her cry is inverted: a faint cry means she is near, a loud cry means she is far. The caption says which.'],
   ['Tracker', 'Left hand. It shows how near a ghost is: the signal bar and red blips rise near eyes in the dark.'],
-  ['E', 'Push the front door when you stand near it'],
+  ['E', 'Push the front door when you stand near it; pick up the notebook in the hall'],
   ['M', 'Sound on or off. Every sound that matters also has a caption.'],
   ['H', 'This help'],
   ['Esc', 'Pause'],

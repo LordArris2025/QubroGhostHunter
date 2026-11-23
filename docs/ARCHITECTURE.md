@@ -6,19 +6,25 @@ Status: matches the code as of v24 (2026-11-22). Parts that are not built are ma
 [design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built
 today. Since v16 (task 7) the pure model follows the new design (bathroom, six new items, 3 bottles); the ghost is still one generic ghost until tasks 10 to 13. Since v19 (task 8) the game flow exists: battery, phone light, screens, restart and a text status.
 
-## 0. Phase 1 (v22): the walk outside the manor
-`index.html` loads `src/main.ts`, which is phase 1 only. The interior game (sections 3, 4 and parts of 5 below, v19 to v21) is built and
+## 0. Phase 1 and Phase 2a–2b (v22–v30)
+`index.html` loads `src/main.ts`, which loads phase 1 (outside) and phase 2a–2b (the hall with the pontianak). The interior game (sections 3, 4 and parts of 5 below, v19 to v21) is built and
 tested but not loaded; its entry is `src/main-interior.ts`.
 | Module | Responsibility |
 |---|---|
 | `src/game/outside.ts` | Pure: walkable area (lane, gate opening, yard), sliding collision, the beats (owl, dog, moon, gate, pass, door, end) in story order, opening the door, the tracker's `ghostSignal` |
-| `src/render/outside.ts`, `outside-textures.ts` | The 3D world: sky, stars, moon, fog, lane, fences, gravestones, trees, the gate, the ruined manor (v24: broken windows, boards, shutters, holes, leaning tower, dead tree), the shut door, red eyes, wind-blown fog wisps, the far figure, the floating help button and the ray. Procedural, seeded, no model or texture files |
+| `src/game/hall.ts` | Pure: walkable floor in the hall, furniture collision, the notebook, low tracker signal (no ghost) |
+| `src/game/pontianak.ts` | Pure: pontianak state machine (phases, positions, weakness, sanity), inverted cry, capture logic, no soft lock rule with properties |
+| `src/render/outside.ts`, `outside-textures.ts` | The 3D world: sky, stars, moon, fog, lane, fences, gravestones, trees, the gate, the ruined manor, the shut door, red eyes, wind-blown fog wisps, the far figure, the floating help button and the ray. Procedural, seeded, no model or texture files |
+| `src/render/hall.ts`, `hall-furniture.ts`, `hall-textures.ts` | The dark hall: 3D floor, walls, old furniture under dust-sheets, broken furniture, portraits, chandelier chain, cobwebs, dust in the light, moonlight through boarded windows, floating help button. Procedural, seeded |
+| `src/render/spiders.ts` | 44 spiders with red eyes descending on threads and crawling on walls, two instanced meshes and one line set. Procedural |
+| `src/render/portraits.ts` | Five unique, frightening portraits procedurally drawn (pontianak, jiangshi, toyol, woman in hair, old master), own art |
+| `src/render/pontianak.ts` | Billboards from the approved art `public/art/pontianak.svg` (rev2) and `pontianak-eyes.svg`, placed by manifest anchors, with poses per phase, tongue geometry, red-eye glow, electric arc, capture fade, halo |
 | `src/render/controls.ts`, `scene.ts` | Pointer-lock look and WASD (speed option), renderer; reused from the interior game |
-| `src/audio/engine.ts`, `captions.ts` | Web Audio: gesture start, master volume and mute, limiter, wind, tone, insects, the cues, reverb; the caption for each cue |
-| `src/render/hands.ts` | 3D hands in camera space (v23): right hand with the flashlight (spot light from the lens), left hand with the tracker (live canvas screen); drawn on layer 1 in a second pass |
+| `src/audio/engine.ts`, `captions.ts` | Web Audio: gesture start, master volume and mute, limiter, wind, tone, insects, the cues (pontianak cry, laugh, tongue sounds, lunge, electric crackle), reverb; the caption for each cue, inverted cry captions |
+| `src/render/hands.ts` | 3D hands in camera space (v23): right hand with the flashlight (spot light from the lens, three power levels v27), left hand with the tracker (live canvas screen); drawn on layer 1 in a second pass |
 | `src/ui/phase1.ts`, `help.ts`, `prompt.ts` | Title on the manor backdrop, pause and end card; help panel; prompt and caption line |
-| `src/main.ts` | Frame loop: controls, `stepOutside`, beats to sound, captions and effects, the end of the walk |
-Limits: only a stereo pan places sounds (no true 3D panner, no muffling, R19.5 and R19.6 are not met); no battery or sanity in phase 1; the gravestone and tree shapes are simple.
+| `src/main.ts` | Frame loop: controls, `stepOutside`, `stepHall`, `stepPontianak`, beats to sound, captions, effects, the end of the walk and the hall game state |
+Limits: only a stereo pan places sounds (no true 3D panner, no muffling, R19.5 and R19.6 are not met); no battery or sanity in phase 1; the gravestone and tree shapes are simple; pontianak sounds and motion checked by the agent through screenshots and logic tests only.
 ## 1. Overview
 
 A static single-page browser game. No backend, no network calls at runtime.

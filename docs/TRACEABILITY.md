@@ -35,7 +35,7 @@ How it is checked: **Test** = automated test (Vitest, property-based tests use f
 | R8 Same seed, same run | `rng.ts`, `ghost.ts` | Test: `rng.test.ts`, `ghost.test.ts` (property) | Done for ghost moves; extended with each new rule |
 | R9.2 Pontianak moves through any door: wander, stalk, hunt | `ghost.ts`, `manor.ts` `shortestPath` | Test: `ghost.test.ts` (property), `manor.test.ts` | Done in logic (as the generic ghost) |
 | R9.3 Caught after the catch time in hunt mode | `game.ts` `evaluate` | Test: `game.test.ts` | Old design: instant catch, no timer (task 11) |
-| R9.1, R9.4 to R9.8 Activation, repel, inverted cry, finale, calming | `game.ts`, `render/sprites.ts`, `src/audio/` | | Planned (tasks 10b, 11, 13, 14) |
+| R9.1, R9.4 to R9.8 Pontianak wakes, attacks, inverted cry, finale, calming | `src/game/pontianak.ts` (phases, positions, weakness, sanity, capture), `src/render/pontianak.ts` (approved art, poses, red eyes), `src/audio/engine.ts` (cry, laugh, sounds), `src/main.ts` (integration) | Tests: `pontianak.test.ts` (properties: wake time, sanity range, weakness rate, no soft lock); Chrome DevTools MCP: art verified, red eyes visible in hall | Done (v30): wakes 10–20 s, crawls/flies, strikes from chandelier with tongue (own invention), lunges. Inverted cry (quiet near, loud far) with captions. Captured when weak in beam. Repelled by power 2–3 light. No soft lock: power 2–3 always weakens and stops lunge. Sounds not checked by agent (needs person) |
 | R10 Toyol tutorial | `game.ts`, `ghosts.ts`, `render/sprites.ts` | | Planned (task 13) |
 | R11 Penanggal | `ghosts.ts`, `render/sprites.ts` | | Planned (tasks 18, 21) |
 | R12 Hantu air | `hazards.ts`, `render/manor.ts` | | Planned (task 17) |
@@ -48,12 +48,12 @@ How it is checked: **Test** = automated test (Vitest, property-based tests use f
 | R18.2 Light cone from the phone | `render/hands.ts` | Eye (screenshots) | Done for phase 1 (v23): the beam starts at the flashlight lens in the right hand |
 | R18.3 to R18.6 Ghost sprites from `public/art/`, red eyes, bathroom, gothic props | `render/sprites.ts`, `render/manor.ts` | | Planned (tasks 10b, 17, 28). The art itself is done (v8) |
 | R18.7 Reduced motion and low flash | `render/lights.ts` (flicker reduced) | Eye | Partly: low-flash switch planned (task 20) |
-| R19 Audio | `src/audio/engine.ts` | No unit test (Web Audio); headless run without console errors | Partly (v22): R19.1 to R19.3 and R19.8 done; R19.4 one open and one hall reverb only; R19.5 stereo pan only; R19.6 and R19.7 not met (phase 2). Not heard by the agent |
+| R19 Audio | `src/audio/engine.ts`, `captions.ts` | No unit test (Web Audio); headless run without console errors | Partly (v22–v30): R19.1 to R19.3 and R19.8 done; R19.4 two reverbs (open foyer, hall); R19.5 stereo pan only; R19.6, R19.7 not met yet. v30 adds pontianak cry (inverted, quiet near, loud far), laugh, tongue hiss, lunge shriek, electric crackle, capture. Not heard by the agent |
 | R20 Settings and accessibility | `src/ui/menus.ts` | | Planned (task 20) |
 | R21 Respect rules | Steering `product.md`; design section 10; art in `tools/art/` | Eye: the art was reviewed by the owner (v8); a defect that read as a cross was removed | Art: done. Notes (v21): done, with a test for "in folklore", labelled inventions and banned words. Other game text and video: planned (tasks 28, 30) |
 | R22.1 Static build under `/QubroGhostHunter/` | `vite.config.ts`, `.github/workflows/deploy.yml` | Build in CI | Done. Live site waits for the repo to be public and Pages enabled |
 | R22.2 README, CREDITS, LICENSE | Root files | Script: `check:submission` | Done |
-| R22.3 At least 50 fps per room | | Chrome DevTools MCP (v10): 60 fps in four rooms, dev server, old design without ghosts | Partly (task 27: production build, all rooms, ghosts active) |
+| R22.3 At least 50 fps per room | | Chrome DevTools MCP (v10, v30): 60 fps in four rooms on dev and production, old design without ghosts (v10); v30 on built game with pontianak | Partly (task 27: production build, all rooms built, ghosts active) |
 | R22.4 Low quality setting | `render/scene.ts` | | Planned (tasks 20, 27) |
 | R23 Kiroween rules | `COMPLIANCE.md`, `tools/submission-check.mjs`, hooks in `.kiro/hooks/` | Script, and the hand checklist in `COMPLIANCE.md` | In progress |
 | R17.5 A visual cue for every sound that matters | `audio/captions.ts`, `ui/prompt.ts` | Headless run reads the captions | Done for phase 1 (v22): all cues have a caption; footsteps and the light click do not, on purpose |

@@ -321,6 +321,48 @@ silhouette only; no Addams Family material; notes say "in folklore" and label ou
 - Testing aids (kept and extended): `?room=`, `?yaw=`, `?pitch=`, `?clean=1`, `?light=`, plus
   `?skip=1` (no prologue), `?items=all` (all items, nail and keys), `?finale=1` (start in the attic finale).
 
+## v30: the pontianak in the hall (H7)
+
+**Phase 2 begins.** The game is now only the outside (phase 1, v22-v29) and the hall (phase 2a, v26-v29). Later ghosts in the hall and other rooms are planned for later versions. The pontianak's attack in the hall is the first ghost encounter.
+
+### Pontianak attack logic (v30)
+
+- **Wakes:** 10 to 20 seconds after the player enters the hall (seeded random, `WAKE_MIN` and `WAKE_MAX` in `pontianak.ts`).
+- **Movement:** crawls on the ceiling at 1.8 m/s (phase `crawl`, `CRAWL_SPEED`), flies at 3.6 m/s through mid-air (phase `fly`, `FLY_SPEED`), goes to the chandelier at 3.6 m/s (phase `descend`). After every two roaming legs, she goes to the chandelier.
+- **Strike:** hangs head-down at the chandelier (phase `tongue`, position `TONGUE_Y = 2.5` m); the tongue comes out slowly over `TONGUE_WINDUP = 1.6` s, then strikes. If she is at power 3 light during wind-up, she is repelled back to the ceiling. Otherwise, if the player is within `TONGUE_REACH = 4.2` m, the strike deals `TONGUE_DAMAGE = 22` sanity. From strike 2 onwards (`LUNGE_FROM_STRIKE`), the strike ends in a lunge at the player (phase `lunge`, `LUNGE_SPEED = 4.2` m/s). The lunge ends if she reaches within `CATCH_DISTANCE = 0.9` m (the player loses, `lostBy: 'caught'`), or after 4 seconds (she retreats).
+- **Weakness:** while the lamp beam is on her, she weakens at `WEAKEN_RATE[power]` per second (power 1: 0.05/s, power 2: 0.08/s, power 3: 0.13/s). While not lit, she recovers at `RECOVER_RATE = 0.015` per second. At weakness 1 (fully weak), she enters the `weak` phase and hovers for `WEAK_SECONDS = 9` s. If 9 s pass without a capture, she recovers to `weakness = 0.45` and roams again.
+- **Capture:** `useElectric(state, input)` works only when she is weak (phase `weak`), the beam is on her (lit and power > 0), and she is within `CAPTURE_RANGE = 7` m. Result is `'captured'` (the game is won, phase becomes `captured`). Otherwise `'tooStrong'` (she is not weak) or `'missed'` (she is weak but out of beam or range).
+- **Sanity:** drains at different rates. While she is awake: dark drains -1.2/s (no light), nearby drains -2.5/s (within `NEAR_DISTANCE = 5` m and not weak), light far from her restores +0.6/s. When sanity reaches 0, the player loses (`lostBy: 'sanity'`). The sanity rule ensures there is always a way forward: power 2 or 3 light stops a lunge (repel) and always weakens her, so she can always be captured if the player has sanity left.
+- **Cry and laugh:** inverted folklore rule. Her cry and laugh (`mengilai`) are quiet when she is near (within 5 m: caption "[a very faint cry, almost a breath... she is close]" or "[a soft, breathy giggle, right by your ear... she is close]"), medium at 5-9 m, and loud when far (caption "[a loud wailing cry, far off in the dark]" or "[a loud shrill laugh, mengilai, rings out far off]"). Loudness function: `cryLoudness(state, player) = clamp(0.15 + (distance / 14) * 0.85, 0.15, 1)`.
+- **Render (pontianak.ts):** billboards of the approved art (`public/art/pontianak.svg`, rev2: pale kebaya with kemboja flowers, long black hair, feet fading into mist). Poses by phase: flat on the ceiling (crawl), leaning forward (fly, descend, retreat), upside down (tongue), leaning in (lunge). Glowing red eyes (`pontianak-eyes.svg`) shown even outside the beam. The tongue is a cylinder from the mouth toward the player, visible in the `tongue` phase, scaled by wind-up progress. When captured, she shrinks and fades (scale 0.25 to 1, fade to 0). An electric arc zaps from the light source to her when captured.
+
+### Flashlight uses (v30)
+
+Three modes, controlled by power level (keys `1`, `2`, `3`, or the `TORCH_LEVELS` table in `render/hands.ts`):
+
+| Power | Lamp | Beam | Use | Effect on pontianak |
+|---|---|---|---|---|
+| 1 | Intensity 190, cone 0.36 rad, reach 32 m | Weak beam | Illuminate, explore | Weakens slowly (0.05/s) |
+| 2 | 420, 0.50, 40 m | Medium beam | Weaken, fight | Weakens faster (0.08/s), stops a lunge |
+| 3 | 850, 0.68, 50 m | Bright light | Capture, drive back | Weakens fastest (0.13/s), repels from tongue or lunge |
+| Q or right-click | - | Electric | Capture | Captures when weak, in beam, within 7 m; result `'captured'` (win) or `'tooStrong'` (shrugs it off) |
+
+### Win and lose (v30)
+
+- **Win:** the pontianak is captured (`useElectric` returns `'captured'`, phase becomes `captured`, outcome becomes `'won'`).
+- **Lose:** sanity reaches 0 (`lostBy: 'sanity'`), or her lunge reaches the player (`lostBy: 'caught'`). Both show an end card with the reason ("Try the hall again"; the owner may change the text later).
+- **No soft lock:** power 2 or 3 light always weakens her and always stops a lunge, so the player can always make progress by using the right power and light. Property test: the game stays winnable from any reachable state under a random sequence of actions (sanity drain, weakness change, lunge, etc.).
+
+### Levels 1–3 plan (owner's design, not built in v30)
+
+The game will have three difficulty levels, all in the hall for now, with only pontianak and toyol:
+
+- **Level 1 (Trainee):** soft introduction. Toyol in kitchen (tutorial, sweets lure). Pontianak wakes after 20 s in the hall, medium threat. Loose capture condition.
+- **Level 2 (Hunter):** harder. Pontianak wakes faster (12 s), more aggressive. Possibly an item gated (the nail is locked in the library, etc.).
+- **Level 3 (Skilled):** hardest. Pontianak wakes fastest (10 s), ruthless. All items scattered. Sanity drain faster.
+
+This is planned for v31. `SCOPE` will have a `level` field. Other ghosts (penanggal, hantu air, jiangshi, orang minyak) are switched off for now.
+
 ## 12. Owner playtests
 
 Two rounds, played by the owner on his own machine with `./run.sh`.

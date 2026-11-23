@@ -112,6 +112,25 @@ so it can look deeper and more real than the flat pictures. Ends at the front do
 no other rooms. The ghosts come to attack in the hall one at a time: the pontianak first, after she is dealt
 with the toyol, then the other ghosts. The ghosts are built in later versions, not now. (`product.md` and
 `design.md` still mention rooms, the attic and the kitchen toyol; they will be updated when the owner unlocks steering.)
+
+## v30 (2026-11-23): the pontianak attacks in the hall (H7 build)
+- [x] **H7+.** The pontianak wakes 10–20 s after entering the hall. She crawls on the ceiling, flies, strikes from the chandelier with a tongue (our invention), and lunges. Flashlight uses: lamp (power 1–2) weakens her, bright light (power 3) weakens faster and drives her back, electric (`Q` or right click) captures her when weak. Inverted cry: quiet when near, loud when far, with captions. Help button in the hall. Applied the owner-approved art instead of procedural graphics. Tests: 134 (13 new), including properties for wake time, sanity range, and no soft lock. Chrome DevTools MCP verified the art and red eyes in the hall. Sounds and motion not checked by the agent.
+
+## v31 (open): levels 1–3 and Turn to Dust
+- [ ] H8. Levels 1, 2, 3
+  - `SCOPE` with a `level` field; pontianak wake time varies (20 s, 12 s, 10 s); sanity drain rates vary; item distribution changes
+  - Level select menu before the game
+  - _Requirements: Updated in design section v30 ("Levels 1–3 plan")_
+- [ ] H9. Toyol attack logic
+  - Toyol in the kitchen, same as above. Sweets lure it; `1` place, `E` eat, capture or banish. Nail drops
+  - _Requirements: R10 (now built as the second pontianak challenge)_
+- [ ] ~~T1. Turn to Dust~~
+  - Agreed mechanic: ordinary ghosts (toyol, penanggal, tier 3) turn to dust when captured; the pontianak is never destroyed (finale only). Animation, sound, points display (bonus for capture).
+  - _Requirements: R7, R9.8, R16.1_
+  - **Not blocked by steering:** a simple text wording; no need to unlock product.md yet.
+- [ ] owner: update product.md after steering unlock
+  - The levels plan, the turn-to-dust rule, and the agreed wording need to go in product.md. Blocked by `owner/steering-unlock`.
+
 ## On hold: the interior and everything after (owner designs phase 2)
 The interior game of v19 to v21 (tasks 8 and 9: battery, sanity, screens, `E` pickup, notes) is built and
 tested, but `index.html` no longer loads it (`src/main-interior.ts` is kept, unused). The tasks below are not a plan.
