@@ -201,5 +201,6 @@ update this section if PBT finds a real bug later.
 
 ## Gaps to close before submitting
 
-- `protect-steering` failed its live test in v15 (not blocked, no log line). v20 rebuilt it; the live re-test in v25 failed too (the script was never called, see the v25 note above). Then record the hooks firing during tasks 7 and 8, and run the `docs-keeper` agent.
+- `protect-steering` failed its live test in v15 (not blocked, no log line). v20 rebuilt it; the live re-test in v25 failed, but in v28, after a laptop restart, it blocked a shell command live and let the owner-approved change through (see the v28 note). Then record the hooks firing during tasks 7 and 8, and run the `docs-keeper` agent.
 - Do not describe features that were not used.
+- **v28, protect-steering works live:** After the owner restarted the laptop, the IDE ran the hook: `$TMPDIR/qubro-protect-steering.log` now has a line for every tool call (first lines 14:31 on 2026-11-23), and a shell command that only searched `.kiro/steering/product.md` was **blocked** with the BLOCKED message (exit 2). The owner then ran `touch owner/steering-unlock` himself (15:36) and the `str_replace` on `product.md` went through. **Correction of v25:** the v25 result ('does not work') was wrong for the IDE after a restart; the likely cause is that the IDE had not loaded the v20 hook into the running agent before the restart. protect-steering now works live, for both shell and file-writing tools.

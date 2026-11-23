@@ -2,7 +2,7 @@ import { CanvasTexture, RepeatWrapping, SRGBColorSpace, type Texture } from 'thr
 import { createRng, type Rng } from '../game/rng';
 /**
  * Seeded canvas textures for the hall (phase 2): peeling damask wallpaper with damp stains, old
- * floorboards, a cracked plaster ceiling, dusty dust-sheets, creepy portraits, the notebook cover
+ * floorboards, a cracked plaster ceiling, dusty dust-sheets, the notebook cover (portraits are in `portraits.ts`)
  * and cobwebs. Nothing is loaded from a file, and every texture looks the same on every run.
  */
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -205,113 +205,6 @@ export function sheetTexture(seed: number): Texture {
   }
   speckle(g, r, S, S, 4000, 0.1);
   return finish(c, true);
-}
-
-/**
- * A creepy portrait: a dark old oil painting of a person whose face is too pale, with black,
- * empty eyes. `kind` changes the sitter; some are slashed or have the face scratched out.
- */
-export function portraitTexture(kind: number): Texture {
-  const W = 256;
-  const H = 340;
-  const [c, g] = canvas(W, H);
-  const r = createRng(4500 + kind * 17);
-  const bg = g.createRadialGradient(W / 2, H * 0.4, 10, W / 2, H * 0.5, H * 0.7);
-  bg.addColorStop(0, ['#3b2a1a', '#24261c', '#2c1a1a', '#1c2128', '#2a2418'][kind % 5] as string);
-  bg.addColorStop(1, '#070504');
-  g.fillStyle = bg;
-  g.fillRect(0, 0, W, H);
-  const cx = W / 2 + (r.next() - 0.5) * 16;
-  const headY = H * 0.36;
-  // Shoulders and dark clothes.
-  g.fillStyle = '#0d0a08';
-  g.beginPath();
-  g.moveTo(cx - 110, H);
-  g.quadraticCurveTo(cx - 95, headY + 90, cx, headY + 70);
-  g.quadraticCurveTo(cx + 95, headY + 90, cx + 110, H);
-  g.fill();
-  if (kind % 2 === 0) {
-    // A pale collar or lace.
-    g.fillStyle = 'rgba(190,180,160,0.5)';
-    g.beginPath();
-    g.moveTo(cx - 30, headY + 74);
-    g.lineTo(cx, headY + 110);
-    g.lineTo(cx + 30, headY + 74);
-    g.fill();
-  }
-  // Hair.
-  g.fillStyle = '#0a0806';
-  g.beginPath();
-  g.ellipse(cx, headY - 8, 52, kind % 3 === 1 ? 90 : 62, 0, 0, Math.PI * 2);
-  g.fill();
-  // The face: too pale, long, a little grey-green.
-  const face = g.createRadialGradient(cx - 8, headY - 8, 4, cx, headY, 52);
-  face.addColorStop(0, '#d8d2bf');
-  face.addColorStop(0.7, '#a59f8a');
-  face.addColorStop(1, '#4a463a');
-  g.fillStyle = face;
-  g.beginPath();
-  g.ellipse(cx, headY, 36, 50, 0, 0, Math.PI * 2);
-  g.fill();
-  // Eyes: black hollows, no whites.
-  for (const s of [-1, 1]) {
-    const e = g.createRadialGradient(cx + s * 14, headY - 6, 1, cx + s * 14, headY - 6, 13);
-    e.addColorStop(0, '#000');
-    e.addColorStop(0.6, 'rgba(0,0,0,0.9)');
-    e.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = e;
-    g.beginPath();
-    g.ellipse(cx + s * 14, headY - 6, 13, 10, 0, 0, Math.PI * 2);
-    g.fill();
-    if (kind === 3) {
-      // One sitter's eyes have a tiny pale point, as if they catch the light.
-      g.fillStyle = 'rgba(230,230,210,0.8)';
-      g.fillRect(cx + s * 14 - 1, headY - 7, 2, 2);
-    }
-  }
-  // Thin mouth, a little open and dark.
-  g.fillStyle = 'rgba(20,10,8,0.9)';
-  g.beginPath();
-  g.ellipse(cx, headY + 26, kind === 1 ? 9 : 12, kind === 1 ? 7 : 2.5, 0, 0, Math.PI * 2);
-  g.fill();
-  // Old varnish: brown wash and craquelure.
-  g.fillStyle = 'rgba(70,45,10,0.28)';
-  g.fillRect(0, 0, W, H);
-  g.strokeStyle = 'rgba(0,0,0,0.35)';
-  g.lineWidth = 0.7;
-  for (let i = 0; i < 90; i++) {
-    const x = r.next() * W;
-    const y = r.next() * H;
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(x + (r.next() - 0.5) * 30, y + (r.next() - 0.5) * 30);
-    g.stroke();
-  }
-  if (kind === 2) {
-    // The face is scratched out.
-    g.strokeStyle = 'rgba(15,10,6,0.95)';
-    g.lineWidth = 3;
-    for (let i = 0; i < 26; i++) {
-      g.beginPath();
-      g.moveTo(cx - 34 + r.next() * 68, headY - 48 + r.next() * 20);
-      g.lineTo(cx - 34 + r.next() * 68, headY + 30 + r.next() * 20);
-      g.stroke();
-    }
-  }
-  if (kind === 4) {
-    // A slash across the canvas.
-    g.fillStyle = '#000';
-    g.beginPath();
-    g.moveTo(20, H * 0.2);
-    g.lineTo(W - 30, H * 0.62);
-    g.lineTo(W - 36, H * 0.66);
-    g.lineTo(16, H * 0.25);
-    g.fill();
-  }
-  // Mould at the corners.
-  for (let i = 0; i < 4; i++) stain(g, r, i % 2 ? W : 0, i < 2 ? 0 : H, 60 + r.next() * 40, 'rgba(10,14,6,0.7)');
-  speckle(g, r, W, H, 2500, 0.12);
-  return finish(c);
 }
 
 /** The cover of the old notebook: worn brown leather with a pale, stained label. */

@@ -40,7 +40,9 @@ thorn branch, hand mirror. No weapons. The player is vulnerable, not powerful.
 ## Respect rules (not negotiable)
 
 - No pocong. No religious symbols, verses, prayers or bomoh rituals as mechanics. No mocking of religion.
-- No gore. No toyol face and no baby body: only silhouette, red eyes and sound.
+- No gore (no wounds, organs or dismemberment; a little blood at a mouth is allowed). The toyol may
+  show its face (owner's decision, v28): green, bald, pointed ears, yellow eyes, sharp teeth. Still no
+  baby body. Frightening ghost faces are allowed in portraits; all art is our own, never copied.
 - No Addams Family names, characters, music or set designs. Public architectural styles only.
 - Folklore is told as "in folklore", with the project's own inventions labelled as such.
 

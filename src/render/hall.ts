@@ -253,7 +253,7 @@ export function createHall(camera: PerspectiveCamera): HallView {
     g.position.set(r(4.6, 5.8), 0.012, r(-9, -6));
     group.add(g);
   }
-  const fallenFrame = portrait(m, 2, 0.7, 0.9);
+  const fallenFrame = portrait(m, 1, 0.7, 0.9);
   fallenFrame.position.set(4.2, 0.45, -1.0);
   fallenFrame.rotation.set(-0.35, Math.PI + 0.25, 0.05);
   group.add(fallenFrame);
@@ -269,7 +269,7 @@ export function createHall(camera: PerspectiveCamera): HallView {
   hang(1, -W + 0.04, 2.7, -11.6 + 0.0, Math.PI / 2, -0.12, 0.7, 0.95); // crooked, above the sheeted mirror
   hang(3, W - 0.04, 2.6, -5.2, -Math.PI / 2, 0, 1.0, 1.35);
   hang(4, W - 0.04, 2.5, -12.6, -Math.PI / 2, 0.05);
-  hang(0, -4.4, 2.8, B + 0.04, 0, 0, 1.1, 1.5);
+  hang(2, -4.4, 2.8, B + 0.04, 0, 0, 1.1, 1.5); // the toyol
   hang(1, 4.4, 2.8, B + 0.04, 0, -0.04, 1.1, 1.5);
   hang(3, -3.2, 2.5, -0.04, Math.PI, 0.03, 0.7, 0.9);
   hang(4, 3.2, 2.5, -0.04, Math.PI, 0, 0.7, 0.9);

@@ -15,7 +15,8 @@ import {
   type Material,
 } from 'three';
 import { createRng } from '../game/rng';
-import { cobwebTexture, portraitTexture, sheetTexture } from './hall-textures';
+import { cobwebTexture, sheetTexture } from './hall-textures';
+import { portraitTexture } from './portraits';
 /**
  * The furniture of the hall (phase 2): dust-sheets draped over old furniture, broken furniture,
  * portraits in tarnished frames and the old chandelier. All procedural and seeded.
