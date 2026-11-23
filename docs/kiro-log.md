@@ -337,3 +337,9 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Other hooks:** no evidence that `post-task-checks`, `post-task-docs` or `test-game-logic-on-save` ran (done in chat, no `src/game/` file saved).
 - **Note:** the owner's message also described phase 2 (the hall). It was not started in v25, because the same message says to stop after these steps; it waits for the owner's go.
 - **Process:** env `UltraHunter2026` on every shell command; version bump, CHANGELOG, documents, `check:submission`, zip last. I did not push.
+## v26: phase 2, the hall
+- **Asked:** build only the hall: frightening, dark (flashlight only), old broken furniture, much of it under sheets, creepy portraits, an old chandelier, an old notebook that warns of a very evil creature of the dark in this room. No ghost. Rooms later.
+- **Files:** new `src/game/hall.ts` (+ test), `src/render/hall.ts`, `hall-furniture.ts`, `hall-textures.ts`; changed `src/main.ts` (door to hall, notebook, hall frame), `src/audio/engine.ts`, `captions.ts`, `src/ui/notes.ts`, `phase1.ts`; tasks (H1 to H4), COMPLIANCE, DEVPOST, CHANGELOG, `package.json` (26.0.0).
+- **Hard:** two long file writes stalled and were lost; the hall renderer was split into three smaller files. The first screenshot showed the boarded windows too bright; the night behind them and the moonlight were made darker.
+- **Checked:** typecheck, lint, 121 tests, build, headless screenshots. **Not checked:** sound, feel, a real click on the notebook.
+- **Hooks:** no evidence any ran (`$TMPDIR/qubro-protect-steering.log` still absent). **Process:** env `UltraHunter2026`, version bump, docs, `check:submission`, zip last; no push.

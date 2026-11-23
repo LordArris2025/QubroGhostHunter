@@ -69,11 +69,11 @@ export function createPhase1Screens(parent: HTMLElement, handlers: Phase1Handler
         root.style.backgroundPosition = 'center';
         root.append(
           text('h1', 'Qubro Ghost Hunter', heading),
-          text('p', 'Phase 1: outside the manor', 'color:#9fd4e8;letter-spacing:0.08em;margin:0;'),
+          text('p', 'Phase 1 and 2: the lane and the hall', 'color:#9fd4e8;letter-spacing:0.08em;margin:0;'),
           text(
             'p',
-            'Walk up the graveyard lane, through the iron gate, to the front door. WASD to walk, mouse to look, ' +
-              'F for the flashlight, R for the ray pointer, E to push the door, H for help, M for sound, Esc to pause. Headphones help.',
+            'Walk up the graveyard lane, through the iron gate, and in through the front door to the dark hall. WASD to walk, mouse to look, ' +
+              'F for the flashlight, R for the ray pointer, E to push the door or pick things up, H for help, M for sound, Esc to pause. Headphones help.',
             small,
           ),
           button('Start', handlers.onStart),
@@ -82,7 +82,7 @@ export function createPhase1Screens(parent: HTMLElement, handlers: Phase1Handler
         root.style.backgroundColor = 'transparent';
         root.append(
           text('p', 'Paused. Click to continue.', 'color:#cfd8dc;margin:0;'),
-          text('p', 'WASD walk · mouse look · F flashlight · R ray · E door · H help · M sound · Esc pause', small),
+          text('p', 'WASD walk · mouse look · F flashlight · R ray · E use · H help · M sound · Esc pause', small),
         );
       } else {
         root.style.backgroundColor = '#000';

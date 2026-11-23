@@ -16,8 +16,10 @@ export interface AudioEngine {
   setVolume(volume: number): void;
   /** Plays one cue. Each cue has its own direction in the stereo field. */
   play(cue: CueId): void;
-  /** One footstep on gravel, quiet. Called by the walk loop. */
-  step(): void;
+  /** One footstep, quiet: on gravel outside, on old boards in the hall. Called by the walk loop. */
+  step(surface?: 'gravel' | 'wood'): void;
+  /** Inside the hall: the wind is only a muffled leak through the boarded windows, the room tone stays. */
+  enterHall(): void;
   /** Fades the wind and the insects to nothing: the silence before the door. */
   hush(): void;
 }
@@ -326,6 +328,36 @@ export function createAudioEngine(): AudioEngine {
     }
   }
 
+  /** A slow wooden creak: a sawtooth through a narrow, moving band. `pitch` scales it, `pan` places it. */
+  function woodCreak(pitch: number, length: number, peak: number, pan: number, wet: number): void {
+    const c = ctx as AudioContext;
+    const t = now() + 0.02;
+    const o = tone('sawtooth', 48 * pitch, 62 * pitch, t, length);
+    const bp = c.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 18;
+    bp.frequency.setValueAtTime(380 * pitch, t);
+    bp.frequency.linearRampToValueAtTime(620 * pitch, t + length * 0.6);
+    bp.frequency.linearRampToValueAtTime(450 * pitch, t + length);
+    const g = envelope(t, length * 0.2, length * 0.5, length * 0.3, peak);
+    o.connect(bp);
+    bp.connect(g);
+    out(g, pan, wet);
+  }
+
+  function groan(): void {
+    const c = ctx as AudioContext;
+    const t = now() + 0.05;
+    const o = tone('sawtooth', 38, 30, t, 3.2);
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 160;
+    const g = envelope(t, 1.2, 0.8, 1.2, 0.12);
+    o.connect(lp);
+    lp.connect(g);
+    out(g, (rng.next() - 0.5) * 1.2, 0.8);
+  }
+
   function doorShut(): void {
     const t = now() + 0.05;
     const o = tone('sine', 78, 32, t, 0.55);
@@ -399,11 +431,40 @@ export function createAudioEngine(): AudioEngine {
         case 'click':
           burst(t, 0.03, 900, 3200, 0.05, 0.3);
           break;
+        case 'floorCreak':
+          woodCreak(0.9 + rng.next() * 0.5, 0.7 + rng.next() * 0.5, 0.06, (rng.next() - 0.5) * 1.6, 0.6);
+          break;
+        case 'chandelier':
+          woodCreak(1.8, 1.6, 0.035, 0, 0.7);
+          for (let i = 0; i < 4; i++) burst(t + 0.3 + i * 0.25, 0.05, 3500, 8000, 0.012, (rng.next() - 0.5) * 0.4, 0.6);
+          break;
+        case 'groan':
+          groan();
+          break;
+        case 'page':
+          for (let i = 0; i < 3; i++) burst(t + i * 0.22, 0.14, 1500, 6000, 0.03, 0.1, 0.1);
+          break;
       }
     },
-    step() {
+    step(surface = 'gravel') {
       if (!ctx) return;
+      if (surface === 'wood') {
+        // A dull knock on old boards, in the hall's echo; now and then the board gives a little.
+        burst(now(), 0.06, 70, 380, 0.05, (rng.next() - 0.5) * 0.3, 0.35);
+        if (rng.next() < 0.18) woodCreak(1.2 + rng.next() * 0.4, 0.35, 0.025, (rng.next() - 0.5) * 0.3, 0.3);
+        return;
+      }
       burst(now(), 0.07, 140, 520 + rng.next() * 260, 0.045, (rng.next() - 0.5) * 0.3);
+    },
+    enterHall() {
+      if (!ctx) return;
+      const t = now();
+      windBus.gain.cancelScheduledValues(t);
+      windBus.gain.setValueAtTime(windBus.gain.value, t);
+      windBus.gain.linearRampToValueAtTime(0.35, t + 4);
+      insectBus.gain.cancelScheduledValues(t);
+      insectBus.gain.setValueAtTime(insectBus.gain.value, t);
+      insectBus.gain.linearRampToValueAtTime(0.08, t + 4);
     },
     hush() {
       if (!ctx) return;

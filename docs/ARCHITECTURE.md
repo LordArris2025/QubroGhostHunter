@@ -227,3 +227,4 @@ flowchart LR
 - The bundle is over 500 kB because of Three.js. Code splitting is not done.
 - Performance: measured once (v10): 60 fps, the display cap, in four rooms on a MacBook Air M1, dev server.
   Production build, other machines and the full game are not measured yet (task 27).
+- v26: after the front door you enter the dark hall (phase 2, no ghost yet). `E` or a ray click reads the old notebook. Code: `src/game/hall.ts`, `src/render/hall*.ts`.

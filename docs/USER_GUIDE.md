@@ -70,3 +70,4 @@ browser and `./run.sh stop` to stop the server.
 | Mouse does not look around | Click the game first. Press `Esc` and click again if it was released |
 | Port 5173 busy | `./run.sh stop`, then start again |
 | Server did not start | Read `.dev-server.log` |
+- v26: after the front door you enter the dark hall (phase 2, no ghost yet). `E` or a ray click reads the old notebook. Code: `src/game/hall.ts`, `src/render/hall*.ts`.

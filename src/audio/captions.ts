@@ -11,6 +11,10 @@ export const CUE_IDS = [
   'running',
   'doorShut',
   'click',
+  'floorCreak',
+  'chandelier',
+  'groan',
+  'page',
 ] as const;
 export type CueId = (typeof CUE_IDS)[number];
 
@@ -26,4 +30,8 @@ export const CAPTIONS: Readonly<Partial<Record<CueId, string>>> = {
   giggle: '[a small giggle by the door]',
   running: '[tiny feet run away inside]',
   doorShut: '[the door shuts behind you]',
+  floorCreak: '[a floorboard creaks somewhere in the hall]',
+  chandelier: '[the chandelier creaks overhead]',
+  groan: '[the old house groans]',
+  page: '[pages turn]',
 };

@@ -99,6 +99,11 @@ so it can look deeper and more real than the flat pictures. Ends at the front do
   - _Requirements: R1.1, R1.5, R1.6, R2.5_
 - [x] P6. **Owner test of phase 1** with `./run.sh`; notes go in `docs/playtest-phase1.md`; fixes follow from them
   - Fixes from the owner's tests were made in v23 and v24; the owner approved phase 1 after v24 (recorded in v25)
+## Phase 2 (v26): the hall (owner's design, no ghost yet)
+- [x] H1. Hall logic (pure): `game/hall.ts` (walkable floor, furniture, the notebook, low tracker signal) with tests
+- [x] H2. The hall in 3D: `render/hall.ts`, `hall-furniture.ts`, `hall-textures.ts` (dark, sheeted and broken furniture, portraits, chandelier, notebook)
+- [x] H3. Door to hall flow, notebook overlay, hall sounds and captions (`main.ts`, `audio/`)
+- [ ] H4. **Owner test of the hall** with `./run.sh`
 ## On hold: the interior and everything after (owner designs phase 2)
 The interior game of v19 to v21 (tasks 8 and 9: battery, sanity, screens, `E` pickup, notes) is built and
 tested, but `index.html` no longer loads it (`src/main-interior.ts` is kept, unused). The tasks below are not a plan.

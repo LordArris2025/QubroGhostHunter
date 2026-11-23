@@ -5,7 +5,7 @@ import type { Note } from '../game/notes';
  * The styled handwritten version, with a handwriting font, comes in task 19.
  */
 export interface NoteOverlay {
-  show(note: Note): void;
+  show(note: Pick<Note, 'title' | 'text'>): void;
   hide(): void;
   readonly isOpen: boolean;
 }

@@ -77,3 +77,4 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 - No sound, HUD or notes yet.
 - Browser support is tested only in the development browser so far.
 - All game content is original. No third-party art or audio is used.
+- v26: after the front door you enter the dark hall (phase 2, no ghost yet). `E` or a ray click reads the old notebook. Code: `src/game/hall.ts`, `src/render/hall*.ts`.

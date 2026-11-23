@@ -12,22 +12,39 @@ import {
   type BeatId,
   type OutsideState,
 } from './game/outside';
+import {
+  canReadNotebook,
+  createHall as createHallState,
+  HALL_START,
+  hallSignal,
+  NOTEBOOK_TEXT,
+  readNotebook,
+  resolveHall,
+  stepHall,
+  type HallState,
+} from './game/hall';
 import { createFirstPersonControls } from './render/controls';
 import { createHands, HAND_LAYER } from './render/hands';
+import { createHall } from './render/hall';
 import { createOutside } from './render/outside';
 import { createRenderContext, EYE_HEIGHT } from './render/scene';
 import { createHelpPanel } from './ui/help';
+import { createNoteOverlay } from './ui/notes';
 import { createPhase1Screens, type Phase1Screen } from './ui/phase1';
 import { createPromptLine } from './ui/prompt';
 
 /**
  * Phase 1 (v22): the walk outside the manor, from the graveyard lane to the front door, with sound.
+ * Phase 2 (v26): through the door into the dark hall (old sheeted and broken furniture, portraits,
+ * the chandelier, the notebook). No ghost yet.
  * The interior game of v19 to v21 is kept in `main-interior.ts` and is not loaded.
  *
  * Testing aids in the address (all optional):
  *   ?skip=1     no title screen (the mouse still has to be captured by a click)
  *   ?z=10       start at that z along the lane (44 = the start, 0 = the gate, -18 = the yard by the door)
  *   ?yaw=90     start looking that way, in degrees (0 = north, towards the manor)
+ *   ?hall=1     start inside the hall (phase 2), skipping the walk (?x= and ?z= place you in it)
+ *   ?light=1    start with the flashlight on
  *   ?clean=1    hide all on-screen text and the hands, for screenshots (also skips the title)
  */
 const app = document.getElementById('app');
@@ -46,6 +63,10 @@ for (const child of ctx.scene.children) {
 }
 const world = createOutside(ctx.scene, ctx.camera);
 ctx.scene.add(world.group);
+const outsideFog = ctx.scene.fog;
+const hall = createHall(ctx.camera);
+ctx.scene.add(hall.group);
+const baseAmbient = ctx.scene.children.filter((c): c is AmbientLight => c instanceof AmbientLight);
 
 const audio = createAudioEngine();
 const prompt = createPromptLine(app);
@@ -84,6 +105,16 @@ objective.style.cssText =
   'pointer-events:none;text-shadow:0 0 4px #000;display:none;';
 app.appendChild(objective);
 const help = createHelpPanel(app, closeHelp);
+const note = createNoteOverlay(app, closeNote);
+// A black cover for the passage through the door into the hall.
+const blackout = document.createElement('div');
+blackout.style.cssText = 'position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;';
+app.appendChild(blackout);
+type Mode = 'outside' | 'hall';
+let mode: Mode = 'outside';
+let hallState: HallState = createHallState();
+let hallFade = 0;
+let hallSounds: Array<{ at: number; cue: CueId; every: number }> = [];
 if (clean) {
   prompt.hide();
   hands.setVisible(false);
@@ -115,7 +146,7 @@ const controls = createFirstPersonControls(
   ctx.camera,
   ctx.renderer.domElement,
   () => refreshScreen(),
-  (from, to) => resolveOutside(from, to),
+  (from, to) => (mode === 'hall' ? resolveHall(from, to) : resolveOutside(from, to)),
   2.3,
 );
 
@@ -124,8 +155,40 @@ function place(): void {
   controls.setLook(Number(params.get('yaw')) || 0, Number(params.get('pitch')) || 0);
 }
 
+/** Through the door: the outside goes away, the dark hall comes up out of black. */
+function enterHall(): void {
+  mode = 'hall';
+  hallState = createHallState();
+  hallFade = 1;
+  world.group.visible = false;
+  world.setPointerEnabled(false);
+  hall.enter(ctx.scene);
+  hall.setNotebookTaken(false);
+  for (const a of baseAmbient) a.intensity = 0.01;
+  ctx.camera.position.set(HALL_START.x, EYE_HEIGHT, HALL_START.z);
+  controls.setLook(0, 0);
+  audio.enterHall();
+  later = [];
+  // The house is not quiet: a board, the chandelier, the walls. Times in seconds of hall time.
+  hallSounds = [
+    { at: 6, cue: 'floorCreak', every: 14 },
+    { at: 13.3, cue: 'chandelier', every: 17 },
+    { at: 24, cue: 'groan', every: 47 },
+  ];
+  objective.textContent = 'The hall. Look around with the flashlight (F) · H: help';
+}
+function leaveHall(): void {
+  mode = 'outside';
+  hall.group.visible = false;
+  world.group.visible = true;
+  ctx.scene.fog = outsideFog;
+  for (const a of baseAmbient) a.intensity = 0.25;
+  blackout.style.opacity = '0';
+  objective.textContent = 'Reach the front door of the manor · H: help';
+}
 function startRun(): void {
   audio.start(); // from the Start click: browsers allow audio only after a gesture (R19.1)
+  leaveHall();
   walk = createWalk();
   later = [];
   phoneOn = false;
@@ -147,8 +210,8 @@ const screens = createPhase1Screens(app, { onStart: startRun, onRestart: startRu
 
 function wantedScreen(): Phase1Screen | null {
   if (!started) return 'title';
-  if (help.isOpen) return null;
-  if (walk.finished && endTime >= END_FADE_START) return 'end';
+  if (help.isOpen || note.isOpen) return null;
+  if (mode === 'hall') return !controls.isLocked && !clean ? 'paused' : null;
   if (!controls.isLocked && !walk.finished) return clean ? null : 'paused';
   return null;
 }
@@ -214,6 +277,23 @@ function openHelp(): void {
   document.exitPointerLock();
 }
 
+/** Picks up the notebook and reads it. The mouse is released so the page can be clicked shut. */
+function openNotebook(): void {
+  const p = { x: ctx.camera.position.x, z: ctx.camera.position.z };
+  if (!canReadNotebook(p)) return;
+  const first = !hallState.notebookRead;
+  hallState = readNotebook(hallState, p);
+  hall.setNotebookTaken(true);
+  cue('page');
+  note.show(NOTEBOOK_TEXT);
+  document.exitPointerLock();
+  if (first) objective.textContent = 'Be careful in the hall. Keep the light with you · H: help';
+}
+function closeNote(): void {
+  note.hide();
+  controls.lock();
+  refreshScreen();
+}
 function closeHelp(): void {
   help.hide();
   controls.lock();
@@ -222,21 +302,24 @@ function closeHelp(): void {
 
 // A click while the ray points at the help sign opens the help.
 window.addEventListener('mousedown', (e) => {
-  if (e.button === 0 && started && controls.isLocked && !walk.finished && world.helpHovered) openHelp();
+  if (e.button !== 0 || !started || !controls.isLocked) return;
+  if (mode === 'hall') {
+    if (hall.notebookHovered) openNotebook();
+  } else if (!walk.finished && world.helpHovered) openHelp();
 });
 
 window.addEventListener('keydown', (e) => {
   if (e.repeat || !started) return;
   if (e.code === 'KeyH') {
     if (help.isOpen) closeHelp();
-    else if (controls.isLocked && !walk.finished) openHelp();
+    else if (controls.isLocked && (mode === 'hall' || !walk.finished)) openHelp();
     return;
   }
   if (e.code === 'KeyM') {
     prompt.say(audio.toggleMute() ? 'Sound off.' : 'Sound on.', 1800);
     return;
   }
-  if (!controls.isLocked || walk.finished) return;
+  if (!controls.isLocked || (mode === 'outside' && walk.finished)) return;
   if (e.code === 'KeyR') {
     rayOn = !rayOn;
     prompt.say(rayOn ? 'Ray pointer on.' : 'Ray pointer off.', 1500);
@@ -245,12 +328,26 @@ window.addEventListener('keydown', (e) => {
     hands.setLight(phoneOn);
     audio.play('click');
   } else if (e.code === 'KeyE') {
-    pushDoor();
+    if (mode === 'outside') pushDoor();
+    else if (canReadNotebook({ x: ctx.camera.position.x, z: ctx.camera.position.z })) openNotebook();
+    else if (ctx.camera.position.z > -2.2 && Math.abs(ctx.camera.position.x) < 1.6) prompt.say('The door will not open.', 2200);
   }
 });
 
 place();
-if (started && clean) hands.setLight(false);
+if (params.get('hall') === '1') {
+  started = true;
+  enterHall();
+  hallFade = 0;
+  if (params.has('x')) ctx.camera.position.x = Number(params.get('x')) || 0;
+  if (params.has('z')) ctx.camera.position.z = startZ;
+  controls.setLook(Number(params.get('yaw')) || 0, Number(params.get('pitch')) || 0);
+}
+if (params.get('light') === '1') {
+  phoneOn = true;
+  hands.setLight(true);
+}
+if (started && clean && !phoneOn) hands.setLight(false);
 refreshScreen();
 
 let last = performance.now();
@@ -260,7 +357,11 @@ function frame(now: number): void {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
   controls.update(dt);
-
+  if (mode === 'hall') {
+    hallFrame(dt);
+    requestAnimationFrame(frame);
+    return;
+  }
   // Game time runs only while the walk is going and the mouse is captured (pause = release the mouse).
   const playing = started && controls.isLocked && !walk.finished;
   world.setPointerEnabled(playing && rayOn);
@@ -299,11 +400,8 @@ function frame(now: number): void {
       endSoundPlayed = true;
       cue('doorShut');
     }
-    if (endTime >= END_FADE_START) {
-      refreshScreen();
-      screens.fadeEnd((endTime - END_FADE_START) / END_FADE_LENGTH);
-    }
-    if (endTime >= END_FADE_START + END_FADE_LENGTH && document.pointerLockElement) document.exitPointerLock();
+    if (endTime >= END_FADE_START) blackout.style.opacity = String(Math.min(1, (endTime - END_FADE_START) / END_FADE_LENGTH));
+    if (endTime >= END_FADE_START + END_FADE_LENGTH) enterHall();
   } else {
     endSoundPlayed = false;
   }
@@ -321,4 +419,50 @@ function frame(now: number): void {
   requestAnimationFrame(frame);
 }
 let endSoundPlayed = false;
+let hallLastX = HALL_START.x;
+let hallLastZ = HALL_START.z;
+/** One frame inside the hall. */
+function hallFrame(dt: number): void {
+  const playing = started && controls.isLocked && !help.isOpen && !note.isOpen;
+  const p = { x: ctx.camera.position.x, z: ctx.camera.position.z };
+  hall.setPointerEnabled(playing && rayOn);
+  const showHud = !clean && started;
+  dot.style.display = showHud && controls.isLocked ? 'block' : 'none';
+  objective.style.display = showHud ? 'block' : 'none';
+  let walking = 0;
+  if (playing) {
+    hallState = stepHall(hallState, dt);
+    const moved = Math.hypot(p.x - hallLastX, p.z - hallLastZ);
+    walking = dt > 0 && moved / dt > 0.3 ? 1 : 0;
+    stepDistance += moved;
+    if (stepDistance > 0.75) {
+      stepDistance = 0;
+      audio.step('wood');
+    }
+    for (const s of hallSounds) {
+      if (hallState.time >= s.at) {
+        s.at += s.every;
+        cue(s.cue);
+      }
+    }
+    const reach = canReadNotebook(p);
+    prompt.setPrompt(reach ? (hallState.notebookRead ? 'E: read the notebook again' : 'E: pick up the old notebook') : null);
+  } else {
+    prompt.setPrompt(null);
+  }
+  hallLastX = p.x;
+  hallLastZ = p.z;
+  if (hallFade > 0) hallFade = Math.max(0, hallFade - dt / 2.5);
+  blackout.style.opacity = String(hallFade);
+  hands.update(dt, walking, hallSignal(hallState, p));
+  ctx.camera.updateMatrixWorld();
+  hall.setRayOrigin(hands.lensWorldPosition(lens));
+  hall.update(dt, p.x, p.z);
+  refreshScreen();
+  renderFrame();
+}
+// The hall's lights must light the hands too (second pass).
+ctx.scene.traverse((o) => {
+  if ((o as Light).isLight && o.layers.mask === 1) o.layers.enableAll();
+});
 requestAnimationFrame(frame);
