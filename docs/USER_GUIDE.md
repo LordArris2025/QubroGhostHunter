@@ -70,7 +70,7 @@ browser and `./run.sh stop` to stop the server.
 |---|---|
 | `npm run typecheck` | TypeScript strict mode |
 | `npm run lint` | ESLint, including the rule that `src/game/` stays free of Three.js and the DOM |
-| `npm test` | 134 unit and property-based tests |
+| `npm test` | 137 unit and property-based tests |
 | `npm run build` | Production build into `dist/` |
 | `npm run check:submission` | Kiroween 2026 rules that a script can check (see [COMPLIANCE.md](../COMPLIANCE.md)) |
 | `bash tools/art/build.sh` | Rebuilds every file in `public/art/` from its seeded generator (byte for byte) |

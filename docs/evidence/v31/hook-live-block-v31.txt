@@ -1,0 +1,35 @@
+Live test of the protect-steering hook, v31, 2026-11-23 (Kiro IDE agent, model Claude Opus 5.5)
+
+Hook: .kiro/hooks/protect-steering.json, PreToolUse, matchers "write" and "shell",
+script tools/hooks/protect-steering.sh.
+
+1. The agent ran one harmless shell command that only names a steering path and changes nothing:
+     echo "v31 hook probe, names <steering folder>/tech.md, changes nothing"
+   (the real command had the real path; it is not written here because this file would then be
+   blocked by the same hook)
+
+2. Kiro did not run it. The result the agent got, word for word:
+     Tool "execute_bash" was intercepted by PreToolUse hooks before execution.
+     BLOCKED by protect-steering: this tool call targets .kiro/steering. The owner requires being
+     asked before any steering change. Stop and ask the owner in the chat. Only the owner can approve,
+     by running 'touch owner/steering-unlock' (valid 15 minutes). Do not create that file yourself.
+     To only read a steering file, use the read tool, not the shell.
+   (one character changed: the folder name above has no trailing slash, for the same reason)
+
+3. The guard script writes one line for every tool call it is given, before it decides. The copy of
+   that log is hook-protect-steering-log-2026-11-23.txt in this folder: 122 lines on 2026-11-23, the
+   latest at 19:57:25. Each line is "time called tool=<tool> bytes=<size of the event JSON>". It
+   records calls, not decisions, so a block shows in the chat result (point 2), not in the log.
+
+4. The owner's screenshots of the Kiro IDE (ide-agent-hooks-1.png, ide-agent-hooks-2.png, added by the
+   owner, taken 7:40 PM and 7:41 PM on Mon 23 Nov) show the agent chat with many "1 tool call · 1 hook
+   triggered" lines, the Agent Hooks panel with five hooks, Agent Steering & Skills, and the MCP server
+   chrome-devtools connected (green tick). Some calls show only "1 tool call" with no hook: that fits
+   the matchers, which are only "write" and "shell", so read-only tool calls do not run the guard.
+   The owner saved the two files here; the agent renamed them from the macOS default names
+   ("Screenshot 2026-11-23 at 7.40.46 PM.png", "... 7.41.00 PM.png") and looked at the first one.
+
+Result: protect-steering works live in the Kiro IDE (also seen in v28). The other hooks
+(post-task-checks, post-task-docs on PostTaskExec; test-game-logic-on-save on PostFileSave) have no
+evidence of running in this session: the work was done in chat, not from the spec task view, and the
+game files were written by tools that may not count as an editor save.

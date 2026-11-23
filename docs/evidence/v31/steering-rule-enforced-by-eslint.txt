@@ -1,0 +1,36 @@
+Steering rule (tech.md): src/game is pure logic: no Three.js, no DOM, no Web Audio, no Math.random. Probes run with ESLint on stdin, file name src/game/probe.ts (no file is written).
+
+== BEFORE the v31 fix ==
+  $ echo "export const roll = Math.random();" | npx eslint --stdin --stdin-filename src/game/probe.ts
+  exit code: 0
+  
+  $ echo "import { Scene } from 'three'; export const s = new Scene();" | npx eslint --stdin --stdin-filename src/game/probe.ts
+  
+  src/game/probe.ts
+    1:1  error  'three' import is restricted from being used by a pattern  no-restricted-imports
+  
+  ✖ 1 problem (1 error, 0 warnings)
+  
+  exit code: 1
+
+Finding: the Three.js import was blocked, but Math.random passed (exit code 0), although tech.md says ESLint enforces the bans. v31 adds no-restricted-properties for Math.random in src/game.
+
+== AFTER the v31 fix ==
+$ echo "export const roll = Math.random();" | npx eslint --stdin --stdin-filename src/game/probe.ts
+
+src/game/probe.ts
+  1:21  error  'Math.random' is restricted from being used. Use the seeded RNG in src/game/rng.ts  no-restricted-properties
+
+✖ 1 problem (1 error, 0 warnings)
+
+exit code: 1
+$ echo "export const roll = Math.random();" | npx eslint --stdin --stdin-filename src/render/probe.ts   (render may use it)
+exit code: 0
+$ echo "export const w = window.innerWidth;" | npx eslint --stdin --stdin-filename src/game/probe.ts
+
+src/game/probe.ts
+  1:18  error  Unexpected use of 'window'  no-restricted-globals
+
+✖ 1 problem (1 error, 0 warnings)
+
+exit code: 1

@@ -4,7 +4,23 @@ Write-up for the Kiroween 2026 submission form. It follows the questions in the 
 what was used and what was not. Update it after every change (the per-task record is in
 [kiro-log.md](kiro-log.md)).
 
-Status: v30, 2026-11-23.
+Status: v31, 2026-11-23.
+
+## Evidence at a glance (v31)
+Each Kiro feature, the proof a judge can open, and what it shows. Files are in [`docs/evidence/`](evidence/).
+
+| Kiro feature | Proof | What it shows |
+|---|---|---|
+| Agent hook `protect-steering` (PreToolUse) | [`v31/hook-live-block-v31.txt`](evidence/v31/hook-live-block-v31.txt), [`v31/hook-protect-steering-log-2026-11-23.txt`](evidence/v31/hook-protect-steering-log-2026-11-23.txt), owner's IDE screenshots `v31/ide-agent-hooks-1.png`, `-2.png` | A harmless shell command naming a steering file was blocked live with the BLOCKED message (v31, also v28). The guard script logged 122 calls on 2026-11-23. The IDE shows "1 tool call · 1 hook triggered" and the five hook entries |
+| Other hooks (`post-task-checks`, `post-task-docs`, `test-game-logic-on-save`) | none | No evidence they fired: work was done in chat, not from the spec task view. Not claimed |
+| Steering | [`v31/steering-rule-enforced-by-eslint.txt`](evidence/v31/steering-rule-enforced-by-eslint.txt) | `tech.md` rules for `src/game/` checked with ESLint probes. Found a gap (`Math.random` was not banned), fixed in v31, probe re-run |
+| Steering (owner-approved change) | CHANGELOG v28 | `product.md` changed only after the owner ran the unlock himself |
+| MCP (Chrome DevTools) | [`v31/mcp-chrome-devtools-v31.txt`](evidence/v31/mcp-chrome-devtools-v31.txt), [`kiro-cli-mcp-fps.txt`](evidence/kiro-cli-mcp-fps.txt), [`kiro-cli-mcp-fps-phase1.txt`](evidence/kiro-cli-mcp-fps-phase1.txt) | v31: the built game in Chrome, the art and `manifest.json` loaded (status 200), console has only the favicon 404. v10/v22: FPS runs from the Kiro CLI |
+| Screenshots of the build | [`v31/headless-pontianak-in-hall.png`](evidence/v31/headless-pontianak-in-hall.png), [`v31/headless-help-button-in-hall.png`](evidence/v31/headless-help-button-in-hall.png) | The pontianak with red eyes in the beam, the help button floating in the hall (headless Chrome, because the MCP server refused to save files) |
+| Art anchors (`public/art/manifest.json`) | `src/render/art-anchors.ts` + test, MCP result above | v31: the pontianak is placed from the manifest's eye centre, feet and height, fetched at runtime; the test checks the real manifest |
+| Custom agent `docs-keeper` | `docs/kiro-log.md` v30 | First real run in v30: it updated 11 documents. The agent checked its work afterwards and found errors (see below) |
+| Spec | `.kiro/specs/qubro-ghost-hunter/` | requirements (EARS), design, tasks with ids, traced in `docs/TRACEABILITY.md` |
+| Kiro CLI | [`kiro-cli-art-check-run1.txt`](evidence/kiro-cli-art-check-run1.txt), `run2` | Headless second checker for the art rebuild |
 
 ## Which Kiro apps
 
@@ -82,6 +98,11 @@ and the cut order now steer every task. The strategy that mattered most was rule
 that can be checked: `tech.md` says `src/game/` must stay pure, and ESLint enforces it. `tech.md`
 also says to ask before adding a dependency. The `style-and-atmosphere.md` rules (scarce warm
 light, cool blue only from the moon, no strobing, reduced motion) shaped the lighting code.
+v31 tested the "ESLint enforces it" claim with probes ([evidence](evidence/v31/steering-rule-enforced-by-eslint.txt)):
+Three.js imports and `window` were blocked, but `Math.random` was not, so the claim was only partly true.
+v31 adds a `no-restricted-properties` rule for `Math.random` in `src/game/`, and the probe now fails as it should.
+`structure.md` says art is placed by the manifest's anchors; v31 makes the pontianak read them from
+`public/art/manifest.json` at runtime instead of copying the numbers into the code.
 
 ## Agent hooks
 
@@ -136,8 +157,14 @@ Honest status (v11 to v13, the first session after the hooks were added):
 One custom agent, `docs-keeper` (`.kiro/agents/docs-keeper.md`), made with Kiro's custom agent
 creator. It keeps the documents in step after a change, uses a small, cheap model to save credits,
 and has a prompt that forbids touching source code, steering and the private owner folder.
-Honest status: created in v5 and not yet run. The tool permissions cannot be limited by path, so
-the limits are enforced by its prompt, not by Kiro.
+Honest status: created in v5, first run in v30, when the main agent sent it the v30 changelog entry and a
+list of documents. It updated 11 documents in one pass. Then the main agent checked its output and found
+errors, corrected in v31: an art count of 26 instead of 25; "No ghost yet" left at the end of the v30
+feature list; a toyol "in the kitchen" (the final design has no kitchen); "Turn to Dust when captured"
+instead of "by bright light"; "Tick H7" (already ticked in v29); a guessed cause for a busy port; and
+"no hook observed", which the hook log disproves. Lesson: a cheap documentation agent saves credits, but
+its output must be checked against the code and the logs. The tool permissions cannot be limited by
+path, so the limits are enforced by its prompt, not by Kiro.
 
 ## Generated art: the agent writes code that draws
 
@@ -177,6 +204,15 @@ server over Playwright MCP because it can also measure performance.
 - Problems: on the first run the page closed after the first navigation and the CLI reopened it; the
   model's table was checked against the raw tool results of a second run (stream-json output), and they agree.
 
+**v30 and v31, the IDE agent drives the MCP directly:** `new_page`, `navigate_page`, `take_screenshot`,
+`list_console_messages` and `evaluate_script` on the production build (`vite preview`), with testing aids in
+the address (`?hall=1&auto=1&light=1&power=2&show=1`). It was used to judge the look of the pontianak: the
+first, procedural figure looked like a robot to the owner, so it was replaced with the approved art and
+checked again. In v31 `evaluate_script` read the resource timings to prove that `manifest.json` and the art
+load with status 200, and the console check found only a favicon 404. Limit: `take_screenshot` with
+`filePath` was refused ("not within any of the configured workspace roots"), so image files were made with
+headless Chrome. Record: [`v31/mcp-chrome-devtools-v31.txt`](evidence/v31/mcp-chrome-devtools-v31.txt).
+
 **Kiro powers:** not used. We did not find a need for one, and adding one only for the list would not be honest.
 
 ## Property-based testing (fast-check)
@@ -203,4 +239,5 @@ update this section if PBT finds a real bug later.
 
 - `protect-steering` failed its live test in v15 (not blocked, no log line). v20 rebuilt it; the live re-test in v25 failed, but in v28, after a laptop restart, it blocked a shell command live and let the owner-approved change through (see the v28 note). Then record the hooks firing during tasks 7 and 8, and run the `docs-keeper` agent.
 - Do not describe features that were not used.
+- **v30 and v31:** protect-steering ran on every tool call (log) and blocked a live probe in v31. The three other hooks still have no evidence of firing; to get it, run one task from the spec task view (PostTaskExec) and save one file in `src/game/` from the editor (PostFileSave), then save the result in `docs/evidence/`.
 - **v28, protect-steering works live:** After the owner restarted the laptop, the IDE ran the hook: `$TMPDIR/qubro-protect-steering.log` now has a line for every tool call (first lines 14:31 on 2026-11-23), and a shell command that only searched `.kiro/steering/product.md` was **blocked** with the BLOCKED message (exit 2). The owner then ran `touch owner/steering-unlock` himself (15:36) and the `str_replace` on `product.md` went through. **Correction of v25:** the v25 result ('does not work') was wrong for the IDE after a restart; the likely cause is that the IDE had not loaded the v20 hook into the running agent before the restart. protect-steering now works live, for both shell and file-writing tools.

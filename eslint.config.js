@@ -22,6 +22,11 @@ export default tseslint.config(
         'requestAnimationFrame',
         'localStorage',
       ],
+      // v31: tech.md says no Math.random in src/game (use the seeded RNG in rng.ts); now enforced.
+      'no-restricted-properties': [
+        'error',
+        { object: 'Math', property: 'random', message: 'Use the seeded RNG in src/game/rng.ts.' },
+      ],
     },
   },
 );

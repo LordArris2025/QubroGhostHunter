@@ -17,6 +17,7 @@ import {
   type Texture,
 } from 'three';
 import { TONGUE_WINDUP, type PontianakState } from '../game/pontianak';
+import { findAnchors, layoutFromAnchors, type SpriteAnchors } from './art-anchors';
 /**
  * v30: the pontianak in the hall, drawn with the project's own approved art (`public/art/pontianak.svg`,
  * rev2: long black hair, pale torn kebaya with kemboja flowers, a hem fading into mist) and its
@@ -35,17 +36,12 @@ export interface PontianakView {
   headPosition(target: Vector3): Vector3;
 }
 /**
- * The approved art (v30 uses it): `public/art/pontianak.svg` and its red-eye layer, placed with the
- * anchors in `public/art/manifest.json` (viewBox 1024 x 1536, eye centre (511, 296), feet (512, 1500),
- * 1.75 m from the top of the head to the feet).
+ * The approved art `public/art/pontianak.svg` and its red-eye layer. v31: placed by the anchors that
+ * are read from `public/art/manifest.json` at start (eye centre, feet, world height). Until the
+ * manifest has loaded (a few milliseconds, and she sleeps for 10 s or more) she uses a fallback of
+ * the same values, so nothing jumps.
  */
-const VIEW_W = 1024;
-const VIEW_H = 1536;
-const EYE_CENTRE = [511, 296] as const;
-const FEET_Y = 1500;
-const WORLD_HEIGHT = 1.75;
-const TALL = (WORLD_HEIGHT * VIEW_H) / FEET_Y;
-const WIDE = (TALL * VIEW_W) / VIEW_H;
+const FALLBACK: SpriteAnchors = { viewBox: [1024, 1536], eyeCenter: [511, 296], feet: [512, 1500], worldHeightMeters: 1.75 };
 function loadArt(file: string): Texture {
   const t = new TextureLoader().load(`${import.meta.env.BASE_URL}art/${file}`);
   t.colorSpace = SRGBColorSpace;
@@ -58,10 +54,10 @@ export function createPontianak(): PontianakView {
   const body = new Group();
   group.add(body);
   // The figure: lit by the flashlight, plus a faint cold glow of her own so she is half seen in the dark.
-  const art = loadArt('pontianak.svg');
+  const artMap = loadArt('pontianak.svg');
   const figMat = new MeshStandardMaterial({
-    map: art,
-    emissiveMap: art,
+    map: artMap,
+    emissiveMap: artMap,
     emissive: 0xb8c8d8,
     emissiveIntensity: 0.12,
     transparent: true,
@@ -69,26 +65,40 @@ export function createPontianak(): PontianakView {
     side: DoubleSide,
     roughness: 1,
   });
-  const figure = new Mesh(new PlaneGeometry(WIDE, TALL), figMat);
-  // The group origin is her eyes: shift the picture so the eye centre sits there.
-  const eyeX = (EYE_CENTRE[0] / VIEW_W - 0.5) * WIDE;
-  const eyeY = (0.5 - EYE_CENTRE[1] / VIEW_H) * TALL;
-  figure.position.set(-eyeX, -eyeY, 0);
-  body.add(figure);
+  // All layers are unit planes in one group; `place()` sizes and shifts them from the anchors.
+  const art = new Group();
+  body.add(art);
+  const figure = new Mesh(new PlaneGeometry(1, 1), figMat);
+  art.add(figure);
   // The halo: a bigger, faint additive copy behind her, like a figure half there.
-  const haloMat = new MeshBasicMaterial({ map: art, transparent: true, opacity: 0.1, depthWrite: false, blending: AdditiveBlending, color: 0x9fc0d8 });
-  const halo = new Mesh(new PlaneGeometry(WIDE * 1.18, TALL * 1.06), haloMat);
-  halo.position.set(-eyeX, -eyeY, -0.03);
-  body.add(halo);
+  const haloMat = new MeshBasicMaterial({ map: artMap, transparent: true, opacity: 0.1, depthWrite: false, blending: AdditiveBlending, color: 0x9fc0d8 });
+  const halo = new Mesh(new PlaneGeometry(1.18, 1.06), haloMat);
+  halo.position.z = -0.03;
+  art.add(halo);
   // The red eyes (their own art layer, same size and place): they glow, so they show in the dark.
   const eyeMat = new MeshBasicMaterial({ map: loadArt('pontianak-eyes.svg'), transparent: true, opacity: 1, blending: AdditiveBlending, depthWrite: false, fog: false });
-  const eyes = new Mesh(new PlaneGeometry(WIDE, TALL), eyeMat);
-  eyes.position.set(-eyeX, -eyeY, 0.01);
-  body.add(eyes);
+  const eyes = new Mesh(new PlaneGeometry(1, 1), eyeMat);
+  eyes.position.z = 0.01;
+  art.add(eyes);
   const glowMat = new MeshBasicMaterial({ map: eyeMat.map, transparent: true, opacity: 0.35, blending: AdditiveBlending, depthWrite: false, fog: false });
-  const glow = new Mesh(new PlaneGeometry(WIDE * 1.02, TALL * 1.02), glowMat);
-  glow.position.set(-eyeX, -eyeY, 0.012);
-  body.add(glow);
+  const glow = new Mesh(new PlaneGeometry(1.02, 1.02), glowMat);
+  glow.position.z = 0.012;
+  art.add(glow);
+  /** The group origin is her eye centre: the picture is shifted so the eye anchor sits there. */
+  function place(a: SpriteAnchors): void {
+    const l = layoutFromAnchors(a);
+    art.scale.set(l.width, l.height, 1);
+    art.position.set(l.offsetX, l.offsetY, 0);
+  }
+  place(FALLBACK);
+  void fetch(`${import.meta.env.BASE_URL}art/manifest.json`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((m: unknown) => {
+      const a = findAnchors(m, 'pontianak.svg');
+      if (a) place(a);
+      else console.warn('manifest: no anchors for pontianak.svg, using the fallback');
+    })
+    .catch(() => console.warn('manifest.json could not be loaded, using the fallback anchors'));
   const head = new Object3D();
   head.position.set(0, 0, 0);
   body.add(head);

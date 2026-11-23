@@ -1,0 +1,35 @@
+Chrome DevTools MCP session, v31, 2026-11-23 (Kiro IDE agent, model Claude Opus 5.5)
+Server: chrome-devtools-mcp@1.13.0 from .kiro/settings/mcp.json (--isolated, viewport 1280x720).
+Game: production build (`npm run build`) served by `npx vite preview --port 4388`.
+
+Tool calls and the results the server returned (copied from the session, shortened only where marked):
+
+1. new_page  url=http://localhost:4388/QubroGhostHunter/?hall=1&auto=1&light=1&power=2&show=1&pitch=4
+   -> "9: Qubro Ghost Hunter (...) [selected]"
+
+2. take_screenshot  pageId=9 format=jpeg
+   -> "Took a screenshot of the current page's viewport." (the image was returned inline to the agent;
+      it showed the pontianak from public/art/pontianak.svg with red eyes in the beam, the chandelier,
+      the stairs, the floating HELP button at the right, the objective line
+      "Sanity 100 · She is weakened 0% · Q: electric NOW · H: help", the caption
+      "[a floorboard creaks somewhere in the hall]", FPS 60)
+
+3. evaluate_script (waits 1.5 s, then lists resource timings for the manifest and the pontianak art)
+   -> {"title":"Qubro Ghost Hunter","artRequests":[
+        {"file":"manifest.json","status":200,"ms":3},
+        {"file":"pontianak.svg","status":200,"ms":9},
+        {"file":"pontianak-eyes.svg","status":200,"ms":2}]}
+   This proves the v31 code fetches public/art/manifest.json at runtime to read the anchors.
+
+4. list_console_messages pageId=9
+   -> 1 message: [error] Failed to load resource: 404 (Not Found)
+
+5. evaluate_script (lists resources with status >= 400)
+   -> ["http://localhost:4388/favicon.ico","no icon link"]
+   The only error is the browser's automatic favicon request (the page has no icon). Not a game error;
+   it was there before v31. No warning about missing anchors was logged.
+
+Limit found: take_screenshot with filePath was refused by the server
+("Access denied: path ... is not within any of the configured workspace roots"), for a path in the
+workspace and for /tmp. So the MCP image could not be saved to a file. The image files in this folder
+(headless-*.png) were made with headless Chrome from the shell at the same URLs, right after.

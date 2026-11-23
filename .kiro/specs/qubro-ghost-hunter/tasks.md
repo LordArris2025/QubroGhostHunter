@@ -116,18 +116,19 @@ with the toyol, then the other ghosts. The ghosts are built in later versions, n
 ## v30 (2026-11-23): the pontianak attacks in the hall (H7 build)
 - [x] **H7+.** The pontianak wakes 10–20 s after entering the hall. She crawls on the ceiling, flies, strikes from the chandelier with a tongue (our invention), and lunges. Flashlight uses: lamp (power 1–2) weakens her, bright light (power 3) weakens faster and drives her back, electric (`Q` or right click) captures her when weak. Inverted cry: quiet when near, loud when far, with captions. Help button in the hall. Applied the owner-approved art instead of procedural graphics. Tests: 134 (13 new), including properties for wake time, sanity range, and no soft lock. Chrome DevTools MCP verified the art and red eyes in the hall. Sounds and motion not checked by the agent.
 
-## v31 (open): levels 1–3 and Turn to Dust
+## v31 (2026-11-23): evidence of Kiro use
+- [x] **E1.** Evidence pass: `docs/evidence/v31/` (live hook block, hook log, Chrome DevTools MCP results, headless screenshots, ESLint probes of the steering rule, the owner's IDE screenshots); the pontianak reads its anchors from `public/art/manifest.json` at runtime (`src/render/art-anchors.ts`, 3 tests); ESLint now bans `Math.random` in `src/game/`; evidence table in `docs/KIRO_USAGE.md`; v30 log errors corrected.
+## v32 (open): levels 1–3, the toyol, Turn to Dust
 - [ ] H8. Levels 1, 2, 3
   - `SCOPE` with a `level` field; pontianak wake time varies (20 s, 12 s, 10 s); sanity drain rates vary; item distribution changes
   - Level select menu before the game
   - _Requirements: Updated in design section v30 ("Levels 1–3 plan")_
 - [ ] H9. Toyol attack logic
-  - Toyol in the kitchen, same as above. Sweets lure it; `1` place, `E` eat, capture or banish. Nail drops
+  - The toyol attacks in the hall after the pontianak (final design: no kitchen, no other rooms). Details to be agreed with the owner
   - _Requirements: R10 (now built as the second pontianak challenge)_
-- [ ] ~~T1. Turn to Dust~~
-  - Agreed mechanic: ordinary ghosts (toyol, penanggal, tier 3) turn to dust when captured; the pontianak is never destroyed (finale only). Animation, sound, points display (bonus for capture).
+- [ ] T1. Turn to Dust
+  - Agreed with the owner (v30): bright light (power 3) turns an ordinary ghost (in the owner's plan only the toyol) to dust, 50 points; electric captures it in a bottle, 100 points. The pontianak never turns to dust: bright light only drives her back. Shown as fine glowing dust blown away into the fog, no gore.
   - _Requirements: R7, R9.8, R16.1_
-  - **Not blocked by steering:** a simple text wording; no need to unlock product.md yet.
 - [ ] owner: update product.md after steering unlock
   - The levels plan, the turn-to-dust rule, and the agreed wording need to go in product.md. Blocked by `owner/steering-unlock`.
 
