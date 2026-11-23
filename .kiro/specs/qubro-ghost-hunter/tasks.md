@@ -105,7 +105,13 @@ so it can look deeper and more real than the flat pictures. Ends at the front do
 - [x] H3. Door to hall flow, notebook overlay, hall sounds and captions (`main.ts`, `audio/`)
 - [x] H5. Flashlight power 1 2 3 and the floating FPS / CPU / GPU panel (`P`), owner's request (v27)
 - [x] H6. Realistic frightening portraits, own art (`render/portraits.ts`), toyol face allowed by the owner (v28)
-- [ ] H4. **Owner test of the hall** with `./run.sh`
+- [x] H4. **Owner test of the hall** with `./run.sh` (done by the owner, recorded in v29)
+- [x] H7. Hall atmosphere (v29): portraits readable under the flashlight, full-body crouching toyol in rags, the chandelier swaying in a draught from the start, red-eyed spiders on threads and on the walls, whispers, knocks, steps upstairs, the chain creaking, spiders scuttling, all with captions
+
+**Final design (owner, recorded in v29):** the game has only the outside of the manor and the hall. There are
+no other rooms. The ghosts come to attack in the hall one at a time: the pontianak first, after she is dealt
+with the toyol, then the other ghosts. The ghosts are built in later versions, not now. (`product.md` and
+`design.md` still mention rooms, the attic and the kitchen toyol; they will be updated when the owner unlocks steering.)
 ## On hold: the interior and everything after (owner designs phase 2)
 The interior game of v19 to v21 (tasks 8 and 9: battery, sanity, screens, `E` pickup, notes) is built and
 tested, but `index.html` no longer loads it (`src/main-interior.ts` is kept, unused). The tasks below are not a plan.

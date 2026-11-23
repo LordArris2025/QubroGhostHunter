@@ -373,20 +373,26 @@ export function chandelier(m: Mats, ceilingY: number, hangY: number): Chandelier
     body.add(web);
   }
   group.add(body);
-  group.position.y = hangY;
+  // It swings from the ceiling rose, so the pivot is at the top of the chain.
+  const pivot = new Group();
+  pivot.position.y = ceilingY;
+  group.position.y = hangY - ceilingY;
+  pivot.add(group);
   return {
-    group,
+    group: pivot,
     update(time, calm) {
       if (calm) {
-        group.rotation.set(0, 0, 0);
+        pivot.rotation.set(0, 0, 0);
         return;
       }
-      // Mostly still; every 17 s it moves for a few seconds, as if something brushed it.
+      // v29: it swings from the start, as if a draught blows through the hall, with slow gusts;
+      // every 17 s a stronger push, as if something brushed it.
       const k = (time % 17) / 17;
       const push = k > 0.78 ? Math.sin(((k - 0.78) / 0.22) * Math.PI) : 0;
-      group.rotation.z = Math.sin(time * 1.3) * (0.004 + 0.025 * push);
-      group.rotation.x = Math.sin(time * 1.1 + 1) * (0.003 + 0.018 * push);
-      body.rotation.y = Math.sin(time * 0.2) * 0.04 + push * 0.12;
+      const gust = 0.7 + 0.3 * Math.sin(time * 0.23) * Math.sin(time * 0.11 + 2);
+      pivot.rotation.z = Math.sin(time * 0.9) * (0.045 * gust + 0.03 * push);
+      pivot.rotation.x = Math.sin(time * 0.75 + 1) * (0.028 * gust + 0.02 * push);
+      body.rotation.y = Math.sin(time * 0.2) * 0.08 + push * 0.12;
     },
   };
 }

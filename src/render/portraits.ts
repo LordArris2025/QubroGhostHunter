@@ -6,7 +6,7 @@ import { createRng, type Rng } from '../game/rng';
  * paintings of the house's ghosts, lit from the upper left like a candle-lit sitting:
  *   0 pontianak: dead-white face, long black hair, black eyes, blood at the mouth, a white robe
  *   1 jiangshi: blue-grey Qing-era corpse with a round hat, open mouth with long fangs (no talisman)
- *   2 toyol: green, bald, pointed ears, yellow bloodshot eyes, a snarling mouth of jagged teeth
+ *   2 toyol: whole body crouching in a torn rag; green, bald, pointed ears, yellow eyes, jagged teeth (v29)
  *   3 a woman's face looking through a curtain of very long hair
  *   4 the old master of the house: grey dead skin, white eyes, a grin far too wide
  */
@@ -16,13 +16,16 @@ const H = 680;
 interface Look {
   skin: [number, number, number];
   bg: string;
+  /** Old varnish and dark corners; lower for the darker paintings so they still read under the flashlight. */
+  varnish: number;
+  vignette: number;
 }
 const LOOKS: Look[] = [
-  { skin: [214, 214, 206], bg: '#1a2230' },
-  { skin: [150, 168, 182], bg: '#141c22' },
-  { skin: [92, 150, 70], bg: '#141a10' },
-  { skin: [196, 194, 182], bg: '#0c0f12' },
-  { skin: [170, 164, 150], bg: '#22180f' },
+  { skin: [214, 214, 206], bg: '#1a2230', varnish: 0.22, vignette: 0.85 },
+  { skin: [150, 168, 182], bg: '#141c22', varnish: 0.22, vignette: 0.85 },
+  { skin: [104, 156, 78], bg: '#2a2c1c', varnish: 0.12, vignette: 0.6 },
+  { skin: [226, 222, 208], bg: '#2c343c', varnish: 0.06, vignette: 0.4 },
+  { skin: [206, 198, 180], bg: '#4a3a26', varnish: 0.06, vignette: 0.4 },
 ];
 
 const rgb = (c: [number, number, number], k = 1, a = 1) =>
@@ -294,6 +297,168 @@ function robe(g: CanvasRenderingContext2D, r: Rng, cx: number, neckY: number, co
   }
 }
 
+function poly(g: CanvasRenderingContext2D, pts: Array<[number, number]>): () => void {
+  return () => {
+    g.beginPath();
+    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.closePath();
+  };
+}
+
+/** A limb from (x0,y0) to (x1,y1), w0 wide at the start and w1 at the end. */
+function limb(x0: number, y0: number, x1: number, y1: number, w0: number, w1: number): Array<[number, number]> {
+  const a = Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2;
+  const cx = Math.cos(a);
+  const sy = Math.sin(a);
+  return [[x0 + cx * w0, y0 + sy * w0], [x1 + cx * w1, y1 + sy * w1], [x1 - cx * w1, y1 - sy * w1], [x0 - cx * w0, y0 - sy * w0]];
+}
+
+/** Long curved claws from a point, bone-yellow. */
+function claws(g: CanvasRenderingContext2D, x: number, y: number, dir: number, n: number, len: number): void {
+  g.strokeStyle = '#cfc49a';
+  g.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const dx = (i - (n - 1) / 2) * 9;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(x + dx, y);
+    g.quadraticCurveTo(x + dx + dir * 6, y + len * 0.7, x + dx - dir * 4, y + len);
+    g.stroke();
+  }
+}
+
+/** Torn, filthy cloth: a jagged hem, folds, holes and stains, close to the background so it melts into it. */
+function rag(g: CanvasRenderingContext2D, r: Rng, pts: Array<[number, number]>, hemY: number, x0: number, x1: number): void {
+  const shape: Array<[number, number]> = [...pts];
+  for (let x = x1; x >= x0; x -= 9 + r.next() * 10) shape.push([x, hemY + r.next() * 46 - (r.next() < 0.2 ? 30 : 0)]);
+  g.save();
+  poly(g, shape)();
+  g.clip();
+  const cl = g.createLinearGradient(0, pts[0]?.[1] ?? 0, 0, hemY + 40);
+  cl.addColorStop(0, '#4a4430');
+  cl.addColorStop(1, '#1c1a12');
+  g.fillStyle = cl;
+  g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 18; i++) {
+    const x = x0 + r.next() * (x1 - x0);
+    g.strokeStyle = `rgba(0,0,0,${0.2 + r.next() * 0.3})`;
+    g.lineWidth = 2 + r.next() * 5;
+    g.beginPath();
+    g.moveTo(x, (pts[0]?.[1] ?? 0) + r.next() * 30);
+    g.quadraticCurveTo(x + (r.next() - 0.5) * 30, hemY - 40, x + (r.next() - 0.5) * 20, hemY + 40);
+    g.stroke();
+  }
+  for (let i = 0; i < 12; i++) {
+    const x = x0 + r.next() * (x1 - x0);
+    const y = (pts[0]?.[1] ?? 0) + r.next() * (hemY - (pts[0]?.[1] ?? 0));
+    const s = 10 + r.next() * 26;
+    const st = g.createRadialGradient(x, y, 0, x, y, s);
+    st.addColorStop(0, r.next() < 0.3 ? 'rgba(70,20,10,0.45)' : 'rgba(10,8,4,0.5)');
+    st.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = st;
+    g.fillRect(x - s, y - s, s * 2, s * 2);
+  }
+  g.restore();
+  // Moth holes show the dark behind.
+  g.fillStyle = 'rgba(6,6,4,0.9)';
+  for (let i = 0; i < 7; i++) {
+    g.beginPath();
+    g.ellipse(x0 + r.next() * (x1 - x0), (pts[0]?.[1] ?? 0) + 20 + r.next() * (hemY - (pts[0]?.[1] ?? 0) - 20), 3 + r.next() * 8, 2 + r.next() * 6, r.next() * 3, 0, Math.PI * 2);
+    g.fill();
+  }
+  // Loose threads hang from the hem.
+  g.strokeStyle = 'rgba(60,54,38,0.8)';
+  g.lineWidth = 1;
+  for (let i = 0; i < 14; i++) {
+    const x = x0 + r.next() * (x1 - x0);
+    g.beginPath();
+    g.moveTo(x, hemY + 10);
+    g.lineTo(x + (r.next() - 0.5) * 8, hemY + 40 + r.next() * 40);
+    g.stroke();
+  }
+}
+
+/**
+ * The toyol, whole body, crouching on its heels in the dark: gaunt and wiry (ribs, knobbly joints, long
+ * arms and claws; deliberately not a baby's body), wrapped in a torn filthy rag that melts into the
+ * background. Green, bald, pointed ears, yellow eyes, jagged teeth (owner's decision, v28).
+ */
+function toyol(g: CanvasRenderingContext2D, r: Rng, c: [number, number, number], cx: number): void {
+  const floor = g.createRadialGradient(cx, 640, 10, cx, 640, 260);
+  floor.addColorStop(0, 'rgba(0,0,0,0.75)');
+  floor.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = floor;
+  g.fillRect(0, 380, W, H - 380);
+  // Hunched torso with ribs.
+  skin(g, r, () => {
+    g.beginPath();
+    g.moveTo(cx - 92, 318);
+    g.quadraticCurveTo(cx - 82, 440, cx - 50, 505);
+    g.lineTo(cx + 50, 505);
+    g.quadraticCurveTo(cx + 82, 440, cx + 92, 318);
+    g.quadraticCurveTo(cx, 280, cx - 92, 318);
+    g.closePath();
+  }, c, cx - 20, 400, 120);
+  g.strokeStyle = 'rgba(15,30,8,0.55)';
+  g.lineWidth = 2.5;
+  for (let i = 0; i < 5; i++) {
+    for (const s of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(cx + s * 8, 360 + i * 22);
+      g.quadraticCurveTo(cx + s * 50, 352 + i * 22, cx + s * (72 - i * 3), 372 + i * 24);
+      g.stroke();
+    }
+  }
+  // Crouched legs: knees up high beside the chest, feet flat with long toes.
+  for (const s of [-1, 1]) {
+    skin(g, r, poly(g, limb(cx + s * 45, 490, cx + s * 150, 372, 34, 24)), c, cx + s * 100, 430, 90);
+    skin(g, r, poly(g, limb(cx + s * 150, 372, cx + s * 142, 600, 24, 15)), c, cx + s * 146, 480, 110);
+    g.fillStyle = rgb(c, 0.9);
+    g.beginPath();
+    g.arc(cx + s * 150, 372, 25, 0, Math.PI * 2); // knobbly knee
+    g.fill();
+    skin(g, r, poly(g, [[cx + s * 125, 590], [cx + s * 162, 590], [cx + s * 182, 630], [cx + s * 108, 632]]), c, cx + s * 145, 610, 50);
+    claws(g, cx + s * 145, 628, s, 4, 20);
+  }
+  // Waist rag between the knees.
+  rag(g, r, [[cx - 70, 470], [cx + 70, 470]], 565, cx - 80, cx + 80);
+  // Long thin arms hanging over the knees, claws dangling between them.
+  for (const s of [-1, 1]) {
+    skin(g, r, poly(g, limb(cx + s * 88, 325, cx + s * 175, 440, 20, 14)), c, cx + s * 130, 380, 80);
+    skin(g, r, poly(g, limb(cx + s * 175, 440, cx + s * 70, 540, 14, 10)), c, cx + s * 120, 490, 80);
+    g.fillStyle = rgb(c, 0.7);
+    g.beginPath();
+    g.ellipse(cx + s * 64, 548, 17, 13, 0, 0, Math.PI * 2);
+    g.fill();
+    claws(g, cx + s * 64, 556, -s, 4, 34);
+  }
+  // A rag over one shoulder like a torn shawl.
+  rag(g, r, [[cx - 105, 305], [cx - 20, 292], [cx + 50, 330]], 400, cx - 110, cx + 50);
+  // Ears, then the bald head with its wrinkled scalp.
+  const cy = 215;
+  for (const s of [-1, 1]) {
+    skin(g, r, poly(g, [[cx + s * 64, cy - 10], [cx + s * 160, cy - 90], [cx + s * 70, cy + 40]]), c, cx + s * 100, cy - 30, 70);
+  }
+  skin(g, r, headPath(g, cx, cy, 82, 98, 0.85), c, cx, cy - 8, 105);
+  for (let i = 0; i < 5; i++) {
+    g.strokeStyle = 'rgba(20,40,10,0.45)';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.arc(cx - 10 + i * 5, cy - 56 - i * 3, 26 + i * 4, Math.PI * 1.15, Math.PI * 1.6);
+    g.stroke();
+  }
+  veins(g, r, cx + 40, cy - 40, 4, 'rgba(20,50,20,0.5)');
+  eyes(g, r, cx, cy - 10, 33, 17, '#d0a818', true);
+  nose(g, cx, cy + 26, 13, c);
+  mouth(g, r, cx, cy + 66, 42, 25, false, true, 'rgba(40,60,20,0.95)');
+  // The edges sink into the background murk.
+  const murk = g.createRadialGradient(cx, 400, 150, cx, 400, 340);
+  murk.addColorStop(0, 'rgba(42,44,28,0)');
+  murk.addColorStop(1, 'rgba(30,32,20,0.7)');
+  g.fillStyle = murk;
+  g.fillRect(0, 0, W, H);
+}
+
 function paint(kind: number, g: CanvasRenderingContext2D, r: Rng): void {
   const look = LOOKS[kind % LOOKS.length] as Look;
   const c = look.skin;
@@ -339,38 +504,10 @@ function paint(kind: number, g: CanvasRenderingContext2D, r: Rng): void {
     g.arc(cx, cy - 226, 16, 0, Math.PI * 2);
     g.fill();
   } else if (kind === 2) {
-    // Toyol: green, bald, pointed ears, crouched shoulders.
-    g.fillStyle = rgb(c, 0.4);
-    g.beginPath();
-    g.ellipse(cx, H - 30, 230, 200, 0, Math.PI, 0);
-    g.fill();
-    skin(g, r, () => {
-      g.beginPath();
-      g.ellipse(cx, H - 40, 220, 190, 0, Math.PI, 0);
-    }, c, cx - 60, H - 160, 260);
-    for (const s of [-1, 1]) {
-      skin(g, r, () => {
-        g.beginPath();
-        g.moveTo(cx + s * 110, cy - 10);
-        g.quadraticCurveTo(cx + s * 220, cy - 100, cx + s * 200, cy - 150);
-        g.quadraticCurveTo(cx + s * 170, cy - 40, cx + s * 110, cy + 50);
-        g.closePath();
-      }, c, cx + s * 160, cy - 60, 90);
-    }
-    skin(g, r, headPath(g, cx, cy, 128, 150, 0.85), c, cx, cy - 10, 160);
-    for (let i = 0; i < 6; i++) {
-      g.strokeStyle = 'rgba(20,40,10,0.45)';
-      g.lineWidth = 2;
-      g.beginPath();
-      g.arc(cx - 20 + i * 8, cy - 90 - i * 4, 40 + i * 6, Math.PI * 1.15, Math.PI * 1.6);
-      g.stroke();
-    }
-    eyes(g, r, cx, cy - 14, 50, 26, '#c8a018', true);
-    nose(g, cx, cy + 40, 20, c);
-    mouth(g, r, cx, cy + 102, 62, 40, false, true, 'rgba(40,60,20,0.95)');
+    toyol(g, r, c, cx);
   } else if (kind === 3) {
     // A face through a curtain of very long hair.
-    hair(g, r, cx - 200, cx + 200, 40, H, 900, 0.6);
+    hair(g, r, cx - 200, cx + 200, 40, H, 520, 0.6);
     skin(g, r, headPath(g, cx + 6, cy - 10, 70, 100), c, cx, cy - 10, 110);
     eyes(g, r, cx + 6, cy - 30, 28, 14, 'white', false);
     nose(g, cx + 6, cy + 14, 12, c);
@@ -380,9 +517,9 @@ function paint(kind: number, g: CanvasRenderingContext2D, r: Rng): void {
     g.moveTo(cx - 28, cy + 52);
     g.quadraticCurveTo(cx + 6, cy + 70, cx + 44, cy + 48);
     g.stroke();
-    hair(g, r, cx - 90, cx - 20, 60, H, 260, 0.3);
-    hair(g, r, cx + 30, cx + 100, 60, H, 260, 0.3);
-    hair(g, r, cx - 30, cx + 40, 90, cy - 40, 40, 0.2);
+    hair(g, r, cx - 90, cx - 40, 60, H, 110, 0.3);
+    hair(g, r, cx + 50, cx + 100, 60, H, 110, 0.3);
+    hair(g, r, cx - 30, cx + 40, 90, cy - 40, 18, 0.2);
   } else {
     // The old master: grey dead skin, white eyes, a grin too wide.
     robe(g, r, cx, 400, '#120d09', 'rgba(70,50,30,0.3)');
@@ -427,7 +564,7 @@ export function portraitTexture(kind: number): Texture {
   g.fillRect(0, 0, W, H);
   paint(kind % LOOKS.length, g, r);
   // Old varnish, craquelure, dark corners, mould.
-  g.fillStyle = 'rgba(60,40,10,0.22)';
+  g.fillStyle = `rgba(60,40,10,${look.varnish})`;
   g.fillRect(0, 0, W, H);
   g.strokeStyle = 'rgba(0,0,0,0.3)';
   g.lineWidth = 0.6;
@@ -441,7 +578,7 @@ export function portraitTexture(kind: number): Texture {
   }
   const vig = g.createRadialGradient(W / 2, H * 0.42, H * 0.25, W / 2, H / 2, H * 0.72);
   vig.addColorStop(0, 'rgba(0,0,0,0)');
-  vig.addColorStop(1, 'rgba(0,0,0,0.85)');
+  vig.addColorStop(1, `rgba(0,0,0,${look.vignette})`);
   g.fillStyle = vig;
   g.fillRect(0, 0, W, H);
   grain(g, r, 9000, 0.1);

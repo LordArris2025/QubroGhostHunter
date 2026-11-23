@@ -181,6 +181,11 @@ function enterHall(): void {
     { at: 6, cue: 'floorCreak', every: 14 },
     { at: 13.3, cue: 'chandelier', every: 17 },
     { at: 24, cue: 'groan', every: 47 },
+    { at: 3, cue: 'chain', every: 11 },
+    { at: 9, cue: 'spiders', every: 19 },
+    { at: 18, cue: 'knock', every: 29 },
+    { at: 33, cue: 'upstairs', every: 41 },
+    { at: 44, cue: 'whisper', every: 37 },
   ];
   objective.textContent = 'The hall. Look around with the flashlight (F) · H: help';
 }

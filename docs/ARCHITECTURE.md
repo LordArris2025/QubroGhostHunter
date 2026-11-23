@@ -228,3 +228,8 @@ flowchart LR
 - Performance: measured once (v10): 60 fps, the display cap, in four rooms on a MacBook Air M1, dev server.
   Production build, other machines and the full game are not measured yet (task 27).
 - v26: after the front door you enter the dark hall (phase 2, no ghost yet). `E` or a ray click reads the old notebook. Code: `src/game/hall.ts`, `src/render/hall*.ts`.
+
+## Hall atmosphere (v29)
+- `src/render/spiders.ts`: red-eyed spiders, instanced. Hangers on threads from the ceiling and the chandelier (anchors follow the chandelier's pivot); crawlers on the four walls.
+- The chandelier swings from a pivot at the ceiling rose (`hall-furniture.ts`).
+- `src/render/portraits.ts`: per-portrait varnish and vignette; full-body crouching toyol.

@@ -444,6 +444,32 @@ export function createAudioEngine(): AudioEngine {
         case 'page':
           for (let i = 0; i < 3; i++) burst(t + i * 0.22, 0.14, 1500, 6000, 0.03, 0.1, 0.1);
           break;
+        case 'whisper': {
+          // Breathy hissed syllables, close, drifting from one ear to the other. Kept quiet.
+          const side = rng.next() < 0.5 ? -1 : 1;
+          for (let i = 0; i < 9; i++) {
+            const lo = 1400 + rng.next() * 1200;
+            burst(t + i * 0.16 + rng.next() * 0.06, 0.09 + rng.next() * 0.12, lo, lo + 2500, 0.022, side * (0.9 - i * 0.12), 0.25);
+          }
+          break;
+        }
+        case 'knock': {
+          const pan = (rng.next() - 0.5) * 1.8;
+          for (let i = 0; i < 3; i++) burst(t + i * (0.32 + rng.next() * 0.1), 0.07, 50, 260, 0.09, pan, 0.6);
+          break;
+        }
+        case 'upstairs':
+          // Heavy, slow and muffled through the ceiling, from the stairs side.
+          for (let i = 0; i < 6; i++) burst(t + i * 0.85, 0.12, 40, 180, 0.07, -0.2 + i * 0.08, 0.8);
+          woodCreak(0.8, 0.9, 0.03, 0, 0.8);
+          break;
+        case 'chain':
+          for (let i = 0; i < 5; i++) burst(t + i * 0.38, 0.08, 2200, 6500, 0.018, (rng.next() - 0.5) * 0.3, 0.5);
+          woodCreak(2.4, 1.2, 0.025, 0, 0.6);
+          break;
+        case 'spiders':
+          for (let i = 0; i < 40; i++) burst(t + rng.next() * 1.8, 0.015, 4000, 9000, 0.01, (rng.next() - 0.5) * 1.8, 0.2);
+          break;
       }
     },
     step(surface = 'gravel') {

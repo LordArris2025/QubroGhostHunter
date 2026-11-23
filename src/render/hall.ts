@@ -41,6 +41,7 @@ import {
 } from './hall-furniture';
 import { ceilingTexture, floorTexture, moteTexture, notebookTexture, shaftTexture, wallpaperTexture } from './hall-textures';
 import { rottenWoodTexture } from './outside-textures';
+import { createSpiders } from './spiders';
 /**
  * Phase 2 (v26): the hall inside the manor. Dark: no lamp, no candle burns. The flashlight is the
  * light; thin cold moonlight comes through cracks in the boarded windows. Old furniture under
@@ -279,6 +280,8 @@ export function createHall(camera: PerspectiveCamera): HallView {
   chand.group.position.x = TABLE.x;
   chand.group.position.z = TABLE.z;
   group.add(chand.group);
+  // ----- red-eyed spiders on threads and on the walls (v29) -----
+  const spiders = createSpiders(group, chand.group, { halfWidth: W, backZ: B, height: H });
 
   // ----- cobwebs in the corners and on the stairs -----
   const corners: Array<[number, number, number, number]> = [
@@ -355,6 +358,7 @@ export function createHall(camera: PerspectiveCamera): HallView {
     update(dt, px, pz) {
       time += dt;
       chand.update(time, !!calm);
+      spiders.update(dt, time, !!calm);
       // Motes drift slowly and wrap round the player.
       const a = moteGeo.attributes.position as BufferAttribute;
       for (let i = 0; i < MOTES; i++) {

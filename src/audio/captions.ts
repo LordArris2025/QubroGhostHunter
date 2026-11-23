@@ -15,6 +15,11 @@ export const CUE_IDS = [
   'chandelier',
   'groan',
   'page',
+  'whisper',
+  'knock',
+  'upstairs',
+  'chain',
+  'spiders',
 ] as const;
 export type CueId = (typeof CUE_IDS)[number];
 
@@ -34,4 +39,9 @@ export const CAPTIONS: Readonly<Partial<Record<CueId, string>>> = {
   chandelier: '[the chandelier creaks overhead]',
   groan: '[the old house groans]',
   page: '[pages turn]',
+  whisper: '[someone whispers close behind you]',
+  knock: '[something knocks inside the wall]',
+  upstairs: '[slow footsteps cross the floor upstairs]',
+  chain: '[the chandelier chain creaks as it swings]',
+  spiders: '[many small legs scuttle over the walls]',
 };
