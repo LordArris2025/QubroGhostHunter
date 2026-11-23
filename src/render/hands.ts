@@ -40,10 +40,21 @@ export const HAND_LAYER = 1;
 
 const UP = new Vector3(0, 1, 0);
 const SPHERE = new SphereGeometry(1, 24, 18);
-const LIGHT_INTENSITY = 190;
+/**
+ * Flashlight power levels (keys 1, 2, 3). Level 1 is the beam of v23 to v26; 2 is brighter and wider;
+ * 3 is the brightest and widest and reaches furthest. `angle` is the cone half-angle in radians.
+ */
+export const TORCH_LEVELS = [
+  { intensity: 190, angle: 0.36, distance: 32, halo: 1 },
+  { intensity: 420, angle: 0.5, distance: 40, halo: 1.35 },
+  { intensity: 850, angle: 0.68, distance: 50, halo: 1.8 },
+] as const;
+export type TorchLevel = 1 | 2 | 3;
 
 export interface Hands {
   setLight(on: boolean): void;
+  /** Sets the flashlight power: 1 (as before), 2 (brighter, wider), 3 (brightest, widest). */
+  setPower(level: TorchLevel): void;
   /** `walking` is 0 or 1; `signal` is the tracker's ghost signal, 0 to 1. */
   update(dt: number, walking: number, signal: number): void;
   /** World position of the flashlight lens, where the beam and the ray pointer start. */
@@ -439,6 +450,8 @@ export function createHands(camera: PerspectiveCamera): Hands {
 
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let on = false;
+  let level: (typeof TORCH_LEVELS)[number] = TORCH_LEVELS[0];
+  const haloBase = torch.halo.scale.clone();
   let t = 0;
   let sway = 0;
   let sweep = 0;
@@ -454,12 +467,18 @@ export function createHands(camera: PerspectiveCamera): Hands {
       torch.lensMat.color.setHex(on ? 0xfff6dc : 0x2a2c31);
       torch.halo.visible = on;
     },
+    setPower(value) {
+      level = TORCH_LEVELS[value - 1];
+      torch.spot.angle = level.angle;
+      torch.spot.distance = level.distance;
+      torch.halo.scale.copy(haloBase).multiplyScalar(level.halo);
+    },
     update(dt, walking, signal) {
       t += dt;
       sweep += dt * (calm ? 0.8 : 2.2);
       drawTracker(tracker.canvas, sweep, Math.min(1, Math.max(0, signal)), noise, calm);
       tracker.texture.needsUpdate = true;
-      torch.spot.intensity = on ? LIGHT_INTENSITY * (1 + (calm ? 0.01 : 0.03) * Math.sin(t * 17) * Math.sin(t * 5.3)) : 0;
+      torch.spot.intensity = on ? level.intensity * (1 + (calm ? 0.01 : 0.03) * Math.sin(t * 17) * Math.sin(t * 5.3)) : 0;
       if (calm) return;
       sway += (walking - sway) * Math.min(1, dt * 4);
       const a = t * (1.3 + sway * 4.6);

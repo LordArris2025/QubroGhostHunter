@@ -343,3 +343,9 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Hard:** two long file writes stalled and were lost; the hall renderer was split into three smaller files. The first screenshot showed the boarded windows too bright; the night behind them and the moonlight were made darker.
 - **Checked:** typecheck, lint, 121 tests, build, headless screenshots. **Not checked:** sound, feel, a real click on the notebook.
 - **Hooks:** no evidence any ran (`$TMPDIR/qubro-protect-steering.log` still absent). **Process:** env `UltraHunter2026`, version bump, docs, `check:submission`, zip last; no push.
+## v27: flashlight power levels, performance panel
+- **Asked:** flashlight power 1, 2, 3 (3 brightest and widest, 2 medium, 1 as now); FPS with CPU and GPU usage on screen, floating like the help.
+- **Files:** `src/render/hands.ts`, new `src/render/stats.ts`, `src/main.ts`, `src/ui/help.ts`, `phase1.ts`; CHANGELOG, tasks (H5), `package.json` (27.0.0).
+- **Decision / honesty:** real system CPU and GPU usage cannot be read from a web page. The panel shows the game's main-thread share of each frame and the GPU drawing time (WebGL timer query) where available, else "n/a". This is said in the code, help and CHANGELOG.
+- **Checked:** typecheck, lint, 121 tests, build. **Not checked:** how it looks (headless screenshots failed after the laptop restart), sound, feel.
+- **Hooks:** no evidence any ran. **Process:** env `UltraHunter2026`, version bump, docs, `check:submission`, zip last; no push.

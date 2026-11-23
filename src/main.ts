@@ -27,6 +27,7 @@ import { createFirstPersonControls } from './render/controls';
 import { createHands, HAND_LAYER } from './render/hands';
 import { createHall } from './render/hall';
 import { createOutside } from './render/outside';
+import { createStatsPanel } from './render/stats';
 import { createRenderContext, EYE_HEIGHT } from './render/scene';
 import { createHelpPanel } from './ui/help';
 import { createNoteOverlay } from './ui/notes';
@@ -44,7 +45,7 @@ import { createPromptLine } from './ui/prompt';
  *   ?z=10       start at that z along the lane (44 = the start, 0 = the gate, -18 = the yard by the door)
  *   ?yaw=90     start looking that way, in degrees (0 = north, towards the manor)
  *   ?hall=1     start inside the hall (phase 2), skipping the walk (?x= and ?z= place you in it)
- *   ?light=1    start with the flashlight on
+ *   ?light=1    start with the flashlight on (?power=1..3 sets its power)
  *   ?clean=1    hide all on-screen text and the hands, for screenshots (also skips the title)
  */
 const app = document.getElementById('app');
@@ -71,6 +72,8 @@ const baseAmbient = ctx.scene.children.filter((c): c is AmbientLight => c instan
 const audio = createAudioEngine();
 const prompt = createPromptLine(app);
 const hands = createHands(ctx.camera);
+const stats = createStatsPanel(ctx.camera, ctx.renderer);
+let frameDt = 0;
 
 // Two passes: the world, then the hands on their own layer over it, so they never sink into a fence.
 // Lights light both layers. The sky sphere replaces the flat background colour.
@@ -82,6 +85,7 @@ ctx.scene.traverse((o) => {
 });
 function renderFrame(): void {
   const { renderer, scene, camera } = ctx;
+  stats.beginGpu();
   renderer.clear();
   camera.layers.set(0);
   renderer.render(scene, camera);
@@ -89,6 +93,8 @@ function renderFrame(): void {
   camera.layers.set(HAND_LAYER);
   renderer.render(scene, camera);
   camera.layers.set(0);
+  stats.endGpu();
+  stats.end(frameDt);
 }
 const lens = new Vector3();
 let rayOn = true;
@@ -118,6 +124,7 @@ let hallSounds: Array<{ at: number; cue: CueId; every: number }> = [];
 if (clean) {
   prompt.hide();
   hands.setVisible(false);
+  stats.setVisible(false);
 }
 
 let walk: OutsideState = createWalk();
@@ -199,6 +206,7 @@ function startRun(): void {
   world.setBushEyes(0);
   world.setDoorEyes(0);
   hands.setLight(false);
+  hands.setPower(1);
   help.hide();
   place();
   started = true;
@@ -315,6 +323,10 @@ window.addEventListener('keydown', (e) => {
     else if (controls.isLocked && (mode === 'hall' || !walk.finished)) openHelp();
     return;
   }
+  if (e.code === 'KeyP') {
+    prompt.say(stats.toggle() ? 'Performance panel on.' : 'Performance panel off.', 1500);
+    return;
+  }
   if (e.code === 'KeyM') {
     prompt.say(audio.toggleMute() ? 'Sound off.' : 'Sound on.', 1800);
     return;
@@ -323,6 +335,15 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyR') {
     rayOn = !rayOn;
     prompt.say(rayOn ? 'Ray pointer on.' : 'Ray pointer off.', 1500);
+  } else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
+    const lvl = Number(e.code.slice(5)) as 1 | 2 | 3;
+    hands.setPower(lvl);
+    if (!phoneOn) {
+      phoneOn = true;
+      hands.setLight(true);
+    }
+    audio.play('click');
+    prompt.say(`Flashlight power ${lvl}.`, 1500);
   } else if (e.code === 'KeyF') {
     phoneOn = !phoneOn;
     hands.setLight(phoneOn);
@@ -343,6 +364,7 @@ if (params.get('hall') === '1') {
   if (params.has('z')) ctx.camera.position.z = startZ;
   controls.setLook(Number(params.get('yaw')) || 0, Number(params.get('pitch')) || 0);
 }
+if (params.has('power')) hands.setPower((Math.min(3, Math.max(1, Number(params.get('power')) || 1)) as 1 | 2 | 3));
 if (params.get('light') === '1') {
   phoneOn = true;
   hands.setLight(true);
@@ -356,6 +378,8 @@ let lastZ = ctx.camera.position.z;
 function frame(now: number): void {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
+  frameDt = dt;
+  stats.begin();
   controls.update(dt);
   if (mode === 'hall') {
     hallFrame(dt);

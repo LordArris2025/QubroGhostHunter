@@ -14,6 +14,8 @@ const LINES: ReadonlyArray<readonly [string, string]> = [
   ['Mouse', 'Look. The dot in the middle is where you aim.'],
   ['R', 'Ray pointer on or off. It shines from the tip of the flashlight; aim it at the glowing ? sign and click to open this help.'],
   ['F', 'Flashlight on or off (right hand). Its other mode, capture, comes in phase 2.'],
+  ['P', 'Performance panel on or off: FPS, CPU (the game\'s main-thread share of each frame) and GPU (drawing time, where the browser allows measuring it).'],
+  ['1 2 3', 'Flashlight power: 1 normal, 2 brighter and wider, 3 brightest and widest.'],
   ['Tracker', 'Left hand. It shows how near a ghost is: the signal bar and red blips rise near eyes in the dark.'],
   ['E', 'Push the front door when you stand near it'],
   ['M', 'Sound on or off. Every sound that matters also has a caption.'],

@@ -57,3 +57,4 @@ Enable Pages once: repository Settings, Pages, Source: GitHub Actions. Keep the 
 
 [MIT](LICENSE) (OSI-approved). Libraries and their licenses are in [CREDITS.md](CREDITS.md).
 - v26: after the front door you enter the dark hall (phase 2, no ghost yet). `E` or a ray click reads the old notebook. Code: `src/game/hall.ts`, `src/render/hall*.ts`.
+- v27: flashlight power with `1`, `2`, `3` (3 is brightest and widest); `P` shows a floating panel with FPS, CPU (the game's main-thread share) and GPU (drawing time, where the browser allows it).

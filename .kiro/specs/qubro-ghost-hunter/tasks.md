@@ -103,6 +103,7 @@ so it can look deeper and more real than the flat pictures. Ends at the front do
 - [x] H1. Hall logic (pure): `game/hall.ts` (walkable floor, furniture, the notebook, low tracker signal) with tests
 - [x] H2. The hall in 3D: `render/hall.ts`, `hall-furniture.ts`, `hall-textures.ts` (dark, sheeted and broken furniture, portraits, chandelier, notebook)
 - [x] H3. Door to hall flow, notebook overlay, hall sounds and captions (`main.ts`, `audio/`)
+- [x] H5. Flashlight power 1 2 3 and the floating FPS / CPU / GPU panel (`P`), owner's request (v27)
 - [ ] H4. **Owner test of the hall** with `./run.sh`
 ## On hold: the interior and everything after (owner designs phase 2)
 The interior game of v19 to v21 (tasks 8 and 9: battery, sanity, screens, `E` pickup, notes) is built and
