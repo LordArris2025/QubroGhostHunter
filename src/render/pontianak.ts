@@ -17,7 +17,7 @@ import {
 import { specOf, type Member, type Role } from '../game/pack';
 import { anchorOffset, findAnchors, layoutFromAnchors, type SpriteAnchors } from './art-anchors';
 /**
- * v32: one pontianak of the pack, drawn with the approved art (`public/art/pontianak.svg`, its red-eye
+ * v32: one pontianak of the pack (three hunt at once), drawn with the approved art (`public/art/pontianak.svg`, its red-eye
  * layer and the new open-mouth layer `pontianak-mouth-open.svg`), placed by the anchors in
  * `public/art/manifest.json`. She is a plane that turns to face the player; the pose depends on her
  * role and phase:

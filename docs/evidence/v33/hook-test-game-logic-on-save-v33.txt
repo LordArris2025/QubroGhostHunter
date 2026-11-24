@@ -1,0 +1,33 @@
+Hook test-game-logic-on-save (PostFileSave, matcher src/game/.*\.ts$, action `npm test --silent`)
+Live check in the v33 session, 2026-11-25, Kiro IDE agent (model Claude Opus 5.5).
+
+Until v32 this hook had no evidence. The hook's output goes nowhere the agent can see, so the check
+reads Vitest's own record of each run: node_modules/.vite/vitest/<hash>/results.json, which stores a
+`lastRun` start time (ms) for every test file and is rewritten after every run.
+
+Method: three small comment-only edits by the agent (str_replace), two in src/game/, one control
+outside it. The agent ran no test command between them. Times of the edits come from the guard log
+($TMPDIR/qubro-protect-steering.log, one line per tool call) and the IDE's file snapshots
+(Kiro Logs.log, "Created snapshot ... for <file>").
+
+| Edit | File | Edit time (guard log / IDE snapshot) | Vitest lastRun after it | Result |
+|---|---|---|---|---|
+| 1 | src/game/pack.ts | 03:18:54 / 03:18:54.748 | 03:18:55.263 | full run started 0.5 s later, not by the agent |
+| control | src/render/pontianak.ts | 03:23:12 / 03:23:13.151 | unchanged (03:20:04.059, the agent's own run) | no run, as expected: outside the matcher |
+| 2 | src/game/pack.ts | 03:24:27 / 03:24:28.067 | 03:24:28.554 (results.json written 03:24:30) | full run of all 16 test files, all passed (the record also keeps one stale entry, zz-stats.test.ts, a temporary file deleted in v32) |
+
+Other runners ruled out: no Vitest extension installed; the only Vite process was the owner's dev
+server (`vite --port 5173`, started 02:23), which does not run tests; the agent's own test run that
+day (03:20:04) is visible in the record and is not counted.
+
+What this shows: in the Kiro IDE, saving a file in src/game/ runs the whole test suite at once, and
+saving elsewhere does not. What it does not show: the hook's console output (the IDE log has no line
+naming the hook; only "ContextualHookInvoked" lines with no detail). A failing test was not tried.
+
+The edits were comments only and are kept (src/game/pack.ts attackersNow comment, src/render/pontianak.ts
+header comment). Tests after the edits: 161 passed.
+
+Not proven in v33: post-task-checks and post-task-docs (trigger PostTaskExec) fire only when a spec
+task is run from the task list in the IDE ("Start task"). The agent works in chat and cannot press it.
+To prove them, the owner opens .kiro/specs/qubro-ghost-hunter/tasks.md in the IDE, starts one small
+task, and the agent then looks for a test run in results.json and for a new CHANGELOG entry.

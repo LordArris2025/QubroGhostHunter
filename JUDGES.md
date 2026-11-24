@@ -7,7 +7,7 @@
 | Source (public GitHub) | https://github.com/LordArris2025/QubroGhostHunter |
 | Hackathon | Kiroween 2026, category **Costume Contest** |
 | Rule-by-rule evidence | [COMPLIANCE.md](COMPLIANCE.md) |
-| How Kiro was used | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) (evidence table at the top, v31 and v32) and [docs/kiro-log.md](docs/kiro-log.md); raw proof in [docs/evidence/](docs/evidence/) |
+| How Kiro was used | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) (evidence table at the top, v31 to v33) and [docs/kiro-log.md](docs/kiro-log.md); raw proof in [docs/evidence/](docs/evidence/) |
 
 **Phase 1 (v22):** the outside of the manor is playable: a first-person walk from a graveyard lane to the front door in 3D, with 3D hands (flashlight and ghost tracker, v23), a ray pointer and a floating help button, a ruined manor and wind-blown fog (v24), fog, a full moon, red eyes in the bushes, and synthesized sound with captions. It ends at the door; the inside is phase 2.
 

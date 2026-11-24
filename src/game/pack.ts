@@ -657,7 +657,7 @@ export function laughCaptionAt(from: Point, p: Point): string {
   if (d <= 9) return '[a shrill laugh, hi-hi-hi, somewhere in the hall]';
   return '[a loud shrill laugh, mengilai, rings out far off]';
 }
-/** True if two or more are attacking at once (must never happen). */
+/** How many are attacking right now: 0 or 1, never more (the property tests check it after every step). */
 export function attackersNow(state: PackState): number {
   return state.members.filter((m) => ATTACKING.has(m.phase)).length;
 }

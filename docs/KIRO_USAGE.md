@@ -4,9 +4,9 @@ Write-up for the Kiroween 2026 submission form. It follows the questions in the 
 what was used and what was not. Update it after every change (the per-task record is in
 [kiro-log.md](kiro-log.md)).
 
-Status: v32, 2026-11-25.
+Status: v33, 2026-11-25.
 
-## Evidence at a glance (v31, v32)
+## Evidence at a glance (v31 to v33)
 Each Kiro feature, the proof a judge can open, and what it shows. Files are in [`docs/evidence/`](evidence/).
 
 | Kiro feature | Proof | What it shows |
@@ -18,7 +18,8 @@ Each Kiro feature, the proof a judge can open, and what it shows. Files are in [
 | Art anchors (v32) | `public/art/manifest.json` rev6, `src/render/art-anchors.ts` + 6 tests | New anchors `mouthCenter`, `shoulders`, `elbows`, `wrists` and the layer files, read at runtime; the arms turn round those joints |
 | Spec-driven logic (v32) | `src/game/pack.ts`, `pack.test.ts` (21 tests) | The roles in one table; properties: never two attackers, at least 6 s between attacks, a simple player always captures all three (no soft lock) |
 | Agent hook `protect-steering` (PreToolUse) | [`v31/hook-live-block-v31.txt`](evidence/v31/hook-live-block-v31.txt), [`v31/hook-protect-steering-log-2026-11-23.txt`](evidence/v31/hook-protect-steering-log-2026-11-23.txt), owner's IDE screenshots `v31/ide-agent-hooks-1.png`, `-2.png` | A harmless shell command naming a steering file was blocked live with the BLOCKED message (v31, also v28). The guard script logged 122 calls on 2026-11-23. The IDE shows "1 tool call · 1 hook triggered" and the five hook entries |
-| Other hooks (`post-task-checks`, `post-task-docs`, `test-game-logic-on-save`) | none | No evidence they fired: work was done in chat, not from the spec task view. Not claimed |
+| Other hooks (`post-task-checks`, `post-task-docs`) | none | No evidence they fired: work was done in chat, not from the spec task view. Not claimed |
+| Agent hook `test-game-logic-on-save` (v33) | [`v33/hook-test-game-logic-on-save-v33.txt`](evidence/v33/hook-test-game-logic-on-save-v33.txt) | First evidence: saving a file in `src/game/` runs the full test suite within 0.5 s; saving in `src/render/` does not. Method: comment-only edits timed by the guard log and Vitest's lastRun record in results.json |
 | Steering | [`v31/steering-rule-enforced-by-eslint.txt`](evidence/v31/steering-rule-enforced-by-eslint.txt) | `tech.md` rules for `src/game/` checked with ESLint probes. Found a gap (`Math.random` was not banned), fixed in v31, probe re-run |
 | Steering (owner-approved change) | CHANGELOG v28 | `product.md` changed only after the owner ran the unlock himself |
 | MCP (Chrome DevTools) | [`v31/mcp-chrome-devtools-v31.txt`](evidence/v31/mcp-chrome-devtools-v31.txt), [`kiro-cli-mcp-fps.txt`](evidence/kiro-cli-mcp-fps.txt), [`kiro-cli-mcp-fps-phase1.txt`](evidence/kiro-cli-mcp-fps-phase1.txt) | v31: the built game in Chrome, the art and `manifest.json` loaded (status 200), console has only the favicon 404. v10/v22: FPS runs from the Kiro CLI |
@@ -158,6 +159,10 @@ Honest status (v11 to v13, the first session after the hooks were added):
   spec without running a spec task. The agent ran the same checks and the Definition of done by hand.
 - `test-game-logic-on-save`: did not fire. No file in `src/game/` was saved in v11.
 
+**v32, protect-steering:** More live evidence (it has worked live since v28). With the owner's unlock open (the owner ran `touch owner/steering-unlock` himself), the agent changed product.md with two `str_replace` calls. The guard was called for both and let them through (`$TMPDIR/qubro-protect-steering.log` lines 02:28:32 on 2026-11-25). After the owner removed the unlock, a harmless shell command naming the steering path was **blocked** live with the BLOCKED message. Also found: a false positive. The guard blocks any file write whose text quotes the steering path, not only files in the steering folder. This was recorded in the hook-live-block-v32.txt evidence file, not changed.
+
+**v33, test-game-logic-on-save:** Now has evidence. The hook was tested in the IDE by three comment-only edits in the agent's own tool calls (str_replace). Times come from the guard log (`$TMPDIR/qubro-protect-steering.log`) and from Vitest's record of test run times (`node_modules/.vite/vitest/<hash>/results.json`, the lastRun field). Edit 1 and 2 were in `src/game/pack.ts`; a full run of all 16 test files started 0.5 s after each (03:18:55 and 03:24:28; the agent ran no test command in between). Control edit in `src/render/pontianak.ts` did not trigger a test run. What this shows: the hook fires and runs all tests when a src/game/ file is saved. What it does not show: whether a failing test run is reported to the agent or the hook's output elsewhere. The two post-task hooks (`post-task-checks`, `post-task-docs`) still fire only on a spec task started from the IDE task list, which the agent cannot do from chat.
+
 ## Custom agents
 
 One custom agent, `docs-keeper` (`.kiro/agents/docs-keeper.md`), made with Kiro's custom agent
@@ -170,7 +175,7 @@ feature list; a toyol "in the kitchen" (the final design has no kitchen); "Turn 
 instead of "by bright light"; "Tick H7" (already ticked in v29); a guessed cause for a busy port; and
 "no hook observed", which the hook log disproves. Lesson: a cheap documentation agent saves credits, but
 its output must be checked against the code and the logs. The tool permissions cannot be limited by
-path, so the limits are enforced by its prompt, not by Kiro.
+path, so the limits are enforced by its prompt, not by Kiro. **v33:** `docs-keeper` was run a second time as a sub-agent in the Kiro IDE, in this session, to update KIRO_USAGE.md so its body matches v32 and v33. The main agent then checked its output against the evidence files and the code and found seven errors (listed in CHANGELOG v33), which it corrected. As in v30, the agent saves work, but its output must be checked.
 
 ## Generated art: the agent writes code that draws
 
@@ -219,6 +224,8 @@ load with status 200, and the console check found only a favicon 404. Limit: `ta
 `filePath` was refused ("not within any of the configured workspace roots"), so image files were made with
 headless Chrome. Record: [`v31/mcp-chrome-devtools-v31.txt`](evidence/v31/mcp-chrome-devtools-v31.txt).
 
+**v32:** Chrome DevTools MCP was used in the IDE to verify the pontianak's new look (open mouth, electric rope, hand poses, jointed arms in two poses). It checked the approved art (the layered arms at rest alongside the main art) and confirmed all 13 pontianak art files and `manifest.json` load with status 200. The browser could not open a file in `/tmp` (ERR_FILE_NOT_FOUND), so temporary test pages were served by vite preview instead. After a tab closed, some calls returned "No page found"; a fresh page fixed it. Saving a screenshot with `filePath` was refused again, so the image files were made with headless Chrome at the same URLs. Record: [`v32/mcp-chrome-devtools-v32.txt`](evidence/v32/mcp-chrome-devtools-v32.txt).
+
 **Kiro powers:** not used. We did not find a need for one, and adding one only for the list would not be honest.
 
 ## Property-based testing (fast-check)
@@ -226,6 +233,9 @@ headless Chrome. Record: [`v31/mcp-chrome-devtools-v31.txt`](evidence/v31/mcp-ch
 Used for: sanity range, manor solvability, ghost moves, determinism by seed, inventory duplicates,
 conservation of items, "finished runs never change" under random action sequences, and (v2) walking
 and collision: the player always stays on walkable floor and changes room only through an open doorway.
+
+**v32:** New properties in `src/game/pack.test.ts` for the three pontianak pack: (1) never two attackers, (2) attacks at least ATTACK_GAP_MIN (6 s) apart under random inputs, (3) a simple player (power 3; the beam goes to the one tied by the rope, else the attacker, else a weak one, else the nearest seen one; it walks to a weak one and throws the rope) captures all three for any seed within 600 s of game time (no soft lock); the same random-input property also keeps sanity in 0..100 and every position finite, and (4) each one's wake time is in her own role's wake window for any seed. These passed on their first run. PBT has not yet found a bug that unit tests missed; its value here is confidence that the owner's fairness rules ("only one attacks at a time", "always possible to capture all") hold over thousands of random states and inputs, not a few hand-chosen ones.
+
 Did it catch bugs the unit tests would miss? **Not so far.** The one failing test in this build was
 a mistake in a scripted test, not in the rules, and the v2 walking property passed on its first
 run. The property tests did give confidence that the invariants hold over random inputs. We will
@@ -243,7 +253,10 @@ update this section if PBT finds a real bug later.
 
 ## Gaps to close before submitting
 
-- `protect-steering` failed its live test in v15 (not blocked, no log line). v20 rebuilt it; the live re-test in v25 failed, but in v28, after a laptop restart, it blocked a shell command live and let the owner-approved change through (see the v28 note). Then record the hooks firing during tasks 7 and 8, and run the `docs-keeper` agent.
+- `protect-steering` has worked live since v28 (blocked and let through on demand). v32 has evidence. No gap.
+- `test-game-logic-on-save` now has evidence in v33: runs the full suite when src/game/ is saved. No gap.
+- `post-task-checks` and `post-task-docs`: still fire only when a spec task is started from the IDE task list (PostTaskExec). The agent works in chat and cannot press the button. To prove them, the owner opens .kiro/specs/qubro-ghost-hunter/tasks.md, starts a task, and watches the results.json file. Currently no way to prove it without a manual step from the owner.
 - Do not describe features that were not used.
-- **v30 and v31:** protect-steering ran on every tool call (log) and blocked a live probe in v31. The three other hooks still have no evidence of firing; to get it, run one task from the spec task view (PostTaskExec) and save one file in `src/game/` from the editor (PostFileSave), then save the result in `docs/evidence/`.
+- **v30 and v31:** protect-steering ran on every tool call (log) and blocked a live probe in v31. The three other hooks still had no evidence of firing.
 - **v28, protect-steering works live:** After the owner restarted the laptop, the IDE ran the hook: `$TMPDIR/qubro-protect-steering.log` now has a line for every tool call (first lines 14:31 on 2026-11-23), and a shell command that only searched `.kiro/steering/product.md` was **blocked** with the BLOCKED message (exit 2). The owner then ran `touch owner/steering-unlock` himself (15:36) and the `str_replace` on `product.md` went through. **Correction of v25:** the v25 result ('does not work') was wrong for the IDE after a restart; the likely cause is that the IDE had not loaded the v20 hook into the running agent before the restart. protect-steering now works live, for both shell and file-writing tools.
+- **v32 and v33:** protect-steering and test-game-logic-on-save are now proven live. The two post-task hooks remain untestable from chat.

@@ -124,7 +124,10 @@ with the toyol, then the other ghosts. The ghosts are built in later versions, n
 - [x] **P2.** Art from the generator (`tools/art/pontianak.py`): open mouth with fangs, arms cut at the elbow, hands open and claw, front hair layer; manifest rev6 anchors (`mouthCenter`, `shoulders`, `elbows`, `wrists`); `render/art-anchors.ts` + 3 tests
 - [x] **P3.** Render: `render/pontianak.ts` per role (poses, chandelier load, mouth opens and shuts, jointed arms reach and rake), `render/lasso.ts` (rope, coils, sparks, bottle); `main.ts` wiring, `L` low-flash, `?show=` poses; `engine.ts` `silence()` and 8 new cues with captions
 - [x] **P4.** `product.md` updated after the owner's unlock; evidence `docs/evidence/v32/`; Chrome DevTools MCP check of the build
-## v33 (open): levels 1–3, the toyol, Turn to Dust
+## v33 (2026-11-25): evidence of Kiro use
+- [x] **E2.** First evidence for the `test-game-logic-on-save` hook (`docs/evidence/v33/`); docs-keeper's second run on `docs/KIRO_USAGE.md`, checked and corrected; KIRO_USAGE answers every judging question for v32 and v33
+- [ ] **E3.** owner: start one small task from this list in the IDE, so the two post-task hooks can be proven
+## v34 (open): levels 1–3, the toyol, Turn to Dust
 - [ ] H8. Levels 1, 2, 3 (owner, v32: the number and the fierceness of the pontianak, then the toyol)
   - A `level` field; how many pontianak of the `PACK` table hunt, their wake windows and speeds; sanity drain rates vary
   - Level select menu before the game
