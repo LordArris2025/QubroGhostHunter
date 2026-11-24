@@ -1,6 +1,6 @@
 # Architecture
 
-Status: matches the code as of v24 (2026-11-22). Parts that are not built are marked **Planned**.
+Status: matches the code as of v32 (2026-11-25) for the modules in the table; later sections describe the v24 interior game. Parts that are not built are marked **Planned**.
 
 **Note (v11):** the spec was rewritten for the approved new design (see
 [design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built
@@ -13,15 +13,17 @@ tested but not loaded; its entry is `src/main-interior.ts`.
 |---|---|
 | `src/game/outside.ts` | Pure: walkable area (lane, gate opening, yard), sliding collision, the beats (owl, dog, moon, gate, pass, door, end) in story order, opening the door, the tracker's `ghostSignal` |
 | `src/game/hall.ts` | Pure: walkable floor in the hall, furniture collision, the notebook, low tracker signal (no ghost) |
-| `src/game/pontianak.ts` | Pure: pontianak state machine (phases, positions, weakness, sanity), inverted cry, capture logic, no soft lock rule with properties |
+| `src/game/pontianak.ts` | Pure: the v30 single-pontianak state machine; v32 keeps it for the constants the pack shares (ceiling height, weakening rates, capture range, weak time) and its tests. The game no longer steps it |
+| `src/game/pack.ts` | v32, pure: three pontianak at once. One table of roles (`PACK`), one attack slot (never two attackers, 6 s or more apart, none while one is tied), sanity with crowding, scenes (silence, decoy cry, flicker, vanish and appear behind), the electric rope (`throwLasso`, bound, slip), mouth openness, chandelier load, inverted cry captions. 21 tests with properties |
 | `src/render/outside.ts`, `outside-textures.ts` | The 3D world: sky, stars, moon, fog, lane, fences, gravestones, trees, the gate, the ruined manor, the shut door, red eyes, wind-blown fog wisps, the far figure, the floating help button and the ray. Procedural, seeded, no model or texture files |
 | `src/render/hall.ts`, `hall-furniture.ts`, `hall-textures.ts` | The dark hall: 3D floor, walls, old furniture under dust-sheets, broken furniture, portraits, chandelier chain, cobwebs, dust in the light, moonlight through boarded windows, floating help button. Procedural, seeded |
 | `src/render/spiders.ts` | 44 spiders with red eyes descending on threads and crawling on walls, two instanced meshes and one line set. Procedural |
 | `src/render/portraits.ts` | Five unique, frightening portraits procedurally drawn (pontianak, jiangshi, toyol, woman in hair, old master), own art |
-| `src/render/art-anchors.ts` | v31: finds a sprite's anchors (viewBox, eye centre, feet, world height) in the parsed `public/art/manifest.json` and turns them into a size and offset in metres. No Three.js; tested against the real manifest |
-| `src/render/pontianak.ts` | Billboards from the approved art `public/art/pontianak.svg` (rev2) and `pontianak-eyes.svg`, placed by the anchors fetched from `manifest.json` at start (v31; same values as a fallback until it loads), with poses per phase, tongue geometry, red-eye glow, electric arc, capture fade, halo |
+| `src/render/lasso.ts` | v32: the electric rope: flies out of the flashlight with a spinning loop, wraps the weak one in tightening coils, sparks when she struggles, snaps when she breaks free, shrinks into a glass bottle on capture. Low-flash and reduced motion: steadier, dimmer |
+| `src/render/art-anchors.ts` | v31: finds a sprite's anchors (viewBox, eye centre, feet, world height) in the parsed `public/art/manifest.json` and turns them into a size and offset in metres. v32: also the mouth centre, the shoulders, elbows and wrists, and the layer files; `anchorOffset` gives a point's place in metres from the eye centre. No Three.js; tested against the real manifest |
+| `src/render/pontianak.ts` | v32: one view per role (ceiling, chandelier, floor) from the approved art `public/art/pontianak.svg` and its layers: red eyes, the open mouth (fades in within about 3 m, opens and shuts), jointed arms (upper arm, forearm, hand open or claw, turned at the shoulder, elbow and wrist), the front hair and flowers over the arms. Placed by the anchors fetched from `manifest.json` (same values as a fallback until it loads). Poses per role and phase, the floor one's kinked body, the tongue, capture fade into the bottle |
 | `src/render/controls.ts`, `scene.ts` | Pointer-lock look and WASD (speed option), renderer; reused from the interior game |
-| `src/audio/engine.ts`, `captions.ts` | Web Audio: gesture start, master volume and mute, limiter, wind, tone, insects, the cues (pontianak cry, laugh, tongue sounds, lunge, electric crackle), reverb; the caption for each cue, inverted cry captions |
+| `src/audio/engine.ts`, `captions.ts` | Web Audio: gesture start, master volume and mute, limiter, wind, tone, insects, the cues (pontianak cry, laugh, tongue sounds, lunge, electric crackle; v32: drop, pounce, chandelier weight, rope, struggle, escape, flashlight dying, a breath behind you, and `silence()` before an attack), reverb; the caption for each cue, inverted cry captions |
 | `src/render/hands.ts` | 3D hands in camera space (v23): right hand with the flashlight (spot light from the lens, three power levels v27), left hand with the tracker (live canvas screen); drawn on layer 1 in a second pass |
 | `src/ui/phase1.ts`, `help.ts`, `prompt.ts` | Title on the manor backdrop, pause and end card; help panel; prompt and caption line |
 | `src/main.ts` | Frame loop: controls, `stepOutside`, `stepHall`, `stepPontianak`, beats to sound, captions, effects, the end of the walk and the hall game state |
@@ -170,7 +172,7 @@ SVG files to `public/art/`. Nothing is drawn by hand and no stock art is used.
 
 ```mermaid
 flowchart LR
-  Gen["tools/art/*.py<br/>seeded generators"] --> SVG["public/art/*.svg<br/>25 files"]
+  Gen["tools/art/*.py<br/>seeded generators"] --> SVG["public/art/*.svg<br/>35 files"]
   Gen --> Man["public/art/manifest.json<br/>anchors, sizes, mounting"]
   SVG --> Prev["tools/art/render.sh<br/>headless Chrome PNG"]
   Prev --> Review["owner review rounds<br/>rev2 to rev5"]

@@ -24,19 +24,31 @@ import {
   type HallState,
 } from './game/hall';
 import {
-  createPontianak as createPontianakState,
-  cryCaption,
-  cryLoudness,
-  laughCaption,
-  pontianakSignal,
-  stepPontianak,
-  useElectric,
-  type PontianakEvent,
-  type PontianakInput,
-  type PontianakState,
-} from './game/pontianak';
+  chandelierLoad,
+  createPack,
+  cryCaptionAt,
+  cryLoudnessAt,
+  DROP_Y,
+  FLOOR_Y,
+  HUSH_LEAD,
+  isSeen,
+  laughCaptionAt,
+  memberOf,
+  mouthOpenness,
+  packSignal,
+  PERCH,
+  stepPack,
+  throwLasso,
+  type Member,
+  type PackEvent,
+  type PackInput,
+  type PackState,
+  type Role,
+} from './game/pack';
+import { CEILING_Y } from './game/pontianak';
 import { createFirstPersonControls } from './render/controls';
-import { createPontianak } from './render/pontianak';
+import { createLasso } from './render/lasso';
+import { createPontianak, type PontianakView } from './render/pontianak';
 import { createHands, HAND_LAYER, TORCH_LEVELS } from './render/hands';
 import { createHall } from './render/hall';
 import { createOutside } from './render/outside';
@@ -52,6 +64,8 @@ import { createPromptLine } from './ui/prompt';
  * Phase 2 (v26): through the door into the dark hall (old sheeted and broken furniture, portraits,
  * the chandelier, the notebook).
  * v30: 10 to 20 s after you come in, the pontianak wakes and hunts (logic in `game/pontianak.ts`).
+ * v32: three of them hunt at once, each with her own role (logic in `game/pack.ts`): on the ceiling,
+ * on the chandelier, on the floor. The electric rope (Q) ties a weak one; hold the beam to bottle her.
  * The interior game of v19 to v21 is kept in `main-interior.ts` and is not loaded.
  *
  * Testing aids in the address (all optional):
@@ -60,8 +74,10 @@ import { createPromptLine } from './ui/prompt';
  *   ?yaw=90     start looking that way, in degrees (0 = north, towards the manor)
  *   ?hall=1     start inside the hall (phase 2), skipping the walk (?x= and ?z= place you in it)
  *   ?light=1    start with the flashlight on (?power=1..3 sets its power)
- *   ?wake=2     the pontianak wakes after that many seconds in the hall (testing)
- *   ?show=1     the pontianak hangs still in front of you, 4 m away (screenshots of her look)
+ *   ?wake=2     the first pontianak wakes after that many seconds in the hall (the others 2 s and 4 s later)
+ *   ?show=ceiling|drop|chandelier|floor|mouth|lasso   one pontianak is posed and held still (screenshots;
+ *               the logic is frozen). ?show=1 is the old pose: one hangs weak in front of you
+ *   ?lowflash=1 low-flash mode (also the L key): no light stutter, dimmer sparks
  *   ?auto=1     the hall runs without a captured mouse (for headless checks with ?clean=1)
  *   ?clean=1    hide all on-screen text and the hands, for screenshots (also skips the title)
  */
@@ -85,8 +101,11 @@ ctx.scene.add(world.group);
 const outsideFog = ctx.scene.fog;
 const hall = createHall(ctx.camera);
 ctx.scene.add(hall.group);
-const ghost = createPontianak();
-hall.group.add(ghost.group);
+const ROLES: readonly Role[] = ['ceiling', 'chandelier', 'floor'];
+const ghosts: Readonly<Record<Role, PontianakView>> = { ceiling: createPontianak('ceiling'), chandelier: createPontianak('chandelier'), floor: createPontianak('floor') };
+for (const r of ROLES) hall.group.add(ghosts[r].group);
+const lasso = createLasso();
+hall.group.add(lasso.group);
 const baseAmbient = ctx.scene.children.filter((c): c is AmbientLight => c instanceof AmbientLight);
 
 const audio = createAudioEngine();
@@ -141,8 +160,14 @@ let mode: Mode = 'outside';
 let hallState: HallState = createHallState();
 let hallFade = 0;
 let hallSounds: Array<{ at: number; cue: CueId; every: number }> = [];
-let pont: PontianakState = createPontianakState(1);
+let pack: PackState = createPack(1);
 let power: 1 | 2 | 3 = 1;
+let lowFlash = params.get('lowflash') === '1';
+/** The logic is held still for a posed screenshot (?show=...). */
+let frozen = false;
+/** Hall sounds and cries are held back until this pack time (the silence before an attack). */
+let silentUntil = 0;
+let struggleCaptioned = false;
 let nextCry = 0;
 let laughNext = true;
 let nextCrawl = 0;
@@ -225,12 +250,16 @@ function enterHall(): void {
   world.setPointerEnabled(false);
   hall.enter(ctx.scene);
   hall.setNotebookTaken(false);
-  pont = createPontianakState(1 + Math.floor(Math.random() * 1e6));
-  if (params.has('wake')) pont = { ...pont, wakeAt: Math.max(0, Number(params.get('wake')) || 0) };
-  if (params.get('show') === '1') {
-    const at = { x: 0, y: 1.9, z: HALL_START.z - 2.6 };
-    pont = { ...pont, phase: 'weak', phaseTime: -1e9, pos: at, target: at, wakeAt: 0 };
+  pack = createPack(1 + Math.floor(Math.random() * 1e6));
+  if (params.has('wake')) {
+    const w = Math.max(0, Number(params.get('wake')) || 0);
+    pack = { ...pack, members: pack.members.map((m, i) => ({ ...m, wakeAt: w + 2 * i })), nextAttackAt: w + 7 };
   }
+  frozen = false;
+  if (params.has('show')) posePack(params.get('show') ?? '1');
+  silentUntil = 0;
+  struggleCaptioned = false;
+  for (const r of ROLES) ghosts[r].setSink(null);
   nextCry = 0;
   nextCrawl = 0;
   hallOver = false;
@@ -252,6 +281,29 @@ function enterHall(): void {
     { at: 44, cue: 'whisper', every: 37 },
   ];
   objective.textContent = 'The hall. Look around with the flashlight (F) · H: help';
+}
+/** Testing aid: one pontianak posed and held still in front of the start, for screenshots. */
+function posePack(show: string): void {
+  const z = HALL_START.z;
+  const pose: Record<string, { role: Role; patch: Partial<Member> }> = {
+    '1': { role: 'chandelier', patch: { phase: 'weak', pos: { x: 0, y: 1.9, z: z - 2.6 } } },
+    ceiling: { role: 'ceiling', patch: { phase: 'roam', pos: { x: 0.4, y: CEILING_Y, z: z - 3.2 } } },
+    drop: { role: 'ceiling', patch: { phase: 'windup', pos: { x: 0, y: DROP_Y, z: z - 1.1 } } },
+    chandelier: { role: 'chandelier', patch: { phase: 'perch', pos: PERCH } },
+    floor: { role: 'floor', patch: { phase: 'roam', pos: { x: 0.3, y: FLOOR_Y, z: z - 2.4 } } },
+    mouth: { role: 'chandelier', patch: { phase: 'loom', pos: { x: 0, y: 1.68, z: z - 1.45 } } },
+    lasso: { role: 'floor', patch: { phase: 'bound', pos: { x: 0, y: 1.75, z: z - 3 }, bind: 0.45 } },
+  };
+  const p = pose[show] ?? pose['1'];
+  if (!p) return;
+  const at = p.patch.pos ?? PERCH;
+  pack = {
+    ...pack,
+    members: pack.members.map((m) => (m.role === p.role ? { ...m, ...p.patch, target: at, phaseTime: 0.7, stay: 1e9, wakeAt: 0 } : { ...m, wakeAt: 1e9 })),
+    nextAttackAt: 1e9,
+  };
+  frozen = true;
+  if (show === 'lasso') window.setTimeout(() => lassoAt(p.role, true), 300);
 }
 function leaveHall(): void {
   mode = 'outside';
@@ -403,6 +455,11 @@ window.addEventListener('keydown', (e) => {
     prompt.say(stats.toggle() ? 'Performance panel on.' : 'Performance panel off.', 1500);
     return;
   }
+  if (e.code === 'KeyL') {
+    lowFlash = !lowFlash;
+    prompt.say(lowFlash ? 'Low-flash mode on: no light stutter, softer sparks.' : 'Low-flash mode off.', 2200);
+    return;
+  }
   if (e.code === 'KeyM') {
     prompt.say(audio.toggleMute() ? 'Sound off.' : 'Sound on.', 1800);
     return;
@@ -548,6 +605,7 @@ function hallFrame(dt: number): void {
       audio.step('wood');
     }
     for (const s of hallSounds) {
+      if (pack.time < silentUntil) continue;
       if (hallState.time >= s.at) {
         s.at += s.every;
         cue(s.cue);
@@ -562,9 +620,9 @@ function hallFrame(dt: number): void {
   hallLastZ = p.z;
   if (hallFade > 0) hallFade = Math.max(0, hallFade - dt / 2.5);
   blackout.style.opacity = String(hallFade);
-  hands.update(dt, walking, Math.max(hallSignal(hallState, p), pontianakSignal(pont, p)));
+  hands.update(dt, walking, Math.max(hallSignal(hallState, p), packSignal(pack, p)));
   ctx.camera.updateMatrixWorld();
-  ghost.update(dt, pont, ctx.camera.position, !!reducedMotion);
+  drawPack(dt, p);
   hall.setRayOrigin(hands.lensWorldPosition(lens));
   hall.update(dt, p.x, p.z);
   refreshScreen();
@@ -574,107 +632,236 @@ const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').ma
 const toHer = new Vector3();
 const forward = new Vector3();
 const headPos = new Vector3();
-/** What the logic needs this frame: where you stand, the power, and whether the beam is on her. */
-function pontInput(p: { x: number; z: number }): PontianakInput {
-  let lit = false;
-  if (phoneOn && pont.phase !== 'asleep') {
-    ghost.headPosition(headPos);
-    toHer.copy(headPos).sub(ctx.camera.position);
-    const d = toHer.length();
-    ctx.camera.getWorldDirection(forward);
+const bodyPos = new Vector3();
+const bottlePos = new Vector3();
+/** The torch is dead during the flicker scene. Without low-flash it stutters first, then dies. */
+function torchLive(): boolean {
+  if (!phoneOn) return false;
+  const left = pack.flickerUntil - pack.time;
+  if (left <= 0) return true;
+  if (lowFlash || reducedMotion) return false;
+  const into = 0.9 - left;
+  return into < 0.35 && Math.sin(into * 60) > 0.2;
+}
+/** What the logic needs this frame: where you stand and look, the power, and who is in the beam. */
+function packInput(p: { x: number; z: number }): PackInput {
+  ctx.camera.getWorldDirection(forward);
+  const lit: Role[] = [];
+  const on = phoneOn && pack.time >= pack.flickerUntil;
+  if (on) {
     const lvl = TORCH_LEVELS[power - 1];
-    lit = d < lvl.distance && forward.angleTo(toHer) < lvl.angle * 0.85 + Math.min(0.25, 0.5 / Math.max(d, 0.5));
+    for (const m of pack.members) {
+      if (!isSeen(m)) continue;
+      ghosts[m.role].headPosition(headPos);
+      toHer.copy(headPos).sub(ctx.camera.position);
+      const d = toHer.length();
+      if (d < lvl.distance && forward.angleTo(toHer) < lvl.angle * 0.85 + Math.min(0.25, 0.5 / Math.max(d, 0.5))) lit.push(m.role);
+    }
   }
-  return { player: p, power: phoneOn ? power : 0, lit };
+  return { player: p, facing: { x: forward.x, z: forward.z }, power: on ? power : 0, lit };
 }
 function sanityText(): string {
-  if (pont.phase === 'asleep') return 'Be careful in the hall. Keep the light with you · H: help';
-  const weak = Math.round(pont.weakness * 100);
-  return `Sanity ${Math.round(pont.sanity)} · She is weakened ${weak}%${pont.phase === 'weak' ? ' · Q: electric NOW' : ''} · H: help`;
+  if (pack.members.every((m) => m.phase === 'asleep')) return 'Be careful in the hall. Keep the light with you · H: help';
+  const caught = pack.members.filter((m) => m.phase === 'captured').length;
+  const bound = pack.members.find((m) => m.phase === 'bound');
+  const weak = pack.members.some((m) => m.phase === 'weak');
+  const most = Math.max(...pack.members.filter((m) => m.phase !== 'captured').map((m) => m.weakness), 0);
+  const tail = bound ? ` · HOLD THE BEAM ON HER ${Math.round(bound.bind * 100)}%` : weak ? ' · Q: electric rope NOW' : ` · weakest ${Math.round(most * 100)}%`;
+  return `Sanity ${Math.round(pack.sanity)} · In bottles ${caught}/3${tail} · H: help`;
 }
-function onGhost(ev: PontianakEvent): void {
-  switch (ev) {
+/** Left, right, ahead or behind, for the captions of a sound from `at`. */
+function sideOf(at: { x: number; z: number }, p: { x: number; z: number }): string {
+  ctx.camera.getWorldDirection(forward);
+  const dx = at.x - p.x;
+  const dz = at.z - p.z;
+  const ahead = forward.x * dx + forward.z * dz;
+  const right = -forward.z * dx + forward.x * dz;
+  if (Math.abs(right) > Math.abs(ahead)) return right > 0 ? 'on your right' : 'on your left';
+  return ahead > 0 ? 'ahead of you' : 'behind you';
+}
+function panOf(at: { x: number; z: number }, p: { x: number; z: number }): number {
+  ctx.camera.getWorldDirection(forward);
+  const right = -forward.z * (at.x - p.x) + forward.x * (at.z - p.z);
+  return Math.max(-1, Math.min(1, right / 4));
+}
+/** Her cry or laugh from `at`, inverted (faint near, loud far), with a caption that says how loud and from where. */
+function voiceFrom(at: { x: number; z: number }, p: { x: number; z: number }): void {
+  const loud = cryLoudnessAt(at, p);
+  const where = sideOf(at, p);
+  if (laughNext) {
+    audio.pontianakLaugh(loud, panOf(at, p));
+    prompt.say(laughCaptionAt(at, p).replace(/]$/, `, ${where}]`), 3500);
+  } else {
+    audio.pontianakCry(loud, panOf(at, p));
+    prompt.say(cryCaptionAt(at, p).replace(/]$/, `, ${where}]`), 3500);
+  }
+  laughNext = !laughNext;
+}
+const WAKE_TEXT: Readonly<Record<Role, string>> = {
+  ceiling: 'Something crawls over the ceiling. Find her with the light.',
+  chandelier: 'The chandelier sways under a weight. Look up.',
+  floor: 'Something scrapes under the sheets. Watch the floor.',
+};
+const HIT_TEXT: Readonly<Record<Role, string>> = {
+  ceiling: 'She drops in front of your face. Your sanity drops.',
+  chandelier: 'The tongue lashes across you. Your sanity drops.',
+  floor: 'She springs out of the dark at your legs. Your sanity drops.',
+};
+function onPack(ev: PackEvent, p: { x: number; z: number }): void {
+  const role = ev.role;
+  switch (ev.type) {
     case 'wake':
-      cue('crawl');
-      nextCry = pont.time + 1.5; // she laughs soon after she wakes
-      prompt.say('Something moves on the ceiling. Find her with the light.', 3500);
+      if (role === 'ceiling') cue('crawl');
+      else if (role === 'chandelier') cue('perch');
+      else cue('spiders');
+      if (role) prompt.say(WAKE_TEXT[role], 3500);
+      nextCry = Math.min(nextCry, pack.time + 1.5);
       break;
-    case 'tongueHit':
-      prompt.say('The tongue lashes across you. Your sanity drops.', 3000);
+    case 'hush':
+      // Silence before an attack: the room drops away. A caption for deaf players.
+      silentUntil = pack.time + HUSH_LEAD + 0.6;
+      audio.silence(HUSH_LEAD + 0.6);
+      prompt.say('[everything goes quiet]', 2000);
       break;
-    case 'lunge':
-      cue('lunge');
+    case 'decoyCry':
+      if (pack.decoy) voiceFrom(pack.decoy, p);
+      break;
+    case 'flickerOut':
+      cue('flicker');
+      break;
+    case 'appear':
+      cue('appear');
+      break;
+    case 'windup':
+      if (role === 'ceiling') cue('drop');
+      else if (role === 'chandelier') cue('tongue');
+      break;
+    case 'attack':
+      cue(role === 'floor' ? 'pounce' : 'lunge');
+      break;
+    case 'hit':
+      if (role) prompt.say(HIT_TEXT[role], 3000);
       break;
     case 'repelled':
       cue('repel');
       break;
     case 'weak':
-      prompt.say('She hangs weak in the air. Keep the light on her and press Q (electric)!', 4000);
+      prompt.say('One of them hangs weak in the air. Keep the light on her and press Q (electric rope)!', 4000);
       break;
     case 'recovered':
       prompt.say('She is strong again.', 2000);
+      break;
+    case 'struggle':
+      lasso.struggle(lowFlash || !!reducedMotion);
+      if (struggleCaptioned) audio.play('struggle');
+      else cue('struggle');
+      struggleCaptioned = true;
+      break;
+    case 'escaped':
+      lasso.snap();
+      cue('escape');
+      prompt.say('She tore free. Keep the beam on her while the rope holds!', 3000);
+      break;
+    case 'captured': {
+      if (!role) break;
+      ctx.camera.getWorldDirection(forward);
+      bottlePos.copy(ctx.camera.position).addScaledVector(forward, 0.75).setY(ctx.camera.position.y - 0.28);
+      ghosts[role].setSink(bottlePos);
+      lasso.bottle(bottlePos);
+      cue('capture');
+      const left = pack.members.filter((m) => m.phase !== 'captured').length;
+      if (left > 0) window.setTimeout(() => prompt.say(left === 1 ? 'One is still loose in the hall.' : `${left} are still loose in the hall.`, 3000), 1800);
+      break;
+    }
+    case 'won':
+      window.setTimeout(() => showEnd(true, 'All three are in the bottles. Sealing them with the iron nail comes in a later version.'), 2200);
       break;
     case 'caught':
       showEnd(false, 'She reached you. Next time, use power 2 or 3 when she rushes at you.');
       break;
     case 'sanityOut':
-      showEnd(false, 'Your sanity is gone. Keep the light on, and keep away from her.');
+      showEnd(false, 'Your sanity is gone. Keep the light on, and do not let them crowd round you.');
       break;
     default:
       break;
   }
 }
-let lastPhase = pont.phase;
 function pontianakFrame(dt: number, p: { x: number; z: number }): void {
-  const r = stepPontianak(pont, dt, pontInput(p));
-  pont = r.state;
-  for (const ev of r.events) onGhost(ev);
-  if (pont.phase === 'tongue' && lastPhase !== 'tongue') cue('tongue');
-  lastPhase = pont.phase;
-  if (pont.phase !== 'asleep' && pont.outcome === 'playing') {
-    // Her cry, inverted: faint when near, loud when far. The caption tells which, for deaf players.
-    if (pont.time >= nextCry) {
-      nextCry = pont.time + 7 + Math.random() * 4;
-      ctx.camera.getWorldDirection(forward);
-      const side = forward.x * (pont.pos.z - p.z) - forward.z * (pont.pos.x - p.x);
-      const pan = Math.max(-1, Math.min(1, -side / 4));
-      // She takes turns: the shrill laugh (mengilai), then the cry.
-      if (laughNext) {
-        audio.pontianakLaugh(cryLoudness(pont, p), pan);
-        prompt.say(laughCaption(pont, p), 3500);
-      } else {
-        audio.pontianakCry(cryLoudness(pont, p), pan);
-        prompt.say(cryCaption(pont, p), 3500);
-      }
-      laughNext = !laughNext;
+  if (frozen) return;
+  const r = stepPack(pack, dt, packInput(p));
+  pack = r.state;
+  for (const ev of r.events) onPack(ev, p);
+  if (pack.outcome !== 'playing') return;
+  const quiet = pack.time < silentUntil;
+  // Now and then one of them cries or laughs, inverted: faint when near, loud when far.
+  if (!quiet && pack.time >= nextCry) {
+    const voices = pack.members.filter((m) => isSeen(m) && m.phase !== 'bound' && m.phase !== 'weak');
+    const who = voices[Math.floor(Math.random() * voices.length)];
+    if (who) {
+      nextCry = pack.time + 7 + Math.random() * 4;
+      voiceFrom(who.pos, p);
     }
-    if (pont.phase === 'crawl' && pont.time >= nextCrawl) {
-      nextCrawl = pont.time + 5;
-      cue('crawl');
-    }
+  }
+  const crawler = memberOf(pack, 'ceiling');
+  if (!quiet && crawler.phase === 'roam' && pack.time >= nextCrawl) {
+    nextCrawl = pack.time + 5;
+    cue('crawl');
   }
   objective.textContent = sanityText();
 }
-/** The electric button: captures her if she is weak and in the beam. */
+/** Throws the rope at a member (used by the electric button and the ?show=lasso pose). */
+function lassoAt(role: Role | null, tie: boolean): void {
+  hands.lensWorldPosition(lens);
+  if (role && isSeen(memberOf(pack, role))) {
+    ghosts[role].bodyPosition(bodyPos);
+    lasso.throwAt(lens, bodyPos, tie);
+  } else {
+    ctx.camera.getWorldDirection(forward);
+    lasso.throwAt(lens, lens.clone().addScaledVector(forward, 4), false);
+  }
+}
+/** The electric button: throws the electric rope from the flashlight. It ties a weak one in the beam. */
 function electric(): void {
-  if (hallOver || !phoneOn) {
-    if (!phoneOn) prompt.say('The flashlight is off. Press F first.', 1800);
+  if (hallOver || frozen) return;
+  if (!phoneOn) {
+    prompt.say('The flashlight is off. Press F first.', 1800);
     return;
   }
   const p = { x: ctx.camera.position.x, z: ctx.camera.position.z };
-  const input = pontInput(p);
-  const r = useElectric(pont, input);
+  const r = throwLasso(pack, packInput(p));
+  if (r.result === 'none') return;
+  if (r.result === 'busy') {
+    prompt.say('The rope already holds one. Keep the beam on her.', 1800);
+    return;
+  }
+  lassoAt(r.role, r.result === 'lassoed');
+  if (r.result === 'lassoed') {
+    pack = r.state;
+    struggleCaptioned = false;
+    cue('lasso');
+    prompt.say('The rope is round her! Keep the beam on her or she slips free.', 3000);
+  } else {
+    cue('zap');
+    if (r.result === 'tooStrong') prompt.say('She is too strong. The rope slides off. Weaken her with the light first.', 2400);
+    else prompt.say('Missed. Keep the beam on a weak one, and get closer.', 2000);
+  }
+}
+/** Draws the pack, the rope and the chandelier's swing from the logic state. */
+function drawPack(dt: number, p: { x: number; z: number }): void {
+  const calm = !!reducedMotion;
+  let tied: Member | null = null;
+  for (const m of pack.members) {
+    const v = ghosts[m.role];
+    if (m.phase === 'bound') tied = m;
+    const jolt = m.phase === 'bound' ? Math.max(0, Math.sin(pack.time * 9)) : 0;
+    v.update(dt, m, ctx.camera.position, calm, mouthOpenness(m, p), jolt);
+  }
+  hall.setChandelierLoad(chandelierLoad(pack));
   hands.lensWorldPosition(lens);
-  ghost.headPosition(headPos);
-  ctx.camera.getWorldDirection(forward);
-  ghost.zap(lens, input.lit ? headPos : lens.clone().addScaledVector(forward, 3));
-  cue('zap');
-  if (r.result === 'captured') {
-    pont = r.state;
-    cue('capture');
-    window.setTimeout(() => showEnd(true, 'Captured with the electric light. Sealing her with the iron nail comes in a later version.'), 1600);
-  } else if (r.result === 'tooStrong') prompt.say('She is too strong. Weaken her with the light first.', 2200);
-  else if (r.result === 'missed') prompt.say('Missed. Keep the beam on her, and get closer.', 2000);
+  if (tied) ghosts[tied.role].bodyPosition(bodyPos);
+  lasso.update(dt, lens, tied ? bodyPos : null, tied ? tied.bind : 0, calm, lowFlash);
+  if (frozen && tied && Math.random() < dt * 1.4) lasso.struggle(lowFlash); // sparks for the posed screenshot
+  hands.setLight(torchLive());
 }
 // The hall's lights must light the hands too (second pass).
 ctx.scene.traverse((o) => {

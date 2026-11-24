@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import manifestJson from '../../public/art/manifest.json';
-import { findAnchors, layoutFromAnchors } from './art-anchors';
+import { anchorOffset, findAnchors, layoutFromAnchors } from './art-anchors';
 /** The real manifest the game fetches at runtime. */
 const manifest: unknown = manifestJson;
 describe('art anchors from the manifest', () => {
@@ -25,5 +25,35 @@ describe('art anchors from the manifest', () => {
     expect(findAnchors(manifest, 'no-such.svg')).toBeNull();
     expect(findAnchors(null, 'pontianak.svg')).toBeNull();
     expect(findAnchors({ assets: [{ file: 'x.svg', viewBox: [1, 1], eyeCenter: [0, 0], feet: [0, 0], worldHeightMeters: 1 }] }, 'x.svg')).toBeNull();
+  });
+  it('v32: has the open-mouth layer and its anchor, a little below the eyes', () => {
+    const a = findAnchors(manifest, 'pontianak.svg');
+    if (!a?.mouthCenter) throw new Error('no mouth anchor');
+    expect(a.mouthFile).toBe('pontianak-mouth-open.svg');
+    const m = anchorOffset(a, a.mouthCenter);
+    expect(m.y).toBeLessThan(-0.05);
+    expect(m.y).toBeGreaterThan(-0.2);
+    expect(Math.abs(m.x)).toBeLessThan(0.05);
+    expect(anchorOffset(a, a.eyeCenter)).toEqual({ x: 0, y: -0 });
+  });
+  it('v32: has the two hand layers in two poses and the wrist pivots at the cuffs, below the eyes', () => {
+    const a = findAnchors(manifest, 'pontianak.svg');
+    if (!a?.wrists || !a.handFiles) throw new Error('no hand anchors');
+    expect(a.handFiles.left.claw).toBe('pontianak-hand-left-claw.svg');
+    expect(a.handFiles.right.open).toBe('pontianak-hand-right-open.svg');
+    const l = anchorOffset(a, a.wrists[0]);
+    const r = anchorOffset(a, a.wrists[1]);
+    expect(l.x).toBeLessThan(0);
+    expect(r.x).toBeGreaterThan(0);
+    expect(l.y).toBeLessThan(-0.6);
+  });
+  it('v32: the arm joints run down from the shoulder to the elbow to the wrist', () => {
+    const a = findAnchors(manifest, 'pontianak.svg');
+    if (!a?.shoulders || !a.elbows || !a.wrists) throw new Error('no arm anchors');
+    expect(a.frontFile).toBe('pontianak-front.svg');
+    for (const i of [0, 1] as const) {
+      expect(a.shoulders[i][1]).toBeLessThan(a.elbows[i][1]);
+      expect(a.elbows[i][1]).toBeLessThan(a.wrists[i][1]);
+    }
   });
 });

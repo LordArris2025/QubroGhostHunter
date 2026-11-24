@@ -417,6 +417,9 @@ def eye_centre():
     return (round(hx + mx * math.cos(a) - my * math.sin(a)), round(hy + mx * math.sin(a) + my * math.cos(a)))
 
 
+LAYERS = {}
+
+
 def figure():
     body = [f'<ellipse cx="{CX}" cy="770" rx="470" ry="770" fill="url(#aura)"/>']
     body.append(hair_back())
@@ -435,19 +438,20 @@ def figure():
     body.append(f'<path d="{gown}" fill="none" stroke="#d4e2ff" stroke-opacity=".45" stroke-width="5" filter="url(#blur3)"/></g>')
     body.append(cobweb(sway(1180) - 236, 1176, 118, -1.95, 1.55))
     body.append(cobweb(sway(1240) + 214, 1236, 96, -1.0, 1.35))
-    for side in (-1, 1):
-        body.append(sleeve(side))
-        body.append(hand(side))
-    body.append(cobweb(sway(760) + 168, 752, 70, 0.35, 1.4, 4))
+    # v32 (owner): the arms move like a person's, from the shoulder, the elbow and the wrist. So the
+    # sleeves, the hands and the front hair are their own layers (see arm_layer, front_layer). The
+    # cobweb on the right arm and the front hair are still made here, in the same order as before, so
+    # the seeded random sequence and every other shape in this file stay exactly as approved.
+    LAYERS["cobweb_arm"] = cobweb(sway(760) + 168, 752, 70, 0.35, 1.4, 4)
     neck = smooth([(sway(380) - 20, 376), (sway(380) + 20, 376), (sway(410) + 28, 410), (sway(410) - 28, 410)], closed=True)
     body.append(f'<path d="{neck}" fill="#717b8e"/>')
     body.append(head())
-    body.append(hair_front())
+    LAYERS["hair_front"] = hair_front()
     hx = sway(300)
-    for x, y, s, r in [(hx - 70, 252, 1.0, -20), (hx - 98, 302, 0.82, 30), (hx + 80, 262, 0.9, 50),
-                       (sway(640) - 104, 640, 0.72, 10), (sway(860) + 108, 860, 0.66, -35),
-                       (sway(1120) - 178, 1120, 0.6, 70), (sway(1300) + 210, 1300, 0.55, 15)]:
-        body.append(frangipani(x, y, s, r))
+    flowers = [(hx - 70, 252, 1.0, -20), (hx - 98, 302, 0.82, 30), (hx + 80, 262, 0.9, 50),
+               (sway(640) - 104, 640, 0.72, 10), (sway(860) + 108, 860, 0.66, -35),
+               (sway(1120) - 178, 1120, 0.6, 70), (sway(1300) + 210, 1300, 0.55, 15)]
+    LAYERS["flowers_front"] = "".join(frangipani(*fl) for fl in flowers)
     body.append(smoke_trail())
     return f'<g filter="url(#grain)">{"".join(body)}</g>'
 
@@ -460,6 +464,251 @@ def eyes_layer():
         out.append(f'<ellipse cx="{x}" cy="{y}" rx="6" ry="2.8" fill="#ffb3a0"/>')
     out.append("</g>")
     return "".join(out)
+
+
+# ----------------------------------------------------------------------------- v32: the open mouth
+# A separate layer, drawn over the head when she is close (about 3 m): the jaw drops, the mouth gapes
+# wide, rows of sharp fangs, a little blood at one corner only (no gore). Same canvas and the same head
+# tilt as the main file, so it lines up when drawn at the same size and place. It has its own seeded
+# generator, so adding it does not change a byte of pontianak.svg or pontianak-eyes.svg.
+RM = random.Random(3232)
+MOUTH_TOP, MOUTH_BOTTOM, MOUTH_HALF = 330, 438, 34
+
+MOUTH_DEFS = """
+<defs>
+  <radialGradient id="throat" cx=".5" cy=".42" r=".62">
+    <stop offset="0" stop-color="#000000"/><stop offset=".55" stop-color="#120204"/><stop offset=".86" stop-color="#3c060c"/><stop offset="1" stop-color="#5b0d16"/>
+  </radialGradient>
+  <radialGradient id="jaw" cx=".5" cy=".3" r=".75">
+    <stop offset="0" stop-color="#05060b"/><stop offset=".7" stop-color="#0a0d16"/><stop offset="1" stop-color="#1a2232"/>
+  </radialGradient>
+  <linearGradient id="fang" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#d9d0b6"/><stop offset=".55" stop-color="#efe8d4"/><stop offset="1" stop-color="#fffaf0"/>
+  </linearGradient>
+  <linearGradient id="fangUp" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#cfc5aa"/><stop offset=".55" stop-color="#ebe3cd"/><stop offset="1" stop-color="#fffaf0"/>
+  </linearGradient>
+  <linearGradient id="gum" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a070c"/><stop offset="1" stop-color="#6e1520"/>
+  </linearGradient>
+  <filter id="mblur1"><feGaussianBlur stdDeviation="1.2"/></filter>
+  <filter id="mblur3"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="mblur8" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+"""
+
+
+def mouth_outline():
+    """The gaping mouth: tall and wide, stretched further than a living mouth can open."""
+    hx = sway(300)
+    top, bot, w = MOUTH_TOP, MOUTH_BOTTOM, MOUTH_HALF
+    return [(hx, top - 4), (hx + w * 0.75, top + 4), (hx + w, top + 30), (hx + w * 0.92, top + 70), (hx + w * 0.6, bot - 8),
+            (hx, bot), (hx - w * 0.6, bot - 8), (hx - w * 0.92, top + 70), (hx - w, top + 30), (hx - w * 0.75, top + 4)]
+
+
+def fang_row(edge, down, long_at):
+    """Sharp teeth along an edge (left to right). `down` is True for the upper row. Two long fangs."""
+    out = []
+    n = len(edge) - 1
+    for i in range(n):
+        (x0, y0), (x1, y1) = edge[i], edge[i + 1]
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+        length = (30 if i in long_at else 11) + RM.uniform(-2.5, 3.5)
+        lean = (mx - sway(300)) * 0.06 + RM.uniform(-1.5, 1.5)
+        tip = (mx + lean, my + (length if down else -length))
+        d = smooth([(x0 + 0.6, y0), (mx + lean * 0.2 - (1.6 if down else -1.6), my + (length * 0.55 if down else -length * 0.55)), tip, (x1 - 0.6, y1)])
+        grad = "url(#fang)" if down else "url(#fangUp)"
+        out.append(f'<path d="{d}Z" fill="{grad}" stroke="#6b604c" stroke-width=".7" stroke-opacity=".7"/>')
+        # A wet glint on the longer teeth.
+        if i in long_at:
+            out.append(f'<path d="M{f(mx - 1.5)},{f(my + (4 if down else -4))} L{f(tip[0] - 0.8)},{f(tip[1] - (5 if down else -5))}" stroke="#ffffff" stroke-width="1.1" stroke-opacity=".75" fill="none"/>')
+    return "".join(out)
+
+
+def mouth_layer():
+    hx = sway(300)
+    top, bot, w = MOUTH_TOP, MOUTH_BOTTOM, MOUTH_HALF
+    out = [f'<g transform="{eye_transform()}">']
+    # The jaw hangs low: the dark lower face stretched down past the chin of the closed face.
+    jaw = smooth([(hx - 58, 318), (hx - 52, 372), (hx - 40, 430), (hx - 18, 462), (hx, 468), (hx + 18, 462), (hx + 40, 430), (hx + 52, 372), (hx + 58, 318),
+                  (hx + 30, 306), (hx, 302), (hx - 30, 306)], closed=True)
+    out.append(f'<path d="{jaw}" fill="url(#jaw)"/>')
+    out.append(f'<path d="{jaw}" fill="none" stroke="#4b5878" stroke-opacity=".35" stroke-width="3" filter="url(#mblur3)"/>')
+    # Taut, cracked lips stretched round the hole, pale and grey.
+    lip = smooth(mouth_outline(), closed=True)
+    out.append(f'<path d="{lip}" fill="#3a404d" transform="translate({f(hx)} {f((top + bot) / 2)}) scale(1.08 1.05) translate({f(-hx)} {f(-(top + bot) / 2)})"/>')
+    # The gums, then the throat: a deep red-black hole.
+    out.append(f'<path d="{lip}" fill="url(#gum)"/>')
+    inner = smooth([(x, y) for x, y in mouth_outline()], closed=True)
+    out.append(f'<path d="{inner}" fill="url(#throat)" transform="translate({f(hx)} {f((top + bot) / 2 + 3)}) scale(.82 .8) translate({f(-hx)} {f(-((top + bot) / 2 + 3))})"/>')
+    # The tongue lies low in the mouth, dark and wet.
+    out.append(f'<path d="M{f(hx - 22)},{bot - 22} C{f(hx - 12)},{bot - 40} {f(hx + 14)},{bot - 40} {f(hx + 22)},{bot - 22} C{f(hx + 10)},{bot - 14} {f(hx - 10)},{bot - 14} {f(hx - 22)},{bot - 22}Z" fill="#4a0a12"/>')
+    out.append(f'<path d="M{f(hx - 9)},{bot - 31} q9,-4 18,0" stroke="#a03040" stroke-width="1.4" fill="none" stroke-opacity=".7"/>')
+    # Upper teeth hang from the top edge, lower teeth rise from the bottom edge.
+    upper = [(hx + w * (t - 0.5) * 1.72, top + 8 + 24 * (2 * t - 1) ** 2) for t in [i / 10 for i in range(11)]]
+    lower = [(hx + w * (t - 0.5) * 1.5, bot - 12 - 22 * (2 * t - 1) ** 2) for t in [i / 9 for i in range(10)]]
+    out.append(fang_row(upper, True, {1, 8}))
+    out.append(fang_row(lower, False, {1, 7}))
+    # Cracks at the corners of the lips, where the mouth is stretched too far.
+    for s in (-1, 1):
+        cx, cy = hx + s * w * 1.02, top + 32
+        out.append(f'<path d="M{f(cx)},{f(cy)} l{f(s * 9)},{f(-4)} M{f(cx)},{f(cy + 4)} l{f(s * 11)},{f(5)}" stroke="#20242e" stroke-width="1.3" fill="none"/>')
+    # A little blood: a thin line from one corner and a stain on the lower lip. Nothing more.
+    bx, by = hx + w * 0.93, top + 74
+    drip = smooth([(bx, by), (bx + 3, by + 12), (bx + 2, by + 24)])
+    out.append(f'<path d="{drip}" stroke="#5e0810" stroke-width="3.2" stroke-linecap="round" fill="none" stroke-opacity=".85"/>')
+    out.append(f'<circle cx="{f(bx + 4)}" cy="{f(by + 26)}" r="2.8" fill="#5e0810" fill-opacity=".85"/>')
+    out.append(f'<ellipse cx="{f(hx + 10)}" cy="{bot + 4}" rx="16" ry="3.5" fill="#5e0810" opacity=".5" filter="url(#mblur1)"/>')
+    # Wet hair strands fall across the jaw, so the mouth is half hidden, as in the main file.
+    for i in range(14):
+        side = -1 if i % 2 else 1
+        x0 = hx + side * RM.uniform(30, 62)
+        x1 = x0 + side * RM.uniform(-6, 14)
+        d = smooth([(x0, 300), (x0 + side * RM.uniform(-4, 6), 380), (x1, 470 + RM.uniform(0, 40))])
+        out.append(f'<path d="{d}" fill="none" stroke="#02030a" stroke-opacity="{f(RM.uniform(0.6, 0.95))}" stroke-width="{f(RM.uniform(1.5, 4))}" stroke-linecap="round"/>')
+    # A faint cold rim so the dark jaw reads against the dark hall.
+    out.append(f'<path d="{jaw}" fill="none" stroke="#9fb4dc" stroke-opacity=".12" stroke-width="10" filter="url(#mblur8)"/>')
+    out.append("</g>")
+    return "".join(out)
+
+
+def mouth_centre():
+    """The middle of the open mouth after the head tilt, for the manifest."""
+    hx, hy = sway(300), 300
+    return tuple(round(v) for v in rotate_point((hx, (MOUTH_TOP + MOUTH_BOTTOM) / 2), (hx, hy), TILT))
+
+
+def rotate_point(p, c, degrees):
+    a = math.radians(degrees)
+    x, y = p[0] - c[0], p[1] - c[1]
+    return (c[0] + x * math.cos(a) - y * math.sin(a), c[1] + x * math.sin(a) + y * math.cos(a))
+
+
+
+# ----------------------------------------------------------------------------- v32: the hands, as layers
+# The owner's note (v32): the hands must move, slowly waving and clawing with sharp nails. So the
+# hands are no longer in pontianak.svg; each hand has two poses on the same canvas: 'open' (long
+# fingers hanging, long sharp nails) and 'claw' (fingers hooked inward, nails like hooks). The game
+# turns them round the wrist and blends the two poses. Nothing here uses the random generator, so the
+# rest of pontianak.svg is unchanged.
+HAND_DEFS = """
+<defs>
+  <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#7f8aa0"/><stop offset=".5" stop-color="#dde3ee"/><stop offset="1" stop-color="#6f7a90"/>
+  </linearGradient>
+  <linearGradient id="nail" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2a221a"/><stop offset=".6" stop-color="#120e0a"/><stop offset="1" stop-color="#050403"/>
+  </linearGradient>
+  <filter id="hblur3"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+"""
+
+
+def wrist(side):
+    """Where the hand hangs from the cuff: the pivot for the game."""
+    return (sway(950) + side * 150, 954)
+
+
+def hand_tube(points, widths):
+    left, right = [], []
+    for i, (x, y) in enumerate(points):
+        a = points[max(i - 1, 0)]
+        b = points[min(i + 1, len(points) - 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        n = math.hypot(dx, dy) or 1
+        nx, ny = -dy / n, dx / n
+        left.append((x + nx * widths[i], y + ny * widths[i]))
+        right.append((x - nx * widths[i], y - ny * widths[i]))
+    return smooth(left + right[::-1], closed=True)
+
+
+def claw_finger(x0, y0, seg, curl, spread, width, nail):
+    """A long bony finger in three joints that bend by `curl` degrees each, ending in a sharp curved nail."""
+    ang = math.radians(90 + spread)
+    pts = [(x0, y0)]
+    x, y = x0, y0
+    for k, share in enumerate((1.0, 0.82, 0.62)):
+        x += math.cos(ang) * seg * share
+        y += math.sin(ang) * seg * share
+        pts.append((x, y))
+        ang += math.radians(curl)
+    out = [f'<path d="{hand_tube(pts, [width * 0.5, width * 0.46, width * 0.4, width * 0.3])}" fill="url(#skin)"/>']
+    for (kx, ky) in pts[1:3]:
+        out.append(f'<ellipse cx="{f(kx)}" cy="{f(ky)}" rx="{f(width * 0.42)}" ry="{f(width * 0.22)}" fill="#59637a" opacity=".55"/>')
+    # The nail: wide at the base, tapering to a needle point, curving on with the finger.
+    tx, ty = pts[-1]
+    a1 = ang
+    a2 = ang + math.radians(curl * 0.9)
+    mid = (tx + math.cos(a1) * nail * 0.55, ty + math.sin(a1) * nail * 0.55)
+    tip = (mid[0] + math.cos(a2) * nail * 0.5, mid[1] + math.sin(a2) * nail * 0.5)
+    nx, ny = -math.sin(a1), math.cos(a1)
+    w = width * 0.36
+    shape = smooth([(tx + nx * w, ty + ny * w), (mid[0] + nx * w * 0.55, mid[1] + ny * w * 0.55), tip,
+                    (mid[0] - nx * w * 0.55, mid[1] - ny * w * 0.55), (tx - nx * w, ty - ny * w)], closed=True)
+    out.append(f'<path d="{shape}" fill="url(#nail)" stroke="#8c8272" stroke-width=".8" stroke-opacity=".6"/>')
+    out.append(f'<path d="M{f(tx + nx * w * 0.3)},{f(ty + ny * w * 0.3)} Q{f(mid[0] + nx * w * 0.2)},{f(mid[1] + ny * w * 0.2)} {f(tip[0])},{f(tip[1])}" stroke="#d8d2c4" stroke-width=".9" stroke-opacity=".55" fill="none"/>')
+    return "".join(out)
+
+
+def claw_hand(side, pose):
+    """One hand in a pose: 'open' hangs with long spread fingers, 'claw' hooks the fingers inward."""
+    wx, wy = wrist(side)
+    inward = side  # the turn towards her body, in degrees per joint (sign)
+    curl = 6 if pose == "open" else 21
+    out = [f'<g>']
+    palm = smooth([(wx - 26, wy), (wx + 26, wy), (wx + 24, wy + 54), (wx + 15, wy + 76), (wx - 15, wy + 76), (wx - 24, wy + 54)], closed=True)
+    out.append(f'<path d="{palm}" fill="url(#skin)"/>')
+    out.append(f'<path d="M{f(wx - 18)},{f(wy + 20)} q18,10 36,0" stroke="#59637a" stroke-width="1.4" fill="none" opacity=".6"/>')
+    # Tendons on the back of the hand.
+    for k in (-10, -3, 4, 11):
+        out.append(f'<path d="M{f(wx + k * 0.6)},{f(wy + 8)} L{f(wx + k)},{f(wy + 66)}" stroke="#8d97ab" stroke-width="1.2" opacity=".5"/>')
+    for i, (off, seg) in enumerate(((-16, 54), (-5, 62), (6, 59), (16, 48))):
+        spread = (-side) * (i - 1.5) * (3 if pose == "open" else 1.5)
+        out.append(claw_finger(wx + off, wy + 70, seg, inward * curl, spread, 11 - i * 0.6, 78 if pose == "open" else 66))
+    out.append(claw_finger(wx - side * 22, wy + 34, 36, inward * (curl + 10), -side * 28, 11, 52))
+    out.append("</g>")
+    return "".join(out)
+
+
+def hand_layer(side, pose):
+    return claw_hand(side, pose)
+
+
+# ----------------------------------------------------------------------------- v32: jointed arms
+def shoulder(side):
+    return (sway(420) + side * 100, 430)
+
+
+ELBOW_Y = 690
+
+
+def elbow(side):
+    sx, sy = shoulder(side)
+    wx, wy = wrist(side)
+    u = (ELBOW_Y - sy) / (wy - sy)
+    return (sx + (wx - sx) * u, ELBOW_Y)
+
+
+def arm_layer(side, part):
+    """The sleeve cut at the elbow: 'upper' (shoulder to elbow) or 'lower' (elbow to the cuff, with a
+    rounded elbow so the joint has no seam when it bends)."""
+    name = "L" if side < 0 else "R"
+    ex, ey = elbow(side)
+    if part == "upper":
+        clip = f'<clipPath id="arm{name}u"><rect x="0" y="380" width="1024" height="{ey + 16 - 380}"/></clipPath>'
+        inner = sleeve(side)
+        body = f'{clip}<g clip-path="url(#arm{name}u)">{inner}</g>'
+    else:
+        clip = f'<clipPath id="arm{name}l"><rect x="0" y="{ey - 16}" width="1024" height="{1000 - (ey - 16)}"/></clipPath>'
+        joint = f'<ellipse cx="{f(ex)}" cy="{f(ey - 4)}" rx="34" ry="26" fill="url(#sleeveG)" filter="url(#cloth)"/>'
+        inner = joint + sleeve(side) + (LAYERS["cobweb_arm"] if side > 0 else "")
+        body = f'{clip}<g clip-path="url(#arm{name}l)">{inner}</g>'
+    return f'<g filter="url(#grain)">{body}</g>'
+
+
+def front_layer():
+    """The wet hair over the shoulders and the kemboja flowers: over the arms, as in the approved art."""
+    return f'<g filter="url(#grain)">{LAYERS["hair_front"]}{LAYERS["flowers_front"]}</g>'
 
 
 def write(path, body, defs):
@@ -475,4 +724,14 @@ if __name__ == "__main__":
     eyes_defs = ('<defs><filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>'
                  '<filter id="blur14" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="14"/></filter></defs>')
     b = write("public/art/pontianak-eyes.svg", eyes_layer(), eyes_defs)
-    print(f"pontianak.svg {a} bytes, pontianak-eyes.svg {b} bytes, eyeCenter {eye_centre()}")
+    c = write("public/art/pontianak-mouth-open.svg", mouth_layer(), MOUTH_DEFS)
+    for side, name in ((-1, "left"), (1, "right")):
+        for part in ("upper", "lower"):
+            write(f"public/art/pontianak-arm-{name}-{part}.svg", arm_layer(side, part), DEFS)
+        for pose in ("open", "claw"):
+            write(f"public/art/pontianak-hand-{name}-{pose}.svg", hand_layer(side, pose), HAND_DEFS)
+    write("public/art/pontianak-front.svg", front_layer(), DEFS)
+    for side in (-1, 1):
+        print(f"arm {side}: shoulder {tuple(round(v) for v in shoulder(side))} elbow {tuple(round(v) for v in elbow(side))}")
+    print(f"hands: left wrist {tuple(round(v) for v in wrist(-1))}, right wrist {tuple(round(v) for v in wrist(1))}")
+    print(f"pontianak.svg {a} bytes, pontianak-eyes.svg {b} bytes, pontianak-mouth-open.svg {c} bytes, eyeCenter {eye_centre()}, mouthCenter {mouth_centre()}")

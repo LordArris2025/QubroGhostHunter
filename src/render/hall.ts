@@ -64,6 +64,8 @@ export interface HallView {
   setNotebookTaken(taken: boolean): void;
   /** True while the ray points at the floating help button within reach (v30: the button is in the hall too). */
   readonly helpHovered: boolean;
+  /** v32: the chandelier pontianak's weight on the chandelier, 0..1 (it swings harder). */
+  setChandelierLoad(load: number): void;
 }
 
 export function createHall(camera: PerspectiveCamera): HallView {
@@ -359,6 +361,8 @@ export function createHall(camera: PerspectiveCamera): HallView {
   let hovered = false;
   let taken = false;
   let time = 0;
+  let load = 0;
+  let loadTarget = 0;
 
   return {
     group,
@@ -368,7 +372,8 @@ export function createHall(camera: PerspectiveCamera): HallView {
     },
     update(dt, px, pz) {
       time += dt;
-      chand.update(time, !!calm);
+      load += (loadTarget - load) * Math.min(1, dt * 1.5);
+      chand.update(time, !!calm, load);
       spiders.update(dt, time, !!calm);
       // Motes drift slowly and wrap round the player.
       const a = moteGeo.attributes.position as BufferAttribute;
@@ -433,6 +438,9 @@ export function createHall(camera: PerspectiveCamera): HallView {
     },
     get notebookHovered() {
       return hovered;
+    },
+    setChandelierLoad(v) {
+      loadTarget = Math.min(1, Math.max(0, v));
     },
     setNotebookTaken(t) {
       taken = t;

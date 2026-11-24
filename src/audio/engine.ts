@@ -29,9 +29,14 @@ export interface AudioEngine {
   pontianakCry(loudness: number, pan: number): void;
   /** v30: her shrill, rising and falling laugh (mengilai), inverted like the cry. */
   pontianakLaugh(loudness: number, pan: number): void;
+  /** v32: the room goes silent for `seconds` (the beds fade out), then the sound comes back slowly. */
+  silence(seconds: number): void;
 }
 
 const DEFAULT_VOLUME = 0.8;
+/** The levels the wind and insect beds return to after a silence (v32). */
+let bedWind = 1;
+let bedInsects = 1;
 
 export function createAudioEngine(): AudioEngine {
   const AudioCtx: typeof AudioContext | undefined =
@@ -441,6 +446,8 @@ export function createAudioEngine(): AudioEngine {
       return muted;
     },
     start() {
+      bedWind = 1;
+      bedInsects = 1;
       if (ctx || !AudioCtx) return;
       ctx = new AudioCtx();
       build();
@@ -560,6 +567,39 @@ export function createAudioEngine(): AudioEngine {
           tone('sine', 300, 900, t, 1.4).connect(envelope(t, 0.3, 0.6, 0.6, 0.03)).connect(master);
           burst(t + 0.2, 1.4, 500, 3000, 0.02, 0, 0.8);
           break;
+        case 'drop':
+          // A soft rush of hair and cloth, close and in front. Quiet on purpose: no jump scare.
+          burst(t, 0.6, 900, 4200, 0.03, 0, 0.15);
+          woodCreak(1.6, 0.4, 0.015, 0, 0.3);
+          break;
+        case 'pounce':
+          for (let i = 0; i < 12; i++) burst(t + i * 0.06, 0.03, 1800, 6000, 0.03, (rng.next() - 0.5) * 0.6, 0.2);
+          burst(t + 0.72, 0.4, 500, 2500, 0.035, 0, 0.3);
+          break;
+        case 'perch':
+          woodCreak(1.4, 2.2, 0.04, 0, 0.7);
+          for (let i = 0; i < 3; i++) burst(t + 0.4 + i * 0.5, 0.05, 3000, 7000, 0.012, (rng.next() - 0.5) * 0.3, 0.6);
+          break;
+        case 'lasso':
+          // A whip-like whoosh, then the electric hum of the rope.
+          burst(t, 0.3, 400, 2400, 0.04, 0.2, 0.1);
+          tone('sawtooth', 120, 180, t + 0.25, 0.9).connect(envelope(t + 0.25, 0.05, 0.5, 0.35, 0.008)).connect(master);
+          for (let i = 0; i < 8; i++) burst(t + 0.25 + i * 0.09, 0.025, 3500, 9000, 0.025, 0, 0.1);
+          break;
+        case 'struggle':
+          for (let i = 0; i < 7; i++) burst(t + i * 0.035 + rng.next() * 0.02, 0.025, 3000, 9000, 0.03, (rng.next() - 0.5) * 0.4, 0.1);
+          break;
+        case 'escape':
+          burst(t, 0.12, 2000, 8000, 0.05, 0, 0.2);
+          burst(t + 0.1, 0.7, 700, 3000, 0.03, 0, 0.6);
+          break;
+        case 'flicker':
+          tone('square', 100, 100, t, 0.5).connect(envelope(t, 0.01, 0.3, 0.2, 0.006)).connect(master);
+          burst(t + 0.5, 0.03, 900, 3200, 0.05, 0.3);
+          break;
+        case 'appear':
+          burst(t, 1.1, 300, 1400, 0.025, (rng.next() - 0.5) * 0.4, 0.05);
+          break;
       }
     },
     pontianakCry(loudness, pan) {
@@ -572,6 +612,20 @@ export function createAudioEngine(): AudioEngine {
       const l = Math.min(1, Math.max(0.15, loudness));
       laugh(0.006 + 0.03 * l, Math.max(-1, Math.min(1, pan)));
     },
+    silence(seconds) {
+      if (!ctx) return;
+      const t = now();
+      for (const [g, level] of [
+        [windBus, bedWind],
+        [insectBus, bedInsects],
+      ] as const) {
+        g.gain.cancelScheduledValues(t);
+        g.gain.setValueAtTime(g.gain.value, t);
+        g.gain.linearRampToValueAtTime(0, t + 0.5);
+        g.gain.setValueAtTime(0, t + Math.max(0.5, seconds));
+        g.gain.linearRampToValueAtTime(level, t + Math.max(0.5, seconds) + 2.5);
+      }
+    },
     step(surface = 'gravel') {
       if (!ctx) return;
       if (surface === 'wood') {
@@ -583,6 +637,8 @@ export function createAudioEngine(): AudioEngine {
       burst(now(), 0.07, 140, 520 + rng.next() * 260, 0.045, (rng.next() - 0.5) * 0.3);
     },
     enterHall() {
+      bedWind = 0.35;
+      bedInsects = 0.08;
       if (!ctx) return;
       const t = now();
       windBus.gain.cancelScheduledValues(t);
@@ -593,6 +649,8 @@ export function createAudioEngine(): AudioEngine {
       insectBus.gain.linearRampToValueAtTime(0.08, t + 4);
     },
     hush() {
+      bedWind = 0;
+      bedInsects = 0;
       if (!ctx) return;
       const t = now();
       for (const g of [windBus, insectBus]) {

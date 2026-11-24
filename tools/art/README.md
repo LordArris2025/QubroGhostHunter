@@ -7,7 +7,7 @@ output is the same every time.
 Run from the project root:
 
 ```sh
-bash tools/art/build.sh                      # rebuild all 25 SVG files
+bash tools/art/build.sh                      # rebuild all 35 SVG files
 python3 tools/art/toyol.py                   # rebuild one asset
 bash tools/art/render.sh toyol               # PNG preview in /tmp (needs Google Chrome)
 bash tools/art/render.sh backdrop-moon       # backdrops render at 1920 x 1080
@@ -16,7 +16,7 @@ bash tools/art/render.sh window-moon 1024x1536   # props at a given size
 
 | Script | Output |
 |---|---|
-| `pontianak.py`, `toyol.py`, `penanggal.py`, `hantu_air.py`, `jiangshi.py`, `orang_minyak.py` | Ghosts, 1024 × 1536, with a separate `-eyes.svg` glow layer (except hantu air) |
+| `pontianak.py`, `toyol.py`, `penanggal.py`, `hantu_air.py`, `jiangshi.py`, `orang_minyak.py` | Ghosts, 1024 × 1536, with a separate `-eyes.svg` glow layer (except hantu air). v32: `pontianak.py` also writes the layers `pontianak-mouth-open.svg`, `-arm-{left,right}-{upper,lower}.svg`, `-hand-{left,right}-{open,claw}.svg` and `-front.svg` (the arms and the front hair are no longer in `pontianak.svg`) |
 | `backdrop_lane.py`, `backdrop_moon.py`, `backdrop_gate.py`, `backdrop_door.py`, `backdrop_manor.py` | Prologue backdrops, 1920 × 1080 |
 | `props.py` | `cobweb-corner.svg`, `portrait-faceless.svg`, `window-moon.svg` |
 | `icons.py` | `icon-phone`, `icon-bottle`, `icon-nail`, `icon-sweets`, `icon-thorn`, `icon-mirror` (256 × 256) |

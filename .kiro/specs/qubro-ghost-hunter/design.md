@@ -363,6 +363,47 @@ The game will have three difficulty levels, all in the hall for now, with only p
 
 This is planned for v31. `SCOPE` will have a `level` field. Other ghosts (penanggal, hantu air, jiangshi, orang minyak) are switched off for now.
 
+## v32: three pontianak at once
+
+Owner's request (v32). The hall now has three pontianak at the same time, each with her own role.
+The logic is `src/game/pack.ts`; `src/game/pontianak.ts` keeps the v30 constants it shares (ceiling height, weakening rates, capture range, weak time).
+
+### The table of roles (`PACK`)
+
+| Role | Wakes (s) | Speed (m/s) | Strike | Reach | Sanity lost | Driven back by |
+|---|---|---|---|---|---|---|
+| ceiling | 8–14 | 2.4 in jerks (bursts and near-stops) | drops to hang head down 0.8 m in front of you, 1.8 s, then strikes | 1.7 m | 14 | power 2 |
+| chandelier | 12–20 | 3.2 | perches on the chandelier (it swings with her weight), drops head first, tongue 1.6 s; from the 2nd strike a lunge at 4.2 m/s that can catch you | 4.2 m | 18 | power 3 for the tongue, power 2 for the lunge |
+| floor | 18–28 | 1.5 | hides under the sofa, piano or armchair (unseen, the beam does nothing), crouches 1.2 s, pounces at 5 m/s for up to 1.6 s | 1.1 m (catch distance 0.9 m) | 16 | power 2 |
+
+### Fairness
+
+- **One attack slot.** An attack starts only from roaming, perching or hiding; the next attack is 6 to 11 s after the last one ends (`ATTACK_GAP_MIN`, `ATTACK_GAP_MAX`); no attack starts while one is tied by the rope. Property tests: never two attackers, starts at least 6 s apart, for random inputs.
+- **Silence first.** 2.2 s before each attack the room goes quiet (`hush`).
+- **No soft lock.** The beam always weakens a seen one; hiding (4–8 s) and vanishing (1 s) end by themselves; a weak one recovers after 9 s to weakness 0.45; one that breaks free keeps weakness 0.55. Property test: a simple player (power 3 on the one that matters most, walks to a weak one, throws the rope, holds the beam) captures all three for any seed.
+
+### Sanity
+
+Dark: −1.2/s. Each one near (within 5 m, seen, not weak or tied): −2 × n × (1 + 0.25 × (n − 1)) per second, so −2, −5, −9 for one, two, three. Light with none near: +0.6/s. Each landed strike: its sanity loss.
+
+### Scenes of fear (chosen when an attack is due)
+
+- **Decoy cry** (about a third of attacks, more when a flicker is not allowed yet): her cry or laugh plays from the opposite side of the player, 6 m away; she comes from her own side. The caption says the side the sound comes from, so deaf players get the same scene.
+- **Flicker** (about a third of attacks, at most every 18 s): the flashlight dies for 0.9 s (stutters first unless low-flash or reduced motion); when it comes back she is 1.3 m in front of you, looming for 2.4 s with her mouth open. She does not strike from the loom.
+- **Vanish** (any time the beam has held a roaming or perched one for 0.5 s, weakness under 0.5, at most every 25 s): she vanishes and appears 1.6 m behind you.
+- Otherwise a plain attack after the silence.
+
+### The electric rope (replaces the v30 zap)
+
+`throwLasso` ties the nearest weak one in the beam within 7 m. While tied (`bound`), the beam must stay on her: 2.4 s of beam pulls her into a bottle (`captured`); 0.5 s without it and she tears free. She struggles every 0.7 s (sparks). Win: all three captured.
+
+### Her look
+
+- **Mouth:** a separate layer `pontianak-mouth-open.svg` (from the generator) fades in within about 3 m of the player's eyes (`mouthOpenness`, 3.4 m to 2.6 m) and opens and shuts, faster when she strikes.
+- **Arms:** jointed layers from the generator: upper arm (shoulder), forearm (elbow), hand open or claw (wrist), placed by the manifest's `shoulders`, `elbows`, `wrists`. They sway slowly, reach and rake with hooked fingers, take turns, pull her along when she crawls, claw at the rope when tied. `pontianak-front.svg` (hair over the shoulders, flowers) is drawn over them, so at rest the picture is the approved one.
+- **Hair:** static, as approved (a moving-hair try was rejected by the owner in v32).
+- **Reduced motion:** no light stutter, no head snaps, slow small arm sway, the chandelier only leans. **Low-flash** (`L`): no light stutter, dimmer sparks and rope glow.
+
 ## 12. Owner playtests
 
 Two rounds, played by the owner on his own machine with `./run.sh`.

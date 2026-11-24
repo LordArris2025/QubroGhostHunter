@@ -1,0 +1,46 @@
+Chrome DevTools MCP session, v32, 2026-11-24 and 2026-11-25 (Kiro IDE agent, model Claude Opus 5.5)
+Server: chrome-devtools-mcp@1.13.0 from .kiro/settings/mcp.json (--isolated, viewport 1280x720).
+Game: production build (`npm run build`) served by `npx vite preview --port 4392 --strictPort`.
+Testing aid used: `?show=...` poses one pontianak and holds the logic still (render keeps running).
+Base URL: http://localhost:4392/QubroGhostHunter/?hall=1&auto=1&light=1&power=2&clean=1
+
+Tool calls and what came back (shortened only where marked):
+
+1. new_page  <base>&show=mouth
+   -> page 2 selected
+2. take_screenshot pageId=2 format=jpeg
+   -> image returned inline: a pontianak 1.45 m away with red eyes and the new open-mouth layer
+      (pontianak-mouth-open.svg: dropped jaw, rows of sharp fangs), the help button on the right.
+3. navigate_page + take_screenshot  (after the first moving-hair attempt)  <base>&show=mouth, then &show=drop&pitch=8
+   -> images: the hair hung straight; the ceiling one hung upside down in front of the camera.
+      The owner rejected the moving hair ("not scary, and where are her hands"). It was removed: the
+      approved static hair is back and pontianak.svg was rebuilt byte for byte equal to the v31 file
+      before the arms were split out (md5 f4a0a4c2a6083582850dba5d9014b8b0 checked at that point).
+4. navigate_page + take_screenshot  <base>&show=lasso&pitch=4  (two shots, about a second apart)
+   -> images: first the rope's loop flying out of the flashlight, then the electric rope wound round
+      her in coils, the taut line back to the lens, and sparks.
+5. new_page file:///tmp/prev-hands2.html + take_screenshot
+   -> image: the new hand layers on the body, left 'open' (long sharp nails), right 'claw' (fingers hooked).
+6. navigate_page http://localhost:4392/QubroGhostHunter/zz-prev-arms.html (a temporary page in dist/,
+   deleted afterwards) + take_screenshot
+   -> image: the approved v31 art beside the new layered art at rest (main + arm upper/lower + hands
+      + front + eyes). They look the same; this was the check that splitting the arms did not change her.
+      The first attempt with a file:///tmp path failed: ERR_FILE_NOT_FOUND (the MCP browser cannot read
+      that /tmp), hence the page served by vite preview.
+7. new_page <base>&show=mouth&pitch=-10&r=3
+   evaluate_script (waits 0.8 s), take_screenshot twice
+   -> two images about a second apart: the jointed arms in different poses (one arm lifted out from
+      the shoulder with the elbow bent and the claw hand, then the other arm), the mouth open.
+8. evaluate_script (lists resource timings for the pontianak art and the manifest)
+   -> ["manifest.json 200","pontianak.svg 200","pontianak-eyes.svg 200","pontianak-mouth-open.svg 200",
+       "pontianak-arm-left-upper.svg 200","pontianak-arm-left-lower.svg 200","pontianak-hand-left-open.svg 200",
+       "pontianak-hand-left-claw.svg 200","pontianak-arm-right-lower.svg 200","pontianak-arm-right-upper.svg 200",
+       "pontianak-hand-right-open.svg 200","pontianak-hand-right-claw.svg 200","pontianak-front.svg 200"]
+   All 13 files load from public/art/ with status 200; the anchors come from manifest.json at runtime.
+
+Limits found:
+- Several calls returned "No page found" after the MCP browser closed a tab; a new_page fixed it.
+- Saving screenshots with filePath is refused by this server outside its roots (as in v31), so the
+  PNG files in this folder were made with headless Chrome from the shell at the same URLs.
+- Not checked with the MCP: the sounds, the scenes in real play (silence, decoy cry, flicker, vanish),
+  a full run to the win, the low-flash key. The pack logic for those is covered by src/game/pack.test.ts.

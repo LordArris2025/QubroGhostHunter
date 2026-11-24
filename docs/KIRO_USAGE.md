@@ -4,13 +4,19 @@ Write-up for the Kiroween 2026 submission form. It follows the questions in the 
 what was used and what was not. Update it after every change (the per-task record is in
 [kiro-log.md](kiro-log.md)).
 
-Status: v31, 2026-11-23.
+Status: v32, 2026-11-25.
 
-## Evidence at a glance (v31)
+## Evidence at a glance (v31, v32)
 Each Kiro feature, the proof a judge can open, and what it shows. Files are in [`docs/evidence/`](evidence/).
 
 | Kiro feature | Proof | What it shows |
 |---|---|---|
+| Agent hook `protect-steering` (v32) | [`v32/hook-live-block-v32.txt`](evidence/v32/hook-live-block-v32.txt), [`v32/hook-protect-steering-log-2026-11-25.txt`](evidence/v32/hook-protect-steering-log-2026-11-25.txt) | With the owner's unlock open, the two `product.md` edits went through (log lines 02:28:32). After the owner removed it, a harmless shell command naming the steering file was blocked live. Also found: the guard blocks any write whose text quotes the steering path (a false positive, recorded, not changed) |
+| Steering (owner-approved change, v32) | CHANGELOG v32, the hook file above | `product.md` now describes several pontianak, the rope and the win; changed only while the owner's unlock existed |
+| MCP (Chrome DevTools, v32) | [`v32/mcp-chrome-devtools-v32.txt`](evidence/v32/mcp-chrome-devtools-v32.txt) | The built game in Chrome: the open mouth, the rope, the hand poses, the jointed arms in two poses a second apart; 13 pontianak art files and `manifest.json` load with status 200. Also used to compare the approved art with the new layers at rest |
+| Screenshots of the build (v32) | `v32/headless-*.png`, `v32/art-hands-open-claw.png` | Each pontianak (ceiling crawl, ceiling drop, chandelier, floor), the open mouth with clawing arms, the arms reaching, the electric rope, the two hand poses |
+| Art anchors (v32) | `public/art/manifest.json` rev6, `src/render/art-anchors.ts` + 6 tests | New anchors `mouthCenter`, `shoulders`, `elbows`, `wrists` and the layer files, read at runtime; the arms turn round those joints |
+| Spec-driven logic (v32) | `src/game/pack.ts`, `pack.test.ts` (21 tests) | The roles in one table; properties: never two attackers, at least 6 s between attacks, a simple player always captures all three (no soft lock) |
 | Agent hook `protect-steering` (PreToolUse) | [`v31/hook-live-block-v31.txt`](evidence/v31/hook-live-block-v31.txt), [`v31/hook-protect-steering-log-2026-11-23.txt`](evidence/v31/hook-protect-steering-log-2026-11-23.txt), owner's IDE screenshots `v31/ide-agent-hooks-1.png`, `-2.png` | A harmless shell command naming a steering file was blocked live with the BLOCKED message (v31, also v28). The guard script logged 122 calls on 2026-11-23. The IDE shows "1 tool call · 1 hook triggered" and the five hook entries |
 | Other hooks (`post-task-checks`, `post-task-docs`, `test-game-logic-on-save`) | none | No evidence they fired: work was done in chat, not from the spec task view. Not claimed |
 | Steering | [`v31/steering-rule-enforced-by-eslint.txt`](evidence/v31/steering-rule-enforced-by-eslint.txt) | `tech.md` rules for `src/game/` checked with ESLint probes. Found a gap (`Math.random` was not banned), fixed in v31, probe re-run |

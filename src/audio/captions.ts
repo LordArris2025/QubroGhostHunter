@@ -26,6 +26,14 @@ export const CUE_IDS = [
   'repel',
   'zap',
   'capture',
+  'drop',
+  'pounce',
+  'perch',
+  'lasso',
+  'struggle',
+  'escape',
+  'flicker',
+  'appear',
 ] as const;
 export type CueId = (typeof CUE_IDS)[number];
 
@@ -56,4 +64,12 @@ export const CAPTIONS: Readonly<Partial<Record<CueId, string>>> = {
   repel: '[she shrieks and pulls back from the light]',
   zap: '[electric crackle]',
   capture: '[a long sigh, then silence. She is in the bottle]',
+  drop: '[hair whispers down right in front of your face]',
+  pounce: '[claws skitter over the boards, fast, towards you]',
+  perch: '[the chandelier creaks under a weight]',
+  lasso: '[the electric rope crackles out of the flashlight]',
+  struggle: '[she thrashes in the rope, sparks spit]',
+  escape: '[the rope snaps, she tears free]',
+  flicker: '[the flashlight buzzes and dies]',
+  appear: '[a cold breath, very close]',
 };

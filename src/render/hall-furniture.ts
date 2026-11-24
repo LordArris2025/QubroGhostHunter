@@ -266,7 +266,8 @@ export function cobweb(seed: number, size: number): Mesh {
 
 export interface Chandelier {
   group: Group;
-  update(time: number, calm: boolean): void;
+  /** `load` 0..1: a pontianak's weight on it (v32), it swings harder. */
+  update(time: number, calm: boolean, load?: number): void;
 }
 
 /**
@@ -380,9 +381,10 @@ export function chandelier(m: Mats, ceilingY: number, hangY: number): Chandelier
   pivot.add(group);
   return {
     group: pivot,
-    update(time, calm) {
+    update(time, calm, load = 0) {
       if (calm) {
-        pivot.rotation.set(0, 0, 0);
+        // Reduced motion: no swing, only a slight lean under her weight.
+        pivot.rotation.set(0, 0, 0.02 * load);
         return;
       }
       // v29: it swings from the start, as if a draught blows through the hall, with slow gusts;
@@ -390,8 +392,10 @@ export function chandelier(m: Mats, ceilingY: number, hangY: number): Chandelier
       const k = (time % 17) / 17;
       const push = k > 0.78 ? Math.sin(((k - 0.78) / 0.22) * Math.PI) : 0;
       const gust = 0.7 + 0.3 * Math.sin(time * 0.23) * Math.sin(time * 0.11 + 2);
-      pivot.rotation.z = Math.sin(time * 0.9) * (0.045 * gust + 0.03 * push);
-      pivot.rotation.x = Math.sin(time * 0.75 + 1) * (0.028 * gust + 0.02 * push);
+      // v32: her weight makes it swing slower and further, with a lean to one side.
+      const heavy = 1 + 1.8 * load;
+      pivot.rotation.z = Math.sin(time * (0.9 - 0.25 * load)) * (0.045 * gust + 0.03 * push) * heavy + 0.03 * load;
+      pivot.rotation.x = Math.sin(time * (0.75 - 0.2 * load) + 1) * (0.028 * gust + 0.02 * push) * heavy;
       body.rotation.y = Math.sin(time * 0.2) * 0.08 + push * 0.12;
     },
   };

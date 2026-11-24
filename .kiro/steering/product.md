@@ -23,6 +23,12 @@ sound, and the clash between the phone and the notes.
 ## Ghosts
 
 - Tier 1 (must ship): pontianak (main chaser, finale), toyol (kitchen tutorial).
+- Several pontianak hunt at once (owner's decision, v32), each with her own role in one table in
+  `src/game/`: one crawls upside down on the ceiling, one crouches on the chandelier, one crawls on
+  the floor out from under sheeted furniture. Only one attacks at a time. They are weakened with
+  the light, tied with the electric rope thrown from the flashlight (the beam must stay on her or
+  she slips free), and pulled into a bottle. Up close her mouth gapes with sharp fangs. The rope,
+  the tongue and the roles are the project's own inventions, not folklore.
 - Tier 2 (planned): penanggal (ballroom), hantu air (bathroom, avoid only).
 - Tier 3 (only if time allows): jiangshi (cellar), orang minyak (library).
 - The pontianak's cry is inverted: quiet means near, loud means far. She is calmed, never destroyed.
@@ -34,8 +40,9 @@ thorn branch, hand mirror. No weapons. The player is vulnerable, not powerful.
 
 ## Win / lose
 
-- Win: the pontianak is captured and sealed with the iron nail in the attic.
-- Lose: sanity reaches 0, or the pontianak catches the player while hunting.
+- Win: every pontianak is captured in a bottle (sealing with the iron nail comes later).
+- Lose: sanity reaches 0 (it drains faster when more of them are near), or a pontianak catches
+  the player while hunting.
 
 ## Respect rules (not negotiable)
 

@@ -118,9 +118,15 @@ with the toyol, then the other ghosts. The ghosts are built in later versions, n
 
 ## v31 (2026-11-23): evidence of Kiro use
 - [x] **E1.** Evidence pass: `docs/evidence/v31/` (live hook block, hook log, Chrome DevTools MCP results, headless screenshots, ESLint probes of the steering rule, the owner's IDE screenshots); the pontianak reads its anchors from `public/art/manifest.json` at runtime (`src/render/art-anchors.ts`, 3 tests); ESLint now bans `Math.random` in `src/game/`; evidence table in `docs/KIRO_USAGE.md`; v30 log errors corrected.
-## v32 (open): levels 1–3, the toyol, Turn to Dust
-- [ ] H8. Levels 1, 2, 3
-  - `SCOPE` with a `level` field; pontianak wake time varies (20 s, 12 s, 10 s); sanity drain rates vary; item distribution changes
+## v32 (2026-11-25): three pontianak at once (owner's request)
+- [x] **P1.** Pure logic `game/pack.ts`: one table of roles (`PACK`: ceiling, chandelier, floor; wake window, speed, strike, reach, damage, repel power); one attack slot (never two attackers, at least 6 s between attacks, no attack while one is tied); sanity drains faster with more near; win = all captured; scenes (silence before an attack, decoy cry, flashlight flicker and she is in front, vanish and appear behind); the electric rope (`throwLasso`, `bound`, slip when the beam leaves her). 21 tests incl. properties (no soft lock with a simple player, never two attackers)
+  - _Requirements: R7, R9, R16 (capture), R17.5 (captions), R20 (reduced motion, low flash)_
+- [x] **P2.** Art from the generator (`tools/art/pontianak.py`): open mouth with fangs, arms cut at the elbow, hands open and claw, front hair layer; manifest rev6 anchors (`mouthCenter`, `shoulders`, `elbows`, `wrists`); `render/art-anchors.ts` + 3 tests
+- [x] **P3.** Render: `render/pontianak.ts` per role (poses, chandelier load, mouth opens and shuts, jointed arms reach and rake), `render/lasso.ts` (rope, coils, sparks, bottle); `main.ts` wiring, `L` low-flash, `?show=` poses; `engine.ts` `silence()` and 8 new cues with captions
+- [x] **P4.** `product.md` updated after the owner's unlock; evidence `docs/evidence/v32/`; Chrome DevTools MCP check of the build
+## v33 (open): levels 1–3, the toyol, Turn to Dust
+- [ ] H8. Levels 1, 2, 3 (owner, v32: the number and the fierceness of the pontianak, then the toyol)
+  - A `level` field; how many pontianak of the `PACK` table hunt, their wake windows and speeds; sanity drain rates vary
   - Level select menu before the game
   - _Requirements: Updated in design section v30 ("Levels 1–3 plan")_
 - [ ] H9. Toyol attack logic
@@ -130,7 +136,7 @@ with the toyol, then the other ghosts. The ghosts are built in later versions, n
   - Agreed with the owner (v30): bright light (power 3) turns an ordinary ghost (in the owner's plan only the toyol) to dust, 50 points; electric captures it in a bottle, 100 points. The pontianak never turns to dust: bright light only drives her back. Shown as fine glowing dust blown away into the fog, no gore.
   - _Requirements: R7, R9.8, R16.1_
 - [ ] owner: update product.md after steering unlock
-  - The levels plan, the turn-to-dust rule, and the agreed wording need to go in product.md. Blocked by `owner/steering-unlock`.
+  - Done in v32 for several pontianak and the win. Still to add: the levels plan and the turn-to-dust rule. Needs the owner's unlock again.
 
 ## On hold: the interior and everything after (owner designs phase 2)
 The interior game of v19 to v21 (tasks 8 and 9: battery, sanity, screens, `E` pickup, notes) is built and
