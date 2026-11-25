@@ -2,12 +2,31 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   ATTACK_GAP_MIN,
+  BATTERY_MAX,
+  BATTERY_RECHARGE,
+  BATTERY_RELIGHT,
+  CAPTURE_POINTS,
+  DUST_POINTS,
+  DUST_SECONDS,
+  EAT_SECONDS,
+  EAT_WEAKEN,
+  kindOf,
+  lightWorks,
+  placeSweets,
+  pontianakDone,
+  specOf,
+  STEAL_AMOUNT,
+  SWEETS_AHEAD,
+  TOPS,
+  TOYOL_LIGHT_OUT,
+  TOYOL_Y,
   attackersNow,
   BIND_SECONDS,
   chandelierLoad,
   createPack,
   FLICKER_SECONDS,
   HIDES,
+  IN_PLAY,
   memberOf,
   mouthOpenness,
   MOUTH_OPEN_DISTANCE,
@@ -17,6 +36,7 @@ import {
   SLIP_SECONDS,
   stepPack,
   throwLasso,
+  TOYOL_AFTER,
   type Member,
   type PackEvent,
   type PackInput,
@@ -24,10 +44,13 @@ import {
   type Role,
 } from './pack';
 import { HALL_START, resolveHall } from './hall';
-import { CEILING_Y, MAX_SANITY } from './pontianak';
+import { CEILING_Y, MAX_SANITY, WEAK_SECONDS, WEAKEN_RATE } from './pontianak';
 import type { Point } from './outside';
 
 const NORTH: Point = { x: 0, z: -1 };
+/** The v32 pack (with the floor one, now out of play) and every row, for the tests of those rows. */
+const V32: readonly Role[] = ['ceiling', 'chandelier', 'floor'];
+const ALL: readonly Role[] = PACK.map((p) => p.role);
 const DARK: PackInput = { player: HALL_START, facing: NORTH, power: 0, lit: [] };
 const DT = 0.05;
 function run(s: PackState, seconds: number, input: (s: PackState) => PackInput) {
@@ -46,8 +69,11 @@ function withMember(s: PackState, role: Role, patch: Partial<Member>): PackState
 }
 
 describe('the table of roles', () => {
-  it('has the three roles, each with its own wake time and speed', () => {
-    expect(PACK.map((p) => p.role)).toEqual(['ceiling', 'chandelier', 'floor']);
+  it('has the five rows; v34: the floor one is out of play, two toyol come in after two pontianak', () => {
+    expect(PACK.map((p) => p.role)).toEqual(['ceiling', 'chandelier', 'floor', 'toyolA', 'toyolB']);
+    expect(IN_PLAY.map((p) => p.role)).toEqual(['ceiling', 'chandelier', 'toyolA', 'toyolB']);
+    expect(PACK.filter((p) => p.kind === 'toyol').every((p) => p.after === TOYOL_AFTER)).toBe(true);
+    expect(TOYOL_AFTER).toBe(2);
     for (const p of PACK) {
       expect(p.wakeMin).toBeLessThan(p.wakeMax);
       expect(p.speed).toBeGreaterThan(0);
@@ -56,11 +82,12 @@ describe('the table of roles', () => {
   it('each one wakes inside her own window, for any seed', () => {
     fc.assert(
       fc.property(fc.integer(), (seed) => {
-        const s = createPack(seed);
+        const s = createPack(seed, ALL);
         for (const m of s.members) {
           const spec = PACK.find((p) => p.role === m.role);
-          expect(m.wakeAt).toBeGreaterThanOrEqual(spec?.wakeMin ?? 0);
-          expect(m.wakeAt).toBeLessThanOrEqual(spec?.wakeMax ?? 0);
+          expect(m.wakeIn).toBeGreaterThanOrEqual(spec?.wakeMin ?? 0);
+          expect(m.wakeIn).toBeLessThanOrEqual(spec?.wakeMax ?? 0);
+          expect(m.wakeAt).toBe(spec?.after ? Number.POSITIVE_INFINITY : m.wakeIn);
         }
       }),
       { numRuns: 50 },
@@ -68,7 +95,7 @@ describe('the table of roles', () => {
   });
   it('after waking: the ceiling one is on the ceiling, the chandelier one perches, the floor one is low', () => {
     const lit: Role[] = [];
-    const r = run(createPack(3), 32, () => ({ ...DARK, power: 1, lit }));
+    const r = run(createPack(3, V32), 32, () => ({ ...DARK, power: 1, lit }));
     const s = r.s;
     expect(has(r.events, 'wake', 'ceiling') && has(r.events, 'wake', 'chandelier') && has(r.events, 'wake', 'floor')).toBe(true);
     const c = memberOf(s, 'ceiling');
@@ -86,7 +113,7 @@ describe('roles', () => {
   });
   it('the floor one hides under the sheeted furniture, unseen by the beam', () => {
     const at = HIDES[0] as Member['pos'];
-    const s = withMember(createPack(1), 'floor', { phase: 'hide', pos: at, target: at, stay: 99, wakeAt: 0 });
+    const s = withMember(createPack(1, V32), 'floor', { phase: 'hide', pos: at, target: at, stay: 99, wakeAt: 0 });
     const r = run(s, 5, () => ({ player: HALL_START, facing: NORTH, power: 3, lit: ['floor'] }));
     expect(memberOf(r.s, 'floor').weakness).toBe(0);
     expect(memberOf(r.s, 'floor').phase).toBe('hide');
@@ -150,7 +177,7 @@ describe('only one attacks at a time (fair)', () => {
   });
   it('no attack starts while one of them is tied by the rope', () => {
     const at = { x: 0, y: 1.8, z: -4 };
-    let s = createPack(2);
+    let s = createPack(2, V32);
     s = run(s, 30, () => ({ ...DARK, power: 1 })).s; // all awake
     s = { ...s, attacker: null, pending: null, nextAttackAt: s.time + 0.1, members: s.members.map((m) => (m.role === 'floor' ? { ...m, phase: 'weak', phaseTime: 0, pos: at, target: at, weakness: 1 } : m)) };
     const input: PackInput = { player: HALL_START, facing: NORTH, power: 2, lit: ['floor'] };
@@ -203,12 +230,13 @@ describe('the electric rope', () => {
     const again = run(r.s, 30, () => ({ ...beam, power: 3 }));
     expect(has(again.events, 'weak', 'chandelier')).toBe(true);
   });
-  it('the run is won only when all of them are captured', () => {
+  it('the run is won only when all of them are caught', () => {
     let s = run(createPack(5), 30, () => ({ ...DARK, power: 1 })).s;
-    s = { ...s, members: s.members.map((m) => (m.role === 'floor' ? m : { ...m, phase: 'captured' as const })) };
+    s = { ...s, flickerUntil: 0, attacker: null, members: s.members.map((m) => (m.role === 'toyolB' ? m : { ...m, phase: 'captured' as const })) };
+    s = stepPack(s, DT, DARK).state;
     expect(s.outcome).toBe('playing');
-    s = { ...s, members: s.members.map((m) => (m.role === 'floor' ? { ...m, phase: 'weak' as const, phaseTime: 0, pos: at, target: at, weakness: 1 } : m)) };
-    const input: PackInput = { ...beam, lit: ['floor'] };
+    s = { ...s, members: s.members.map((m) => (m.role === 'toyolB' ? { ...m, phase: 'weak' as const, phaseTime: 0, pos: at, target: at, weakness: 1 } : m)) };
+    const input: PackInput = { ...beam, lit: ['toyolB'] };
     const r = run(throwLasso(s, input).state, BIND_SECONDS + 0.2, () => input);
     expect(r.s.outcome).toBe('won');
     expect(has(r.events, 'won')).toBe(true);
@@ -269,7 +297,7 @@ describe('scenes of fear', () => {
 
 describe('the open mouth', () => {
   it(`gapes when she is within about ${MOUTH_OPEN_DISTANCE} m of the eyes, shut further off`, () => {
-    const m = memberOf(withMember(createPack(1), 'floor', { phase: 'loom', pos: { x: 0, y: 1.6, z: -3.2 }, wakeAt: 0 }), 'floor');
+    const m = memberOf(withMember(createPack(1, V32), 'floor', { phase: 'loom', pos: { x: 0, y: 1.6, z: -3.2 }, wakeAt: 0 }), 'floor');
     expect(mouthOpenness({ ...m, pos: { x: 0, y: 1.6, z: -1.2 - 2 } }, HALL_START)).toBe(1);
     expect(mouthOpenness({ ...m, pos: { x: 0, y: 1.6, z: -1.2 - 4 } }, HALL_START)).toBe(0);
     expect(mouthOpenness({ ...m, phase: 'hide' }, HALL_START)).toBe(0);
@@ -281,7 +309,7 @@ describe('the open mouth', () => {
  * then a weak one, then the nearest seen), walks up to a weak one and throws the rope.
  */
 function simplePlayer(s: PackState, me: Point): { input: PackInput; me: Point; throwNow: boolean } {
-  const seen = s.members.filter((m) => !['asleep', 'hide', 'vanish', 'captured'].includes(m.phase));
+  const seen = s.members.filter((m) => !['asleep', 'hide', 'vanish', 'captured', 'dust'].includes(m.phase));
   const pickOne =
     seen.find((m) => m.phase === 'bound') ??
     seen.find((m) => m.role === s.attacker) ??
@@ -325,5 +353,278 @@ describe('no soft lock', () => {
   });
   it('in the dark with no light the run is eventually lost', () => {
     expect(run(createPack(9), 600, () => DARK).s.outcome).toBe('lost');
+  });
+});
+
+// ---------------------------------------------------------------------------------------- v34
+/** Both pontianak caught, the clock at `t`: the start of the toyol's part of the run. */
+function afterPontianak(seed: number, roles: readonly Role[] = IN_PLAY.map((p) => p.role)): PackState {
+  const s = createPack(seed, roles);
+  let n = 0;
+  return {
+    ...s,
+    time: 40,
+    members: s.members.map((m) => (kindOf(m.role) === 'pontianak' && n++ < TOYOL_AFTER ? { ...m, phase: 'captured' as const } : m)),
+  };
+}
+const TOYOLS: Role[] = ['toyolA', 'toyolB'];
+
+describe('v34: the toyol come in after two pontianak', () => {
+  it('both sleep while fewer than two pontianak are caught, for any seed and inputs', () => {
+    fc.assert(
+      fc.property(fc.integer(), fc.constantFrom(0, 1, 2, 3), (seed, power) => {
+        let s = createPack(seed);
+        s = { ...s, members: s.members.map((m) => (m.role === 'ceiling' ? { ...m, phase: 'captured' as const } : m)) };
+        for (let i = 0; i < 1200 && s.outcome === 'playing'; i++) {
+          s = stepPack(s, DT, { ...DARK, power: power as 0 | 1 | 2 | 3 }).state;
+          s = { ...s, sanity: MAX_SANITY };
+          for (const r of TOYOLS) expect(memberOf(s, r).phase).toBe('asleep');
+        }
+      }),
+      { numRuns: 15 },
+    );
+  });
+  it('they wake inside their windows counted from the second capture, then dart out of hiding', () => {
+    fc.assert(
+      fc.property(fc.integer(), (seed) => {
+        const s0 = afterPontianak(seed);
+        const r = run(s0, 10, () => ({ ...DARK, power: 1 }));
+        for (const role of TOYOLS) {
+          const m = memberOf(r.s, role);
+          const spec = specOf(role);
+          expect(m.wakeAt - s0.time).toBeGreaterThanOrEqual(spec.wakeMin - DT);
+          expect(m.wakeAt - s0.time).toBeLessThanOrEqual(spec.wakeMax + DT);
+          expect(has(r.events, 'wake', role)).toBe(true);
+        }
+      }),
+      { numRuns: 25 },
+    );
+  });
+  it('a dust capture counts as caught for the toyol to come in', () => {
+    const s = createPack(3);
+    const dusted: PackState = { ...s, members: s.members.map((m) => (kindOf(m.role) === 'pontianak' ? { ...m, phase: 'dust' as const } : m)) };
+    expect(pontianakDone(dusted)).toBe(2);
+    const r = run(dusted, 8, () => ({ ...DARK, power: 1 }));
+    expect(has(r.events, 'wake', 'toyolA')).toBe(true);
+  });
+  it('a toyol runs on the floor and leaps onto the furniture, low and fast', () => {
+    let s = afterPontianak(4);
+    const ys = new Set<number>();
+    let fastest = 0;
+    for (let i = 0; i < 1600 && s.outcome === 'playing'; i++) {
+      const before = memberOf(s, 'toyolA').pos;
+      s = { ...stepPack(s, DT, { ...DARK, power: 1 }).state, sanity: MAX_SANITY };
+      const m = memberOf(s, 'toyolA');
+      if (m.phase === 'roam') fastest = Math.max(fastest, Math.hypot(m.pos.x - before.x, m.pos.z - before.z) / DT);
+      if (m.phase === 'perch') ys.add(Math.round(m.pos.y * 10));
+      expect(m.pos.y).toBeLessThan(2);
+    }
+    expect(fastest).toBeGreaterThan(2.5);
+    expect(ys.size).toBeGreaterThan(0); // crouched up on a piece of furniture at least once
+    expect(TOPS.every((t) => t.y > TOYOL_Y)).toBe(true);
+  });
+});
+
+describe('v34: the toyol attack by tricks, never by force', () => {
+  /** A toyol right behind the player at the end of its wind-up. */
+  function tricked(seed: number): { events: readonly PackEvent[]; s: PackState; before: PackState } {
+    const p = HALL_START;
+    const at = { x: p.x, y: TOYOL_Y, z: p.z + 0.7 };
+    const s0 = afterPontianak(seed);
+    const before: PackState = {
+      ...withMember({ ...s0, members: s0.members.map((m) => (m.role === 'toyolA' ? m : { ...m, phase: 'captured' as const })) }, 'toyolA', {
+        phase: 'windup',
+        phaseTime: 0,
+        pos: at,
+        target: at,
+        wakeAt: 0,
+        seed,
+      }),
+      attacker: 'toyolA',
+    };
+    const r = run(before, specOf('toyolA').windup + 0.1, () => ({ ...DARK, power: 1 }));
+    return { ...r, before };
+  }
+  it('every strike from behind is one of the tricks, and the light can never be the thing that is lost', () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed < 80; seed++) {
+      const { events, s, before } = tricked(seed);
+      const t = events.find((e) => ['steal', 'lightOut', 'tug', 'giggle'].includes(e.type));
+      expect(t).toBeDefined();
+      if (!t) continue;
+      seen.add(t.type);
+      expect(s.outcome).toBe('playing');
+      expect(has(events, 'caught')).toBe(false);
+      expect(s.sanity).toBeLessThan(before.sanity);
+      if (t.type === 'steal') expect(s.battery).toBeLessThanOrEqual(before.battery - STEAL_AMOUNT + 1);
+      if (t.type === 'lightOut') {
+        expect(lightWorks(s)).toBe(false);
+        const back = run(s, TOYOL_LIGHT_OUT + 0.1, () => ({ ...DARK, power: 1 })).s;
+        expect(lightWorks(back)).toBe(true); // the light comes back by itself
+      }
+      expect(memberOf(s, 'toyolA').phase).toBe('retreat'); // it scampers off
+    }
+    expect([...seen].sort()).toEqual(['giggle', 'lightOut', 'steal', 'tug']);
+  });
+  it('power 2 in the beam drives it back during the wind-up', () => {
+    const at = { x: 0, y: TOYOL_Y, z: -2 };
+    const s = { ...withMember(afterPontianak(1), 'toyolA', { phase: 'windup', phaseTime: 0, pos: at, target: at, wakeAt: 0 }), attacker: 'toyolA' as Role };
+    const r = run(s, 0.3, () => ({ player: HALL_START, facing: NORTH, power: 2, lit: ['toyolA'] }));
+    expect(has(r.events, 'repelled', 'toyolA')).toBe(true);
+  });
+  it('a flat battery comes back by itself: the light is out at most a few seconds, never for good', () => {
+    const s = { ...afterPontianak(2), battery: STEAL_AMOUNT - 1 };
+    const flat = { ...s, battery: 0, drained: true };
+    expect(lightWorks(flat)).toBe(false);
+    const back = run(flat, BATTERY_RELIGHT / BATTERY_RECHARGE + 0.1, () => DARK);
+    expect(has(back.events, 'batteryBack')).toBe(true);
+    expect(lightWorks(back.s)).toBe(true);
+  });
+  it('for any seed and inputs: battery in range, never two attackers, and the light is never out for long', () => {
+    const longest = BATTERY_RELIGHT / BATTERY_RECHARGE + TOYOL_LIGHT_OUT + FLICKER_SECONDS + 0.2;
+    fc.assert(
+      fc.property(
+        fc.integer(),
+        fc.array(
+          fc.record({
+            x: fc.double({ min: -6.5, max: 6.5, noNaN: true }),
+            z: fc.double({ min: -13.5, max: -0.5, noNaN: true }),
+            power: fc.constantFrom(0, 1, 2, 3),
+            lit: fc.subarray(ALL as Role[]),
+            sweets: fc.boolean(),
+          }),
+          { minLength: 1, maxLength: 60 },
+        ),
+        (seed, inputs) => {
+          // All five rows: the floor one still hunts while the toyol are in, so the shared slot is tested.
+          let s = afterPontianak(seed, ALL);
+          let dark = 0;
+          for (let i = 0; i < 2400 && s.outcome === 'playing'; i++) {
+            const st = inputs[Math.floor(i / 40) % inputs.length];
+            if (!st) break;
+            const input: PackInput = { player: { x: st.x, z: st.z }, facing: NORTH, power: st.power as 0 | 1 | 2 | 3, lit: st.lit };
+            if (st.sweets) s = placeSweets(s, input).state;
+            s = { ...stepPack(s, DT, input).state, sanity: Math.max(s.sanity, 30) };
+            expect(attackersNow(s)).toBeLessThanOrEqual(1);
+            expect(s.battery).toBeGreaterThanOrEqual(0);
+            expect(s.battery).toBeLessThanOrEqual(BATTERY_MAX);
+            dark = lightWorks(s) ? 0 : dark + DT;
+            expect(dark).toBeLessThanOrEqual(longest);
+            for (const m of s.members) expect([m.pos.x, m.pos.y, m.pos.z].every(Number.isFinite)).toBe(true);
+          }
+          for (let i = 1; i < s.attackStarts.length; i++) {
+            expect((s.attackStarts[i] ?? 0) - (s.attackStarts[i - 1] ?? 0)).toBeGreaterThanOrEqual(ATTACK_GAP_MIN);
+          }
+        },
+      ),
+      { numRuns: 25 },
+    );
+  });
+});
+
+describe('v34: sweets lure a toyol', () => {
+  const ahead = (s: PackState) => placeSweets(s, { player: HALL_START, facing: NORTH });
+  it('cannot be set down before a toyol is about, and only one handful at a time', () => {
+    expect(ahead(createPack(1)).result).toBe('notYet');
+    const s = run(afterPontianak(1), 8, () => DARK).s;
+    const a = ahead(s);
+    expect(a.result).toBe('placed');
+    expect(a.state.sweets?.z).toBeCloseTo(HALL_START.z - SWEETS_AHEAD, 5);
+    expect(ahead(a.state).result).toBe('already');
+  });
+  it('a toyol comes, stops and eats; eating, it weakens faster in the beam; then the sweets are gone', () => {
+    const s = run(afterPontianak(6), 8, () => DARK).s;
+    let st = ahead({ ...s, attacker: null, pending: null, nextAttackAt: 1e9 }).state;
+    const ev: PackEvent[] = [];
+    let eater: Role | null = null;
+    for (let i = 0; i < 400 && !eater; i++) {
+      const r = stepPack(st, DT, DARK);
+      st = { ...r.state, nextAttackAt: 1e9 };
+      ev.push(...r.events);
+      eater = st.members.find((m) => m.phase === 'eat')?.role ?? null;
+    }
+    expect(has(ev, 'lured')).toBe(true);
+    if (!eater) throw new Error('no toyol came to eat');
+    const m = memberOf(st, eater);
+    expect(Math.hypot(m.pos.x - (st.sweets?.x ?? 0), m.pos.z - (st.sweets?.z ?? 0))).toBeLessThan(0.05);
+    // In the beam at power 1 while eating: weaker after 2 s by EAT_WEAKEN times the normal rate.
+    const lit = run(st, 2, () => ({ ...DARK, power: 1, lit: [eater as Role] })).s;
+    expect(memberOf(lit, eater).weakness - m.weakness).toBeGreaterThan(2 * WEAKEN_RATE[1] * (EAT_WEAKEN - 0.3));
+    // Left alone, it finishes the sweets and runs off.
+    const done = run(st, EAT_SECONDS + 0.5, () => DARK);
+    expect(has(done.events, 'ate', eater)).toBe(true);
+    expect(done.s.sweets).toBeNull();
+  });
+  it('an eating toyol is never chosen to attack', () => {
+    const s = run(afterPontianak(7), 8, () => DARK).s;
+    let st = ahead(s).state;
+    for (let i = 0; i < 600; i++) {
+      st = { ...stepPack(st, DT, DARK).state, sanity: MAX_SANITY };
+      const eating = st.members.find((m) => m.phase === 'eat');
+      if (eating) expect(st.attacker).not.toBe(eating.role);
+    }
+  });
+});
+
+describe('v34: one way to catch every ghost: the bottle (100) or dust (50)', () => {
+  const at = { x: 0, y: 1.8, z: -4 };
+  for (const role of ['chandelier', 'toyolA'] as Role[]) {
+    const weak = () => {
+      const base = role === 'toyolA' ? afterPontianak(2) : createPack(2);
+      return { ...withMember(base, role, { phase: 'weak', phaseTime: 0, pos: at, target: at, weakness: 1, wakeAt: 0 }), flickerUntil: 0 };
+    };
+    it(`${role}: power 3 held on her while weak turns her to dust, ${DUST_POINTS} points`, () => {
+      const r = run(weak(), DUST_SECONDS + 0.1, () => ({ player: HALL_START, facing: NORTH, power: 3, lit: [role] }));
+      expect(has(r.events, 'dusted', role)).toBe(true);
+      expect(memberOf(r.s, role).phase).toBe('dust');
+      expect(r.s.score).toBe(DUST_POINTS);
+    });
+    it(`${role}: the rope pulls her into a bottle, ${CAPTURE_POINTS} points; power 2 never makes dust`, () => {
+      const beam: PackInput = { player: HALL_START, facing: NORTH, power: 2, lit: [role] };
+      const r = run(throwLasso(weak(), beam).state, BIND_SECONDS + 0.2, () => beam);
+      expect(memberOf(r.s, role).phase).toBe('captured');
+      expect(r.s.score).toBe(CAPTURE_POINTS);
+      const two = run(weak(), WEAK_SECONDS - 0.5, () => beam);
+      expect(has(two.events, 'dusted')).toBe(false);
+    });
+  }
+});
+
+describe('v34: no soft lock with the toyol', () => {
+  it('for any seed, a player who only uses the light (dust, no rope) catches every ghost', () => {
+    fc.assert(
+      fc.property(fc.integer(), (seed) => {
+        let s = createPack(seed);
+        let me: Point = HALL_START;
+        for (let i = 0; i < 14000 && s.outcome === 'playing'; i++) {
+          const p = simplePlayer(s, me);
+          me = p.me;
+          s = stepPack(s, DT, p.input).state;
+        }
+        expect(s.outcome).toBe('won');
+        expect(s.members.every((m) => m.phase === 'dust')).toBe(true);
+      }),
+      { numRuns: 25 },
+    );
+  });
+  it('for any seed, a player who sets sweets and uses the rope catches every ghost, in bottles', () => {
+    fc.assert(
+      fc.property(fc.integer(), (seed) => {
+        let s = createPack(seed);
+        let me: Point = HALL_START;
+        for (let i = 0; i < 14000 && s.outcome === 'playing'; i++) {
+          const p = simplePlayer(s, me);
+          me = p.me;
+          if (!s.sweets) s = placeSweets(s, p.input).state;
+          // Power 2 once one is weak, so she goes into a bottle and not to dust.
+          const input: PackInput = p.throwNow ? { ...p.input, power: 2 } : p.input;
+          if (p.throwNow) s = throwLasso(s, input).state;
+          s = stepPack(s, DT, s.members.some((m) => m.phase === 'bound') ? { ...input, power: 2 } : input).state;
+        }
+        expect(s.outcome).toBe('won');
+        expect(s.score).toBe(CAPTURE_POINTS * s.members.length);
+      }),
+      { numRuns: 25 },
+    );
   });
 });

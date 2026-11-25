@@ -31,6 +31,10 @@ export interface AudioEngine {
   pontianakLaugh(loudness: number, pan: number): void;
   /** v32: the room goes silent for `seconds` (the beds fade out), then the sound comes back slowly. */
   silence(seconds: number): void;
+  /** v34: a toyol's small giggle from one side (`pan` -1 left to 1 right). Quiet. */
+  toyolGiggle(pan: number): void;
+  /** v34: tiny bare feet running fast over the boards, from one side. */
+  toyolFeet(pan: number): void;
 }
 
 const DEFAULT_VOLUME = 0.8;
@@ -383,19 +387,19 @@ export function createAudioEngine(): AudioEngine {
     burst(t, 1.3, 800, 3000, 0.02, -0.2);
   }
 
-  function giggle(): void {
+  function giggle(pan = 0.55, peak = 0.07, pitch = 1): void {
     const c = ctx as AudioContext;
     const t = now() + 0.05;
     for (let i = 0; i < 4; i++) {
       const t0 = t + i * 0.13;
-      const o = tone('sine', 880 + i * 40, 1300 + i * 60, t0, 0.08);
+      const o = tone('sine', (880 + i * 40) * pitch, (1300 + i * 60) * pitch, t0, 0.08);
       const lp = c.createBiquadFilter();
       lp.type = 'lowpass';
       lp.frequency.value = 3000;
-      const g = envelope(t0, 0.01, 0.03, 0.05, 0.07);
+      const g = envelope(t0, 0.01, 0.03, 0.05, peak);
       o.connect(lp);
       lp.connect(g);
-      out(g, 0.55, 0.4);
+      out(g, pan, 0.4);
     }
   }
 
@@ -597,6 +601,38 @@ export function createAudioEngine(): AudioEngine {
           tone('square', 100, 100, t, 0.5).connect(envelope(t, 0.01, 0.3, 0.2, 0.006)).connect(master);
           burst(t + 0.5, 0.03, 900, 3200, 0.05, 0.3);
           break;
+        // ----- v34: the toyol -----
+        case 'toyolWake':
+          giggle(-0.2, 0.04, 1.15);
+          for (let i = 0; i < 8; i++) burst(t + 0.5 + i * 0.09, 0.04, 200, 900, 0.05, -0.4 + i * 0.1, 0.4);
+          break;
+        case 'steal':
+          burst(t, 0.18, 600, 3000, 0.04, 0, 0.1);
+          tone('sine', 520, 180, t + 0.1, 0.5).connect(envelope(t + 0.1, 0.02, 0.1, 0.35, 0.012)).connect(master);
+          break;
+        case 'lightOut':
+          burst(t, 0.03, 900, 3200, 0.06, 0.25);
+          giggle(-0.3, 0.05, 1.2);
+          break;
+        case 'tug':
+          burst(t, 0.35, 150, 900, 0.06, 0, 0.2);
+          break;
+        case 'sweets':
+          for (let i = 0; i < 6; i++) burst(t + i * 0.07, 0.05, 2500, 7000, 0.02, 0.1, 0.1);
+          break;
+        case 'munch':
+          for (let i = 0; i < 7; i++) burst(t + i * 0.16 + rng.next() * 0.04, 0.04, 1200, 4200, 0.03, (rng.next() - 0.5) * 0.4, 0.3);
+          break;
+        case 'dust':
+          burst(t, 1.8, 2500, 9000, 0.02, 0, 0.7);
+          tone('sine', 700, 1500, t, 1.6).connect(envelope(t, 0.2, 0.6, 0.8, 0.008)).connect(master);
+          break;
+        case 'batteryDead':
+          tone('square', 160, 60, t, 0.4).connect(envelope(t, 0.01, 0.15, 0.25, 0.006)).connect(master);
+          break;
+        case 'batteryBack':
+          burst(t, 0.03, 900, 3200, 0.05, 0.3);
+          break;
         case 'appear':
           burst(t, 1.1, 300, 1400, 0.025, (rng.next() - 0.5) * 0.4, 0.05);
           break;
@@ -611,6 +647,15 @@ export function createAudioEngine(): AudioEngine {
       if (!ctx) return;
       const l = Math.min(1, Math.max(0.15, loudness));
       laugh(0.006 + 0.03 * l, Math.max(-1, Math.min(1, pan)));
+    },
+    toyolGiggle(pan) {
+      if (!ctx) return;
+      giggle(Math.max(-1, Math.min(1, pan)), 0.05, 1.1 + rng.next() * 0.2);
+    },
+    toyolFeet(pan) {
+      if (!ctx) return;
+      const p = Math.max(-1, Math.min(1, pan));
+      for (let i = 0; i < 9; i++) burst(now() + 0.03 + i * 0.085, 0.035, 220, 1100, 0.05 - i * 0.003, p, 0.4);
     },
     silence(seconds) {
       if (!ctx) return;

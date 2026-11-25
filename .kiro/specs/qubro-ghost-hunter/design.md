@@ -417,3 +417,29 @@ Two rounds, played by the owner on his own machine with `./run.sh`.
   only dark? Could you tell where the pontianak was by sound? Was any rule unclear? How long did
   the run take? Anything that feels disrespectful? Each finding becomes a fix item, sorted by
   "blocks the run" first.
+
+## v34: the toyol in the hall; one way to catch every ghost
+
+Owner's decisions (v34, in the chat). The logic stays in `src/game/pack.ts`, in the same table and
+the same one attack slot.
+
+- **Rows:** `PACK` gets `kind` (pontianak or toyol), `inPlay`, `after` (pontianak caught before it
+  wakes; its wake window counts from then), `frailty` (beam weakening factor) and `fear` (weight in the
+  sanity drain). In play: ceiling, chandelier, `toyolA`, `toyolB`. The floor pontianak has
+  `inPlay: false` and comes back with the levels (v35). `createPack(seed, roles)` can still build any rows (tests).
+- **Toyol:** speed 3.0 to 3.4 m/s, wakes 1.5 to 3 s and 4 to 6.5 s after the second pontianak is
+  caught, frailty 1.8, fear 0.5. Roams to a floor point, a furniture top (`TOPS`: sofa, armchair, piano,
+  chair, desk, table) where it perches 1.2 to 3 s, or behind a sheet (`HIDES`) where it hides 2 to 4.5 s.
+  Its attack sneaks behind the player (0.7 m), winds up 0.8 s (power 2 in the beam drives it back),
+  then one trick if within 1.6 m: steal 25 battery (and 3 sanity), light out 1.2 s (and 3), tug (7),
+  giggle (4). Then it retreats to the farthest hide. It never catches the player. The scenes (decoy
+  cry, flicker, vanish and appear behind) stay the pontianak's.
+- **Battery:** 0 to 100, +2 per second always; the light does not use it. At 0 the light is out until 15.
+- **Sweets:** `placeSweets` (G) 1.2 m ahead, one handful at a time; the nearest free toyol is lured,
+  eats 8 s (weakens 2.2 times faster in the beam, never chosen to attack), then the sweets are gone.
+- **Catching, the same for every ghost:** weak (by the beam), then the rope and 2.4 s of beam: bottle,
+  `CAPTURE_POINTS` 100; or power 3 held 1.5 s on a weak one (`DUST_SECONDS`): dust, `DUST_POINTS` 50.
+  `isDone` = captured or dust. Win: every row in play is done.
+- **Art:** `tools/art/toyol.py` draws the approved portrait look in 14 layers (manifest rev7 anchors);
+  `render/toyol.ts` turns the hips, knees, shoulders, elbows and wrists; at rest every angle is 0.
+- **Tests:** the "v34" blocks in `pack.test.ts` (no soft lock for a light-only and a rope-only player).

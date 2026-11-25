@@ -29,9 +29,17 @@ import {
   cryCaptionAt,
   cryLoudnessAt,
   DROP_Y,
-  FLOOR_Y,
+  CAPTURE_POINTS,
+  DUST_POINTS,
   HUSH_LEAD,
+  isDone,
   isSeen,
+  kindOf,
+  lightWorks,
+  PACK,
+  placeSweets,
+  toyolAbout,
+  TOYOL_Y,
   laughCaptionAt,
   memberOf,
   mouthOpenness,
@@ -49,6 +57,9 @@ import { CEILING_Y } from './game/pontianak';
 import { createFirstPersonControls } from './render/controls';
 import { createLasso } from './render/lasso';
 import { createPontianak, type PontianakView } from './render/pontianak';
+import { createDust } from './render/dust';
+import { createSweets } from './render/sweets';
+import { createToyol } from './render/toyol';
 import { createHands, HAND_LAYER, TORCH_LEVELS } from './render/hands';
 import { createHall } from './render/hall';
 import { createOutside } from './render/outside';
@@ -66,6 +77,9 @@ import { createPromptLine } from './ui/prompt';
  * v30: 10 to 20 s after you come in, the pontianak wakes and hunts (logic in `game/pontianak.ts`).
  * v32: three of them hunt at once, each with her own role (logic in `game/pack.ts`): on the ceiling,
  * on the chandelier, on the floor. The electric rope (Q) ties a weak one; hold the beam to bottle her.
+ * v34: the floor one is out of play for now; once two pontianak are caught, two toyol come in. G sets
+ * down sweets that lure a toyol to eat. Every ghost is caught the same way: weaken it with the light,
+ * then the rope into a bottle (100) or power 3 held on it until it turns to dust (50).
  * The interior game of v19 to v21 is kept in `main-interior.ts` and is not loaded.
  *
  * Testing aids in the address (all optional):
@@ -74,9 +88,12 @@ import { createPromptLine } from './ui/prompt';
  *   ?yaw=90     start looking that way, in degrees (0 = north, towards the manor)
  *   ?hall=1     start inside the hall (phase 2), skipping the walk (?x= and ?z= place you in it)
  *   ?light=1    start with the flashlight on (?power=1..3 sets its power)
- *   ?wake=2     the first pontianak wakes after that many seconds in the hall (the others 2 s and 4 s later)
- *   ?show=ceiling|drop|chandelier|floor|mouth|lasso   one pontianak is posed and held still (screenshots;
+ *   ?wake=2     the first pontianak wakes after that many seconds in the hall (the other 2 s later)
+ *   ?toyol=1    start with both pontianak in bottles: the toyol come in at once
+ *   ?show=ceiling|drop|chandelier|mouth|lasso   one pontianak is posed and held still (screenshots;
  *               the logic is frozen). ?show=1 is the old pose: one hangs weak in front of you
+ *   ?show=toyol|toyol-rest|toyol-eat|toyol-lasso|toyol-dust   the same for a toyol (running, at rest,
+ *               eating the sweets, tied by the rope, turning to dust)
  *   ?lowflash=1 low-flash mode (also the L key): no light stutter, dimmer sparks
  *   ?auto=1     the hall runs without a captured mouse (for headless checks with ?clean=1)
  *   ?clean=1    hide all on-screen text and the hands, for screenshots (also skips the title)
@@ -101,11 +118,15 @@ ctx.scene.add(world.group);
 const outsideFog = ctx.scene.fog;
 const hall = createHall(ctx.camera);
 ctx.scene.add(hall.group);
-const ROLES: readonly Role[] = ['ceiling', 'chandelier', 'floor'];
-const ghosts: Readonly<Record<Role, PontianakView>> = { ceiling: createPontianak('ceiling'), chandelier: createPontianak('chandelier'), floor: createPontianak('floor') };
+const ROLES: readonly Role[] = PACK.map((p) => p.role);
+const ghosts = Object.fromEntries(ROLES.map((r) => [r, kindOf(r) === 'toyol' ? createToyol(r) : createPontianak(r)])) as Readonly<Record<Role, PontianakView>>;
 for (const r of ROLES) hall.group.add(ghosts[r].group);
 const lasso = createLasso();
 hall.group.add(lasso.group);
+const dust = createDust();
+hall.group.add(dust.group);
+const sweets = createSweets();
+hall.group.add(sweets.group);
 const baseAmbient = ctx.scene.children.filter((c): c is AmbientLight => c instanceof AmbientLight);
 
 const audio = createAudioEngine();
@@ -171,6 +192,7 @@ let struggleCaptioned = false;
 let nextCry = 0;
 let laughNext = true;
 let nextCrawl = 0;
+let nextFeet = 0;
 let hallOver = false;
 // The end of a run in the hall: captured (won) or lost. Plain screen, the phone's cold voice.
 const endCard = document.createElement('div');
@@ -253,8 +275,9 @@ function enterHall(): void {
   pack = createPack(1 + Math.floor(Math.random() * 1e6));
   if (params.has('wake')) {
     const w = Math.max(0, Number(params.get('wake')) || 0);
-    pack = { ...pack, members: pack.members.map((m, i) => ({ ...m, wakeAt: w + 2 * i })), nextAttackAt: w + 7 };
+    pack = { ...pack, members: pack.members.map((m, i) => (Number.isFinite(m.wakeAt) ? { ...m, wakeAt: w + 2 * i } : m)), nextAttackAt: w + 7 };
   }
+  if (params.get('toyol') === '1') pack = { ...pack, members: pack.members.map((m) => (kindOf(m.role) === 'pontianak' ? { ...m, phase: 'captured' as const } : m)) };
   frozen = false;
   if (params.has('show')) posePack(params.get('show') ?? '1');
   silentUntil = 0;
@@ -290,9 +313,13 @@ function posePack(show: string): void {
     ceiling: { role: 'ceiling', patch: { phase: 'roam', pos: { x: 0.4, y: CEILING_Y, z: z - 3.2 } } },
     drop: { role: 'ceiling', patch: { phase: 'windup', pos: { x: 0, y: DROP_Y, z: z - 1.1 } } },
     chandelier: { role: 'chandelier', patch: { phase: 'perch', pos: PERCH } },
-    floor: { role: 'floor', patch: { phase: 'roam', pos: { x: 0.3, y: FLOOR_Y, z: z - 2.4 } } },
     mouth: { role: 'chandelier', patch: { phase: 'loom', pos: { x: 0, y: 1.68, z: z - 1.45 } } },
-    lasso: { role: 'floor', patch: { phase: 'bound', pos: { x: 0, y: 1.75, z: z - 3 }, bind: 0.45 } },
+    lasso: { role: 'chandelier', patch: { phase: 'bound', pos: { x: 0, y: 1.75, z: z - 3 }, bind: 0.45 } },
+    toyol: { role: 'toyolA', patch: { phase: 'roam', pos: { x: 0.2, y: TOYOL_Y, z: z - 2.2 } } },
+    'toyol-rest': { role: 'toyolA', patch: { phase: 'perch', pos: { x: 0, y: TOYOL_Y, z: z - 2 } } },
+    'toyol-eat': { role: 'toyolA', patch: { phase: 'eat', pos: { x: 0, y: TOYOL_Y, z: z - 2 } } },
+    'toyol-lasso': { role: 'toyolA', patch: { phase: 'bound', pos: { x: 0, y: 0.9, z: z - 2.6 }, bind: 0.45 } },
+    'toyol-dust': { role: 'toyolA', patch: { phase: 'weak', pos: { x: 0, y: TOYOL_Y, z: z - 2.2 } } },
   };
   const p = pose[show] ?? pose['1'];
   if (!p) return;
@@ -303,7 +330,13 @@ function posePack(show: string): void {
     nextAttackAt: 1e9,
   };
   frozen = true;
-  if (show === 'lasso') window.setTimeout(() => lassoAt(p.role, true), 300);
+  if (show === 'toyol-eat') pack = { ...pack, sweets: { x: 0, y: 0.05, z: z - 2 + 0.25 } };
+  if (show === 'lasso' || show === 'toyol-lasso') window.setTimeout(() => lassoAt(p.role, true), 300);
+  if (show === 'toyol-dust')
+    window.setTimeout(() => {
+      pack = { ...pack, members: pack.members.map((m) => (m.role === p.role ? { ...m, phase: 'dust' as const } : m)) };
+      turnToDust(p.role);
+    }, 600);
 }
 function leaveHall(): void {
   mode = 'outside';
@@ -480,6 +513,8 @@ window.addEventListener('keydown', (e) => {
     prompt.say(`Flashlight power ${lvl}.`, 1500);
   } else if (e.code === 'KeyQ') {
     if (mode === 'hall') electric();
+  } else if (e.code === 'KeyG') {
+    if (mode === 'hall') setSweets();
   } else if (e.code === 'KeyF') {
     phoneOn = !phoneOn;
     hands.setLight(phoneOn);
@@ -636,7 +671,7 @@ const bodyPos = new Vector3();
 const bottlePos = new Vector3();
 /** The torch is dead during the flicker scene. Without low-flash it stutters first, then dies. */
 function torchLive(): boolean {
-  if (!phoneOn) return false;
+  if (!phoneOn || pack.drained) return false;
   const left = pack.flickerUntil - pack.time;
   if (left <= 0) return true;
   if (lowFlash || reducedMotion) return false;
@@ -647,7 +682,7 @@ function torchLive(): boolean {
 function packInput(p: { x: number; z: number }): PackInput {
   ctx.camera.getWorldDirection(forward);
   const lit: Role[] = [];
-  const on = phoneOn && pack.time >= pack.flickerUntil;
+  const on = phoneOn && lightWorks(pack);
   if (on) {
     const lvl = TORCH_LEVELS[power - 1];
     for (const m of pack.members) {
@@ -662,12 +697,18 @@ function packInput(p: { x: number; z: number }): PackInput {
 }
 function sanityText(): string {
   if (pack.members.every((m) => m.phase === 'asleep')) return 'Be careful in the hall. Keep the light with you · H: help';
-  const caught = pack.members.filter((m) => m.phase === 'captured').length;
+  const caught = pack.members.filter(isDone).length;
   const bound = pack.members.find((m) => m.phase === 'bound');
   const weak = pack.members.some((m) => m.phase === 'weak');
-  const most = Math.max(...pack.members.filter((m) => m.phase !== 'captured').map((m) => m.weakness), 0);
-  const tail = bound ? ` · HOLD THE BEAM ON HER ${Math.round(bound.bind * 100)}%` : weak ? ' · Q: electric rope NOW' : ` · weakest ${Math.round(most * 100)}%`;
-  return `Sanity ${Math.round(pack.sanity)} · In bottles ${caught}/3${tail} · H: help`;
+  const most = Math.max(...pack.members.filter((m) => !isDone(m) && m.phase !== 'asleep').map((m) => m.weakness), 0);
+  const tail = bound
+    ? ` · HOLD THE BEAM ON IT ${Math.round(bound.bind * 100)}%`
+    : weak
+      ? ` · Q: rope into a bottle (${CAPTURE_POINTS}) · hold power 3: dust (${DUST_POINTS})`
+      : ` · weakest ${Math.round(most * 100)}%`;
+  const lure = toyolAbout(pack) && !pack.sweets ? ' · G: sweets' : '';
+  const battery = pack.drained ? 'Battery FLAT' : `Battery ${Math.round(pack.battery)}%`;
+  return `Sanity ${Math.round(pack.sanity)} · ${battery} · Caught ${caught}/${pack.members.length} · Score ${pack.score}${tail}${lure} · H: help`;
 }
 /** Left, right, ahead or behind, for the captions of a sound from `at`. */
 function sideOf(at: { x: number; z: number }, p: { x: number; z: number }): string {
@@ -701,11 +742,15 @@ const WAKE_TEXT: Readonly<Record<Role, string>> = {
   ceiling: 'Something crawls over the ceiling. Find her with the light.',
   chandelier: 'The chandelier sways under a weight. Look up.',
   floor: 'Something scrapes under the sheets. Watch the floor.',
+  toyolA: 'Small yellow eyes behind the sheets. A toyol. It loves sweets (G).',
+  toyolB: 'A second pair of yellow eyes. Another toyol.',
 };
 const HIT_TEXT: Readonly<Record<Role, string>> = {
   ceiling: 'She drops in front of your face. Your sanity drops.',
   chandelier: 'The tongue lashes across you. Your sanity drops.',
   floor: 'She springs out of the dark at your legs. Your sanity drops.',
+  toyolA: 'Small hands pull at you from behind.',
+  toyolB: 'Small hands pull at you from behind.',
 };
 function onPack(ev: PackEvent, p: { x: number; z: number }): void {
   const role = ev.role;
@@ -713,6 +758,7 @@ function onPack(ev: PackEvent, p: { x: number; z: number }): void {
     case 'wake':
       if (role === 'ceiling') cue('crawl');
       else if (role === 'chandelier') cue('perch');
+      else if (role && kindOf(role) === 'toyol') cue('toyolWake');
       else cue('spiders');
       if (role) prompt.say(WAKE_TEXT[role], 3500);
       nextCry = Math.min(nextCry, pack.time + 1.5);
@@ -739,6 +785,42 @@ function onPack(ev: PackEvent, p: { x: number; z: number }): void {
     case 'attack':
       cue(role === 'floor' ? 'pounce' : 'lunge');
       break;
+    // ----- v34: the toyol's tricks, the sweets, the battery, the dust -----
+    case 'steal':
+      cue('steal');
+      break;
+    case 'lightOut':
+      cue('lightOut');
+      break;
+    case 'tug':
+      cue('tug');
+      break;
+    case 'giggle':
+      if (role) toyolVoice(memberOf(pack, role).pos, p, true);
+      break;
+    case 'lured':
+      prompt.say('A toyol has smelt the sweets. It runs to them...', 2600);
+      break;
+    case 'eat':
+      cue('munch');
+      prompt.say('It stops to eat. Shine the light on it now: it weakens fast while it eats.', 3500);
+      break;
+    case 'ate':
+      prompt.say('The sweets are gone. It giggles and runs off. G: set down more.', 2600);
+      if (role) toyolVoice(memberOf(pack, role).pos, p, false);
+      break;
+    case 'batteryDead':
+      cue('batteryDead');
+      break;
+    case 'batteryBack':
+      cue('batteryBack');
+      break;
+    case 'dusted':
+      if (role) turnToDust(role);
+      cue('dust');
+      prompt.say(`It turns to fine dust and blows away into the fog. +${DUST_POINTS}`, 3000);
+      announceLeft();
+      break;
     case 'hit':
       if (role) prompt.say(HIT_TEXT[role], 3000);
       break;
@@ -746,10 +828,10 @@ function onPack(ev: PackEvent, p: { x: number; z: number }): void {
       cue('repel');
       break;
     case 'weak':
-      prompt.say('One of them hangs weak in the air. Keep the light on her and press Q (electric rope)!', 4000);
+      prompt.say(`One of them is weak. Q: the electric rope pulls it into a bottle (${CAPTURE_POINTS}), or hold power 3 on it to turn it to dust (${DUST_POINTS}).`, 4500);
       break;
     case 'recovered':
-      prompt.say('She is strong again.', 2000);
+      prompt.say('It is strong again.', 2000);
       break;
     case 'struggle':
       lasso.struggle(lowFlash || !!reducedMotion);
@@ -760,7 +842,7 @@ function onPack(ev: PackEvent, p: { x: number; z: number }): void {
     case 'escaped':
       lasso.snap();
       cue('escape');
-      prompt.say('She tore free. Keep the beam on her while the rope holds!', 3000);
+      prompt.say('It tore free. Keep the beam on it while the rope holds!', 3000);
       break;
     case 'captured': {
       if (!role) break;
@@ -769,12 +851,11 @@ function onPack(ev: PackEvent, p: { x: number; z: number }): void {
       ghosts[role].setSink(bottlePos);
       lasso.bottle(bottlePos);
       cue('capture');
-      const left = pack.members.filter((m) => m.phase !== 'captured').length;
-      if (left > 0) window.setTimeout(() => prompt.say(left === 1 ? 'One is still loose in the hall.' : `${left} are still loose in the hall.`, 3000), 1800);
+      announceLeft();
       break;
     }
     case 'won':
-      window.setTimeout(() => showEnd(true, 'All three are in the bottles. Sealing them with the iron nail comes in a later version.'), 2200);
+      window.setTimeout(() => showEnd(true, `Every ghost in the hall is caught. Score ${pack.score}. Sealing the bottles with the iron nail comes in a later version.`), 2200);
       break;
     case 'caught':
       showEnd(false, 'She reached you. Next time, use power 2 or 3 when she rushes at you.');
@@ -785,6 +866,25 @@ function onPack(ev: PackEvent, p: { x: number; z: number }): void {
     default:
       break;
   }
+}
+/** Says how many are still loose, a moment after one is caught (and warns that the toyol are coming). */
+function announceLeft(): void {
+  const left = pack.members.filter((m) => !isDone(m)).length;
+  const asleep = pack.members.filter((m) => m.phase === 'asleep' && !Number.isFinite(m.wakeAt)).length;
+  if (left === 0) return;
+  const toyolNext = pack.members.every((m) => kindOf(m.role) === 'toyol' || isDone(m));
+  const text = toyolNext && asleep > 0 ? 'Something small giggles behind the sheets...' : left === 1 ? 'One is still loose in the hall.' : `${left} are still loose in the hall.`;
+  window.setTimeout(() => prompt.say(text, 3000), 1800);
+}
+/** The dust effect where a ghost was. */
+function turnToDust(role: Role): void {
+  ghosts[role].bodyPosition(bodyPos);
+  dust.burst(bodyPos, kindOf(role) === 'toyol' ? 0.8 : 1.6, !!reducedMotion, lowFlash);
+}
+/** A toyol's giggle from `at`, with a caption that says where (for deaf players). */
+function toyolVoice(at: { x: number; z: number }, p: { x: number; z: number }, close: boolean): void {
+  audio.toyolGiggle(panOf(at, p));
+  prompt.say(close ? `[a small giggle right ${sideOf(at, p).replace(/^on your /, 'at your ')}]` : `[a small giggle ${sideOf(at, p)}]`, 3000);
 }
 function pontianakFrame(dt: number, p: { x: number; z: number }): void {
   if (frozen) return;
@@ -799,11 +899,19 @@ function pontianakFrame(dt: number, p: { x: number; z: number }): void {
     const who = voices[Math.floor(Math.random() * voices.length)];
     if (who) {
       nextCry = pack.time + 7 + Math.random() * 4;
-      voiceFrom(who.pos, p);
+      if (kindOf(who.role) === 'toyol') toyolVoice(who.pos, p, false);
+      else voiceFrom(who.pos, p);
     }
   }
-  const crawler = memberOf(pack, 'ceiling');
-  if (!quiet && crawler.phase === 'roam' && pack.time >= nextCrawl) {
+  // A toyol running: tiny bare feet over the boards, from its side (a caption for deaf players).
+  const runner = pack.members.find((m) => kindOf(m.role) === 'toyol' && (m.phase === 'roam' || m.phase === 'approach' || m.phase === 'lured'));
+  if (!quiet && runner && pack.time >= nextFeet) {
+    nextFeet = pack.time + 3.5 + Math.random() * 2;
+    audio.toyolFeet(panOf(runner.pos, p));
+    prompt.say(`[tiny feet run across the boards ${sideOf(runner.pos, p)}]`, 2200);
+  }
+  const crawler = pack.members.find((m) => m.role === 'ceiling');
+  if (!quiet && crawler?.phase === 'roam' && pack.time >= nextCrawl) {
     nextCrawl = pack.time + 5;
     cue('crawl');
   }
@@ -846,6 +954,18 @@ function electric(): void {
     else prompt.say('Missed. Keep the beam on a weak one, and get closer.', 2000);
   }
 }
+/** G: sets the sweets down in front of you, for the toyol. */
+function setSweets(): void {
+  if (hallOver || frozen) return;
+  ctx.camera.getWorldDirection(forward);
+  const r = placeSweets(pack, { player: { x: ctx.camera.position.x, z: ctx.camera.position.z }, facing: { x: forward.x, z: forward.z } });
+  if (r.result === 'placed') {
+    pack = r.state;
+    cue('sweets');
+    prompt.say('You set the sweets down on the boards. Wait in the dark...', 2600);
+  } else if (r.result === 'notYet') prompt.say('Nothing here wants sweets. Not yet.', 2000);
+  else if (r.result === 'already') prompt.say('The sweets are already on the floor.', 1800);
+}
 /** Draws the pack, the rope and the chandelier's swing from the logic state. */
 function drawPack(dt: number, p: { x: number; z: number }): void {
   const calm = !!reducedMotion;
@@ -860,6 +980,8 @@ function drawPack(dt: number, p: { x: number; z: number }): void {
   hands.lensWorldPosition(lens);
   if (tied) ghosts[tied.role].bodyPosition(bodyPos);
   lasso.update(dt, lens, tied ? bodyPos : null, tied ? tied.bind : 0, calm, lowFlash);
+  sweets.update(pack.sweets);
+  dust.update(dt);
   if (frozen && tied && Math.random() < dt * 1.4) lasso.struggle(lowFlash); // sparks for the posed screenshot
   hands.setLight(torchLive());
 }

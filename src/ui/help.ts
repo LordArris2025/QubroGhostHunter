@@ -9,12 +9,15 @@ export interface HelpPanel {
 }
 
 const LINES: ReadonlyArray<readonly [string, string]> = [
-  ['Goal', 'Walk up the lane to the front door and go in. In the hall three pontianak wake: one on the ceiling, one on the chandelier, one under the sheeted furniture. Keep your light on one until she is weak, throw the electric rope (Q), and keep the beam on her until she is pulled into a bottle. Bottle all three to win. If your sanity reaches 0, or the one from the chandelier reaches you, you lose.'],
+  ['Goal', 'Walk up the lane to the front door and go in. In the hall two pontianak wake: one on the ceiling, one on the chandelier. When both are caught, two toyol come out from behind the sheeted furniture. Catch every ghost to win. If your sanity reaches 0, or the one from the chandelier reaches you, you lose.'],
+  ['Catch', 'The same for every ghost: keep your light on it until it is weak. Then throw the electric rope (Q) and keep the beam on it until it is pulled into a bottle (100 points), or hold power 3 on it until it turns to dust (50 points).'],
+  ['G', 'Set down sweets in front of you. In folklore the toyol loves sweets: one runs to them and stops to eat, and while it eats the light weakens it fast.'],
+  ['Toyol', 'Small, fast, yellow eyes. It does not hurt you; it plays tricks from behind: it steals battery, flicks your flashlight off for a moment, pulls at your legs, giggles at your back. Your light always comes back. (The tricks are our own invention.)'],
   ['W A S D', 'Walk'],
   ['Mouse', 'Look. The dot in the middle is where you aim.'],
   ['R', 'Ray pointer on or off. It shines from the tip of the flashlight; aim it at the glowing ? sign and click to open this help.'],
   ['F', 'Flashlight on or off (right hand). The lamp weakens a ghost in its beam.'],
-  ['Q', 'Electric rope (or right click): thrown from the flashlight, it ties a weak ghost in the beam. Keep the beam on her while she struggles, or she slips free. A strong ghost shrugs it off.'],
+  ['Q', 'Electric rope (or right click): thrown from the flashlight, it ties a weak ghost in the beam. Keep the beam on it while it struggles, or it slips free. A strong ghost shrugs it off.'],
   ['P', 'Performance panel on or off: FPS, CPU (the game\'s main-thread share of each frame) and GPU (drawing time, where the browser allows measuring it).'],
   ['1 2 3', 'Flashlight power: 1 lamp, 2 brighter and wider, 3 bright light. 2 drives back a drop, a pounce or a rush; 3 also drives back the tongue. Only one of them attacks at a time.'],
   ['Cry', 'In folklore her cry is inverted: a faint cry means she is near, a loud cry means she is far. The caption says which.'],

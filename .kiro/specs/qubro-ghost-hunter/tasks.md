@@ -127,20 +127,21 @@ with the toyol, then the other ghosts. The ghosts are built in later versions, n
 ## v33 (2026-11-25): evidence of Kiro use
 - [x] **E2.** First evidence for the `test-game-logic-on-save` hook (`docs/evidence/v33/`); docs-keeper's second run on `docs/KIRO_USAGE.md`, checked and corrected; KIRO_USAGE answers every judging question for v32 and v33
 - [ ] **E3.** owner: start one small task from this list in the IDE, so the two post-task hooks can be proven
-## v34 (open): levels 1–3, the toyol, Turn to Dust
+## v34 (2026-11-25): the toyol in the hall, one way to catch every ghost (owner's request)
+- [x] **H9.** Toyol logic in `game/pack.ts` (same table and attack slot as the pontianak): the floor pontianak is out of play for now (`inPlay: false`); two toyol (`toyolA`, `toyolB`, `after: 2`) wake once two pontianak are caught; they run and leap over the floor and the furniture, hide behind the sheets, and attack by tricks (steal battery, flashlight off for a moment, tug, giggle behind); the battery recharges by itself and the light always comes back; sweets (`placeSweets`, G) lure one to stop and eat, and it weakens faster while it eats. 17 new tests incl. properties (toyol asleep before two captures, never two attackers with pontianak and toyol together, battery in range, the light never out for long, no soft lock)
+  - _Requirements: R7, R10, R16, R17.5_
+- [x] **T1.** One way to catch every ghost (owner, v34: standardised, also for the pontianak): weaken with the light, then the rope into a bottle (100) or power 3 held on a weak one for 1.5 s turns it to dust (50). `render/dust.ts` (fine glowing dust blown into the fog, dimmer with low-flash, fewer and slower with reduced motion)
+  - _Requirements: R7, R16.1_
+- [x] **A1.** Toyol art from the generator (`tools/art/toyol.py`, rewritten): the approved portrait look (green, bald, pointed ears, yellow eyes, jagged teeth, gaunt goblin body, rags) in 14 jointed layers; manifest rev7 anchors (`shoulders`, `elbows`, `wrists`, `hips`, `knees`, `ragFile`, `frontFile`); `render/toyol.ts` (run, leap, perch, hide, eat, reach, struggle), `render/sweets.ts`; 1 new anchor test
+- [ ] **E3.** owner: start one small task from this list in the IDE (for example E4), so the two post-task hooks can be proven
+- [ ] **E4.** v34 hook check: started by the owner from the IDE task list; the agent records in `docs/evidence/v34/` what the `post-task-checks` and `post-task-docs` hooks did when the task was completed
+- [ ] owner: update `product.md` after the steering unlock: "the pontianak is calmed, never destroyed" no longer holds (dust is for every ghost now), and the floor pontianak is out of play for now
+## v35 (planned): levels 1–3, orang minyak
 - [ ] H8. Levels 1, 2, 3 (owner, v32: the number and the fierceness of the pontianak, then the toyol)
-  - A `level` field; how many pontianak of the `PACK` table hunt, their wake windows and speeds; sanity drain rates vary
+  - A `level` field; how many rows of the `PACK` table hunt (the floor pontianak comes back here), their wake windows and speeds; sanity drain rates vary
   - Level select menu before the game
   - _Requirements: Updated in design section v30 ("Levels 1–3 plan")_
-- [ ] H9. Toyol attack logic
-  - The toyol attacks in the hall after the pontianak (final design: no kitchen, no other rooms). Details to be agreed with the owner
-  - _Requirements: R10 (now built as the second pontianak challenge)_
-- [ ] T1. Turn to Dust
-  - Agreed with the owner (v30): bright light (power 3) turns an ordinary ghost (in the owner's plan only the toyol) to dust, 50 points; electric captures it in a bottle, 100 points. The pontianak never turns to dust: bright light only drives her back. Shown as fine glowing dust blown away into the fog, no gore.
-  - _Requirements: R7, R9.8, R16.1_
-- [ ] owner: update product.md after steering unlock
-  - Done in v32 for several pontianak and the win. Still to add: the levels plan and the turn-to-dust rule. Needs the owner's unlock again.
-
+- [ ] H10. Orang minyak in the hall, two of them, after the two toyol (owner, v34: taken out for now, added back later)
 ## On hold: the interior and everything after (owner designs phase 2)
 The interior game of v19 to v21 (tasks 8 and 9: battery, sanity, screens, `E` pickup, notes) is built and
 tested, but `index.html` no longer loads it (`src/main-interior.ts` is kept, unused). The tasks below are not a plan.

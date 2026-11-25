@@ -1,0 +1,45 @@
+Chrome DevTools MCP, v34 (2026-11-25), Kiro IDE agent. Server: chrome-devtools (.kiro/settings/mcp.json).
+Target: `vite preview` of the production build (npm run build), http://localhost:4388/QubroGhostHunter/
+(not `npm run dev`). Calls in order, with the results as returned to the agent.
+
+1. new_page  url=?hall=1&auto=1&light=1&power=2&toyol=1&clean=1
+   -> page 2 "Qubro Ghost Hunter"
+2. evaluate_script  (wait 9 s, then list resource entries whose name has "toyol" or "manifest")
+   -> manifest.json 200 (twice: the pontianak and the toyol views each fetch it)
+      toyol.svg 200, toyol-eyes.svg 200, toyol-rag.svg 200, toyol-front.svg 200,
+      toyol-arm-left-upper.svg 200, toyol-arm-left-lower.svg 200,
+      toyol-arm-right-upper.svg 200, toyol-arm-right-lower.svg 200,
+      toyol-hand-left.svg 200, toyol-hand-right.svg 200,
+      toyol-leg-left-upper.svg 200, toyol-leg-left-lower.svg 200,
+      toyol-leg-right-upper.svg 200, toyol-leg-right-lower.svg 200
+      (all 14 toyol layer files and the manifest)
+3. navigate_page  url=?hall=1&auto=1&light=1&power=2&toyol=1&skip=1  (with the phone text)
+4. evaluate_script  (sample the on-screen text every 0.5 s for 12 s)
+   -> first lines returned, word for word:
+      "[a small giggle on your right]"
+      "Sanity 96 · Battery 100% · Caught 2/4 · Score 0 · weakest 37% · G: sweets · H: help"
+      "[click: small fingers flick the flashlight off, and a giggle]"
+      "[tiny feet run across the boards on your right]"
+      "[everything goes quiet]"
+      "[a small giggle right behind you]"
+      "Sanity 84 · Battery 100% · Caught 2/4 · Score 0 · weakest 55% · G: sweets · H: help"
+   (the toyol came in with both pontianak already in bottles, ?toyol=1; a light-out trick and a
+   giggle behind happened; every sound shown as a caption, with the side it comes from)
+5. list_console_messages  types=[error, warn]
+   -> "<no console messages found>"
+6. evaluate_script  (press G, sample the text for 9.6 s)
+   -> "The sweets are already on the floor."   (G from step 4 had set them down)
+      "Sanity 100 · Battery 100% · Caught 2/4 · Score 0 · Q: rope into a bottle (100) · hold power 3: dust (50) · H: help"
+      "[a small giggle ahead of you]"
+      "[tiny feet run across the boards ahead of you]"
+      "A toyol has smelt the sweets. It runs to them..."
+7. take_screenshot  filePath=docs/evidence/v34/mcp-toyol-hall.png
+   -> refused: 'Access denied: path ... is not within any of the configured workspace roots.'
+      (the same limit as in v30 to v32; not worked around)
+8. take_screenshot  (inline, no file)
+   -> the hall at power 2: the toyol low behind the flashlight, its yellow eyes lit, the HUD line above,
+      the caption "[something knocks inside the wall]". The agent looked at it.
+
+Not done with the MCP: a mouse-driven capture (pointer lock cannot be taken in this browser), listening.
+The PNG files in this folder were made with headless Chrome from the shell (swiftshader) at the
+?show= poses of the same build.

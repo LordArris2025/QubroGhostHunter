@@ -34,6 +34,15 @@ export const CUE_IDS = [
   'escape',
   'flicker',
   'appear',
+  'toyolWake',
+  'steal',
+  'lightOut',
+  'tug',
+  'sweets',
+  'munch',
+  'dust',
+  'batteryDead',
+  'batteryBack',
 ] as const;
 export type CueId = (typeof CUE_IDS)[number];
 
@@ -72,4 +81,13 @@ export const CAPTIONS: Readonly<Partial<Record<CueId, string>>> = {
   escape: '[the rope snaps, she tears free]',
   flicker: '[the flashlight buzzes and dies]',
   appear: '[a cold breath, very close]',
+  toyolWake: '[a small giggle, then tiny feet scamper behind the sheets]',
+  steal: '[small fingers tug at your pocket: the battery drains]',
+  lightOut: '[click: small fingers flick the flashlight off, and a giggle]',
+  tug: '[small cold hands grab your ankle and pull]',
+  sweets: '[sweets rustle in their wrappers]',
+  munch: '[small sharp teeth crunch on the sweets]',
+  dust: '[a soft hiss, like sand blown away in the wind]',
+  batteryDead: '[the flashlight dies: the battery is flat]',
+  batteryBack: '[the flashlight flickers back on]',
 };

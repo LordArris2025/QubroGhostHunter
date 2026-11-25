@@ -19,6 +19,10 @@ export interface SpriteAnchors {
   readonly shoulders?: readonly [readonly [number, number], readonly [number, number]];
   readonly elbows?: readonly [readonly [number, number], readonly [number, number]];
   readonly frontFile?: string;
+  /** v34 (toyol): the legs' joints, left then right, and the static waist rag layer. */
+  readonly hips?: readonly [readonly [number, number], readonly [number, number]];
+  readonly knees?: readonly [readonly [number, number], readonly [number, number]];
+  readonly ragFile?: string;
 }
 export interface HandFiles {
   readonly open: string;
@@ -60,7 +64,10 @@ export function findAnchors(manifest: unknown, file: string): SpriteAnchors | nu
   const sh = pairs(e.shoulders);
   const el = pairs(e.elbows);
   const arms = sh && el && typeof e.frontFile === 'string' ? { shoulders: sh, elbows: el, frontFile: e.frontFile } : {};
-  return { viewBox, eyeCenter, feet, worldHeightMeters, ...mouth, ...hands, ...arms };
+  const hp = pairs(e.hips);
+  const kn = pairs(e.knees);
+  const legs = hp && kn && typeof e.ragFile === 'string' ? { hips: hp, knees: kn, ragFile: e.ragFile } : {};
+  return { viewBox, eyeCenter, feet, worldHeightMeters, ...mouth, ...hands, ...arms, ...legs };
 }
 export function layoutFromAnchors(a: SpriteAnchors): SpriteLayout {
   const [vw, vh] = a.viewBox;

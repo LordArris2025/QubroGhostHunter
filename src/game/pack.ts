@@ -17,7 +17,18 @@
  *   - No attack starts while one of them is tied by the rope, so the player can hold the beam on her.
  *   - Power 2 (and power 3 for the tongue) in the beam always drives the attacker back.
  *   - The beam always weakens a visible one; hiding and vanishing end by themselves.
- * Win: all of them are captured. Lose: sanity reaches 0, or the chandelier one's lunge reaches you.
+ * Win: all of them are caught. Lose: sanity reaches 0, or the chandelier one's lunge reaches you.
+ *
+ * v34 (owner): the floor one is out of play for now (`inPlay: false`, one switch in the table). Once
+ * two pontianak are caught, two toyol come into the hall (`after: TOYOL_AFTER`). In folklore the toyol
+ * is a small creature that steals and loves sweets; our own inventions: they run and leap over the floor
+ * and the sheeted furniture, and attack by tricks, never by force (steal battery, switch the flashlight
+ * off for a moment, tug at the legs, giggle behind you). Sweets set down lure one to stop and eat, and
+ * while it eats it weakens faster in the beam. Pontianak and toyol share the one attack slot.
+ * One way to catch every ghost (owner, v34): weaken it with the light, then either the electric rope
+ * pulls it into a bottle (CAPTURE_POINTS) or power 3 held on it while weak turns it to dust (DUST_POINTS).
+ * The battery is never used up by the light; only the toyol steals from it, it recharges by itself, and
+ * the light always comes back (no soft lock).
  *
  * Scenes of fear (chosen by time and by where the player stands): silence before an attack (`hush`),
  * a cry from one side while she comes from the other (`decoyCry`), the light dies and when it comes
@@ -28,7 +39,10 @@ import { HALL_BACK_Z, HALL_HALF_WIDTH, OBSTACLES, TABLE } from './hall';
 import type { Point } from './outside';
 import { CAPTURE_RANGE, CATCH_DISTANCE, CEILING_Y, MAX_SANITY, NEAR_DISTANCE, RECOVER_RATE, TONGUE_Y, WEAK_SECONDS, WEAKEN_RATE, type Outcome, type Vec3 } from './pontianak';
 
-export type Role = 'ceiling' | 'chandelier' | 'floor';
+export type Role = 'ceiling' | 'chandelier' | 'floor' | 'toyolA' | 'toyolB';
+export type Kind = 'pontianak' | 'toyol';
+/** A toyol's attack: a trick, never force. */
+export type Trick = 'steal' | 'lightOut' | 'tug' | 'giggle';
 export type MemberPhase =
   | 'asleep'
   | 'roam'
@@ -42,11 +56,21 @@ export type MemberPhase =
   | 'loom'
   | 'weak'
   | 'bound'
-  | 'captured';
+  | 'captured'
+  /** Toyol: running to the sweets, then eating them. */
+  | 'lured'
+  | 'eat'
+  /** Turned to dust by bright light while weak (out of play, like captured). */
+  | 'dust';
 
 /** One row of the table: everything that makes a role different. */
 export interface RoleSpec {
   readonly role: Role;
+  readonly kind: Kind;
+  /** False: kept in the table but out of the game for now (owner, v34). */
+  readonly inPlay: boolean;
+  /** How many pontianak must be caught before this one wakes; its wake window counts from then. */
+  readonly after: number;
   /** Seconds after entering the hall. */
   readonly wakeMin: number;
   readonly wakeMax: number;
@@ -64,12 +88,21 @@ export interface RoleSpec {
   readonly repelPower: 2 | 3;
   /** True if her lunge reaching the player ends the run. */
   readonly canCatch: boolean;
+  /** How fast the beam weakens her, times the normal rate (the small toyol give way sooner). */
+  readonly frailty: number;
+  /** Her weight in the sanity drain when near (a pontianak 1; a toyol is mischief, not death). */
+  readonly fear: number;
 }
 
+/** The toyol come in once this many pontianak are caught (owner, v34). */
+export const TOYOL_AFTER = 2;
 export const PACK: readonly RoleSpec[] = [
-  { role: 'ceiling', wakeMin: 8, wakeMax: 14, speed: 2.4, attackSpeed: 0, windup: 1.8, reach: 1.7, damage: 14, repelPower: 2, canCatch: false },
-  { role: 'chandelier', wakeMin: 12, wakeMax: 20, speed: 3.2, attackSpeed: 4.2, windup: 1.6, reach: 4.2, damage: 18, repelPower: 3, canCatch: true },
-  { role: 'floor', wakeMin: 18, wakeMax: 28, speed: 1.5, attackSpeed: 5, windup: 1.2, reach: 1.1, damage: 16, repelPower: 2, canCatch: false },
+  { role: 'ceiling', kind: 'pontianak', inPlay: true, after: 0, wakeMin: 8, wakeMax: 14, speed: 2.4, attackSpeed: 0, windup: 1.8, reach: 1.7, damage: 14, repelPower: 2, canCatch: false, frailty: 1, fear: 1 },
+  { role: 'chandelier', kind: 'pontianak', inPlay: true, after: 0, wakeMin: 12, wakeMax: 20, speed: 3.2, attackSpeed: 4.2, windup: 1.6, reach: 4.2, damage: 18, repelPower: 3, canCatch: true, frailty: 1, fear: 1 },
+  // v34: out of play for now (owner); set inPlay to true to bring her back.
+  { role: 'floor', kind: 'pontianak', inPlay: false, after: 0, wakeMin: 18, wakeMax: 28, speed: 1.5, attackSpeed: 5, windup: 1.2, reach: 1.1, damage: 16, repelPower: 2, canCatch: false, frailty: 1, fear: 1 },
+  { role: 'toyolA', kind: 'toyol', inPlay: true, after: TOYOL_AFTER, wakeMin: 1.5, wakeMax: 3, speed: 3.4, attackSpeed: 0, windup: 0.8, reach: 1.6, damage: 7, repelPower: 2, canCatch: false, frailty: 1.8, fear: 0.5 },
+  { role: 'toyolB', kind: 'toyol', inPlay: true, after: TOYOL_AFTER, wakeMin: 4, wakeMax: 6.5, speed: 3.0, attackSpeed: 0, windup: 0.8, reach: 1.6, damage: 7, repelPower: 2, canCatch: false, frailty: 1.8, fear: 0.5 },
 ];
 
 export interface Member {
@@ -83,7 +116,12 @@ export interface Member {
   readonly target: Vec3;
   /** 0 = full strength, 1 = weak enough to tie with the rope. */
   readonly weakness: number;
+  /** When she wakes (Infinity until the ones before her are caught, for `after` > 0). */
   readonly wakeAt: number;
+  /** Seconds from the moment she may wake to her waking (drawn once from her wake window). */
+  readonly wakeIn: number;
+  /** Seconds of power 3 on her while weak, without a break (DUST_SECONDS turns her to dust). */
+  readonly burn: number;
   /** Strikes started so far. */
   readonly strikes: number;
   /** Seconds the beam has been on her without a break. */
@@ -117,6 +155,14 @@ export interface PackState {
   readonly lastScare: number;
   /** Start times of every attack, for the fairness tests. */
   readonly attackStarts: readonly number[];
+  /** 0 to BATTERY_MAX. Only the toyol takes from it; it recharges by itself. */
+  readonly battery: number;
+  /** The battery ran flat: the light is out until it is back to BATTERY_RELIGHT. */
+  readonly drained: boolean;
+  /** The sweets set down for the toyol, or null. */
+  readonly sweets: Vec3 | null;
+  /** CAPTURE_POINTS per bottle, DUST_POINTS per ghost turned to dust. */
+  readonly score: number;
   readonly seed: number;
 }
 
@@ -150,9 +196,20 @@ export type PackEventType =
   | 'struggle'
   | 'escaped'
   | 'captured'
+  | 'dusted'
   | 'caught'
   | 'sanityOut'
-  | 'won';
+  | 'won'
+  // the toyol's tricks and the sweets
+  | 'steal'
+  | 'lightOut'
+  | 'tug'
+  | 'giggle'
+  | 'lured'
+  | 'eat'
+  | 'ate'
+  | 'batteryDead'
+  | 'batteryBack';
 export interface PackEvent {
   readonly type: PackEventType;
   readonly role: Role | null;
@@ -196,13 +253,50 @@ export const HIDES: readonly Vec3[] = ['sofa', 'piano', 'armchair'].map((id) => 
 });
 const LAIR_CEILING: Vec3 = { x: -3, y: CEILING_Y, z: HALL_BACK_Z + 2 };
 
-const WEAKENABLE: ReadonlySet<MemberPhase> = new Set(['roam', 'perch', 'approach', 'windup', 'attack', 'retreat', 'loom']);
+// ----- v34: catching, the battery, the toyol -----
+export const CAPTURE_POINTS = 100;
+export const DUST_POINTS = 50;
+/** Seconds of power 3 held on a weak one to turn her to dust. */
+export const DUST_SECONDS = 1.5;
+export const BATTERY_MAX = 100;
+/** Per second, always (the light itself does not use it up). */
+export const BATTERY_RECHARGE = 2;
+/** After running flat, the light comes back at this charge. */
+export const BATTERY_RELIGHT = 15;
+export const STEAL_AMOUNT = 25;
+/** Seconds the flashlight is off after a toyol flicks it off. */
+export const TOYOL_LIGHT_OUT = 1.2;
+/** Sanity lost to the small tricks (the tug costs the role's `damage`). */
+export const TRICK_DAMAGE = 3;
+export const GIGGLE_DAMAGE = 4;
+/** Seconds a toyol eats at the sweets; while eating, the beam weakens it EAT_WEAKEN times faster. */
+export const EAT_SECONDS = 8;
+export const EAT_WEAKEN = 2.2;
+/** Height of a toyol's eyes above what it stands on (the art: about 0.7 m, crouched). */
+export const TOYOL_Y = 0.7;
+/** The tops of the furniture a toyol leaps onto (x, z of the middle; y of its eyes up there). */
+export const TOPS: readonly Vec3[] = (
+  [
+    ['sofa', 0.85],
+    ['armchair', 0.9],
+    ['piano', 1.0],
+    ['chair', 0.95],
+    ['desk', 0.8],
+    ['table', 0.8],
+  ] as const
+).map(([id, h]) => {
+  const o = OBSTACLES.find((b) => b.id === id);
+  if (!o) throw new Error(`no obstacle ${id}`);
+  return { x: (o.minX + o.maxX) / 2, y: h + TOYOL_Y, z: (o.minZ + o.maxZ) / 2 };
+});
+
+const WEAKENABLE: ReadonlySet<MemberPhase> = new Set(['roam', 'perch', 'approach', 'windup', 'attack', 'retreat', 'loom', 'lured', 'eat']);
 /** Phases that hold the attack slot. */
 const ATTACKING: ReadonlySet<MemberPhase> = new Set(['approach', 'windup', 'attack']);
 /** Phases from which she may be chosen to attack. */
 const READY: ReadonlySet<MemberPhase> = new Set(['roam', 'perch', 'hide']);
 /** Phases in which she cannot be seen (so the beam does nothing). */
-const UNSEEN: ReadonlySet<MemberPhase> = new Set(['asleep', 'hide', 'vanish', 'captured']);
+const UNSEEN: ReadonlySet<MemberPhase> = new Set(['asleep', 'hide', 'vanish', 'captured', 'dust']);
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
@@ -239,12 +333,32 @@ function to(m: Member, phase: MemberPhase, target: Vec3, stay = 0): Member {
   return { ...m, phase, phaseTime: 0, target, stay };
 }
 
-export function createPack(seed = 1): PackState {
+export function kindOf(role: Role): Kind {
+  return specOf(role).kind;
+}
+/** The rows of the table that are in the game now. */
+export const IN_PLAY: readonly RoleSpec[] = PACK.filter((p) => p.inPlay);
+/** Out of play: caught in a bottle or turned to dust. */
+export function isDone(m: Member): boolean {
+  return m.phase === 'captured' || m.phase === 'dust';
+}
+/** How many pontianak are caught so far. */
+export function pontianakDone(state: PackState): number {
+  return state.members.filter((m) => kindOf(m.role) === 'pontianak' && isDone(m)).length;
+}
+
+/** `roles` picks rows of the table (default: the ones in play); tests use it for a row that is out of play. */
+export function createPack(seed = 1, roles: readonly Role[] = IN_PLAY.map((p) => p.role)): PackState {
   const rng = createRng(seed);
-  const members = PACK.map((spec): Member => {
-    const wakeAt = spec.wakeMin + (spec.wakeMax - spec.wakeMin) * rng.next();
-    const home = spec.role === 'ceiling' ? LAIR_CEILING : spec.role === 'chandelier' ? PERCH : (HIDES[0] as Vec3);
+  let toyols = 0;
+  const members = PACK.filter((p) => roles.includes(p.role)).map((spec): Member => {
+    const wakeIn = spec.wakeMin + (spec.wakeMax - spec.wakeMin) * rng.next();
+    const home =
+      spec.kind === 'toyol' ? { ...(HIDES[(1 + toyols++) % HIDES.length] as Vec3), y: FLOOR_Y } : spec.role === 'ceiling' ? LAIR_CEILING : spec.role === 'chandelier' ? PERCH : (HIDES[0] as Vec3);
+    const wakeAt = spec.after > 0 ? Number.POSITIVE_INFINITY : wakeIn;
     return {
+      wakeIn,
+      burn: 0,
       role: spec.role,
       phase: 'asleep',
       phaseTime: 0,
@@ -277,6 +391,10 @@ export function createPack(seed = 1): PackState {
     lastBlink: -1e9,
     lastScare: -1e9,
     attackStarts: [],
+    battery: BATTERY_MAX,
+    drained: false,
+    sweets: null,
+    score: 0,
     seed: Math.floor(rng.next() * 4294967296),
   };
 }
@@ -288,6 +406,14 @@ function roamTarget(m: Member): [Vec3, number] {
   const x = -HALL_HALF_WIDTH + 0.8 + (2 * HALL_HALF_WIDTH - 1.6) * a;
   const z = HALL_BACK_Z + 0.8 + (-HALL_BACK_Z - 1.6) * b;
   if (m.role === 'ceiling') return [{ x, y: CEILING_Y, z }, s2];
+  if (kindOf(m.role) === 'toyol') {
+    // Darting about: behind a sheet, up on a piece of furniture, or across the floor.
+    const [c, s3] = roll(s2);
+    const [d, s4] = roll(s3);
+    if (c < 0.3) return [{ ...(HIDES[Math.floor(d * HIDES.length)] as Vec3), y: FLOOR_Y }, s4];
+    if (c < 0.65) return [TOPS[Math.floor(d * TOPS.length)] as Vec3, s4];
+    return [{ x, y: TOYOL_Y, z }, s4];
+  }
   if (m.role === 'chandelier') {
     const [c, s3] = roll(s2);
     return [{ x: TABLE.x + (x - TABLE.x) * 0.5, y: 3 + 1.2 * c, z: TABLE.z + (z - TABLE.z) * 0.5 }, s3];
@@ -304,14 +430,17 @@ function nearestHide(p: Point): Vec3 {
 function retreatTarget(m: Member, p: Point): Vec3 {
   if (m.role === 'ceiling') return { x: m.pos.x, y: CEILING_Y, z: m.pos.z };
   if (m.role === 'chandelier') return PERCH;
-  return farthestHide(p);
+  return { ...farthestHide(p), y: FLOOR_Y };
 }
 /** Her resting behaviour once she arrives somewhere: roam on, perch, or hide. */
 function settle(m: Member): Member {
   const [r, seed] = roll(m.seed);
   const n = { ...m, seed };
   if (m.role === 'chandelier') return to(n, 'perch', PERCH, 8 + 6 * r);
-  if (m.role === 'floor' && HIDES.some((h) => flat(h, m.pos) < 0.05)) return to({ ...n, pos: { ...m.pos, y: 0.2 } }, 'hide', m.pos, 4 + 4 * r);
+  const toyol = kindOf(m.role) === 'toyol';
+  if ((m.role === 'floor' || toyol) && HIDES.some((h) => flat(h, m.pos) < 0.05)) return to({ ...n, pos: { ...m.pos, y: 0.2 } }, 'hide', m.pos, toyol ? 2 + 2.5 * r : 4 + 4 * r);
+  // A toyol up on the furniture crouches there a moment and watches you.
+  if (toyol && TOPS.some((t) => flat(t, m.pos) < 0.05 && Math.abs(t.y - m.pos.y) < 0.05)) return to(n, 'perch', m.pos, 1.2 + 1.8 * r);
   const [t, s2] = roamTarget(n);
   return to({ ...n, seed: s2 }, 'roam', t);
 }
@@ -326,6 +455,8 @@ function speedOf(m: Member, spec: RoleSpec): number {
 function approachTarget(m: Member, p: Point, f: Point): Vec3 {
   if (m.role === 'ceiling') return inHall({ x: p.x + f.x * 0.8, y: CEILING_Y, z: p.z + f.z * 0.8 });
   if (m.role === 'chandelier') return PERCH;
+  // A toyol sneaks up behind you, low by your legs.
+  if (kindOf(m.role) === 'toyol') return inHall({ x: p.x - f.x * 0.7, y: TOYOL_Y, z: p.z - f.z * 0.7 });
   return nearestHide(p);
 }
 
@@ -335,22 +466,30 @@ interface Env {
   readonly power: 0 | 1 | 2 | 3;
   readonly time: number;
   readonly events: PackEvent[];
+  readonly sweets: Vec3 | null;
   damage: number;
   caught: boolean;
+  /** Battery taken by a toyol this step. */
+  stolen: number;
+  lightOut: boolean;
+  ate: boolean;
+  points: number;
 }
 
 function stepMember(m0: Member, dt: number, e: Env, beam: boolean): Member {
   const spec = specOf(m0.role);
+  const toyol = spec.kind === 'toyol';
   const p = e.player;
   const lit = beam && e.power > 0 && !UNSEEN.has(m0.phase);
   let m: Member = { ...m0, phaseTime: m0.phaseTime + dt, litFor: lit ? m0.litFor + dt : 0 };
   const push = (type: PackEventType) => e.events.push({ type, role: m.role });
   if (WEAKENABLE.has(m.phase)) {
-    const w = lit ? m.weakness + WEAKEN_RATE[e.power as 1 | 2 | 3] * dt : m.weakness - RECOVER_RATE * dt;
+    const rate = WEAKEN_RATE[e.power as 1 | 2 | 3] * spec.frailty * (m.phase === 'eat' ? EAT_WEAKEN : 1);
+    const w = lit ? m.weakness + rate * dt : m.weakness - RECOVER_RATE * dt;
     m = { ...m, weakness: clamp(w, 0, 1) };
     if (m.weakness >= 1) {
       push('weak');
-      return to(m, 'weak', { x: m.pos.x, y: clamp(m.pos.y, 1.2, 2.4), z: m.pos.z });
+      return { ...to(m, 'weak', { x: m.pos.x, y: toyol ? clamp(m.pos.y, 0.6, 1.8) : clamp(m.pos.y, 1.2, 2.4), z: m.pos.z }), burn: 0 };
     }
   }
   const retreat = (): Member => to(m, 'retreat', retreatTarget(m, p));
@@ -366,6 +505,14 @@ function stepMember(m0: Member, dt: number, e: Env, beam: boolean): Member {
       if (same(m.pos, m.target) || m.phaseTime > 12) m = settle(m);
       break;
     case 'perch':
+      if (toyol) {
+        // Crouched on the furniture, still, watching; then off again.
+        if (m.phaseTime >= m.stay) {
+          const [t, seed] = roamTarget(m);
+          m = to({ ...m, seed }, 'roam', t);
+        }
+        break;
+      }
       m = { ...m, pos: moveTowards(m.pos, PERCH, spec.speed * dt) };
       if (m.phaseTime >= m.stay) {
         // A short flight round the chandelier, then back to it.
@@ -378,11 +525,40 @@ function stepMember(m0: Member, dt: number, e: Env, beam: boolean): Member {
         const [r, seed] = roll(m.seed);
         const others = HIDES.filter((h) => flat(h, m.pos) > 0.05);
         const next = others[Math.floor(r * others.length)] ?? (HIDES[0] as Vec3);
-        m = to({ ...m, seed, pos: { ...m.pos, y: FLOOR_Y } }, 'roam', { ...next, y: FLOOR_Y });
+        if (toyol) {
+          // Out from behind the sheet at a run.
+          const [t, s2] = roamTarget({ ...m, seed });
+          m = to({ ...m, seed: s2, pos: { ...m.pos, y: TOYOL_Y } }, 'roam', t);
+        } else m = to({ ...m, seed, pos: { ...m.pos, y: FLOOR_Y } }, 'roam', { ...next, y: FLOOR_Y });
+      }
+      break;
+    case 'lured': {
+      // Straight to the sweets; if they are gone, off again.
+      if (!e.sweets) {
+        m = settle(m);
+        break;
+      }
+      const at = { ...e.sweets, y: TOYOL_Y };
+      m = { ...m, target: at, pos: moveTowards(m.pos, at, spec.speed * dt) };
+      if (same(m.pos, at)) {
+        push('eat');
+        m = to(m, 'eat', at, EAT_SECONDS);
+      } else if (m.phaseTime > 10) m = settle(m);
+      break;
+    }
+    case 'eat':
+      if (!e.sweets) {
+        m = settle(m);
+        break;
+      }
+      if (m.phaseTime >= m.stay) {
+        push('ate');
+        e.ate = true;
+        m = to(m, 'retreat', retreatTarget(m, p));
       }
       break;
     case 'approach': {
-      const target = m.role === 'ceiling' ? approachTarget(m, p, e.facing) : m.target;
+      const target = m.role === 'ceiling' || toyol ? approachTarget(m, p, e.facing) : m.target;
       m = { ...m, target, pos: moveTowards(m.pos, target, speedOf(m, spec) * 1.8 * dt) };
       if (same(m.pos, target) || m.phaseTime > 4) {
         push('windup');
@@ -391,7 +567,7 @@ function stepMember(m0: Member, dt: number, e: Env, beam: boolean): Member {
             ? { x: target.x, y: DROP_Y, z: target.z }
             : m.role === 'chandelier'
               ? { x: TABLE.x, y: TONGUE_Y, z: TABLE.z }
-              : { x: target.x, y: FLOOR_Y, z: target.z };
+              : { x: target.x, y: toyol ? TOYOL_Y : FLOOR_Y, z: target.z };
         m = { ...to(m, 'windup', at), pos: at, strikes: m.strikes + 1 };
       }
       break;
@@ -404,6 +580,25 @@ function stepMember(m0: Member, dt: number, e: Env, beam: boolean): Member {
       }
       if (m.phaseTime >= spec.windup) {
         push('strike');
+        if (toyol) {
+          // A trick, never force; then it scampers off giggling.
+          if (flat(m.pos, p) <= spec.reach) {
+            const [r, seed] = roll(m.seed);
+            m = { ...m, seed };
+            const trick: Trick = r < 0.28 ? 'steal' : r < 0.56 ? 'lightOut' : r < 0.82 ? 'tug' : 'giggle';
+            push(trick);
+            if (trick === 'steal') {
+              e.stolen += STEAL_AMOUNT;
+              e.damage += TRICK_DAMAGE;
+            } else if (trick === 'lightOut') {
+              e.lightOut = true;
+              e.damage += TRICK_DAMAGE;
+            } else if (trick === 'tug') e.damage += spec.damage;
+            else e.damage += GIGGLE_DAMAGE;
+          }
+          m = retreat();
+          break;
+        }
         if (m.role === 'floor') {
           push('attack');
           m = to(m, 'attack', { x: p.x, y: 0.6, z: p.z });
@@ -455,20 +650,28 @@ function stepMember(m0: Member, dt: number, e: Env, beam: boolean): Member {
       if (m.phaseTime >= LOOM_SECONDS) m = retreat();
       break;
     case 'weak':
-      m = { ...m, pos: moveTowards(m.pos, m.target, 1.2 * dt) };
+      m = { ...m, pos: moveTowards(m.pos, m.target, 1.2 * dt), burn: lit && e.power === 3 ? m.burn + dt : 0 };
+      if (m.burn >= DUST_SECONDS) {
+        // Bright light held on a weak one: she turns to fine glowing dust and blows away into the fog.
+        push('dusted');
+        e.points += DUST_POINTS;
+        m = to(m, 'dust', m.pos);
+        break;
+      }
       if (m.phaseTime >= WEAK_SECONDS) {
         push('recovered');
         m = { ...retreat(), weakness: 0.45 };
       }
       break;
     case 'bound': {
-      const pull = { x: p.x, y: 1.3, z: p.z };
+      const pull = { x: p.x, y: toyol ? 0.9 : 1.3, z: p.z };
       const pos = flat(m.pos, p) > 1.5 ? moveTowards(m.pos, pull, 0.5 * dt) : m.pos;
       if (Math.floor(m.phaseTime / STRUGGLE_EVERY) > Math.floor(m0.phaseTime / STRUGGLE_EVERY)) push('struggle');
       if (beam && e.power > 0) {
         m = { ...m, pos, bind: Math.min(1, m.bind + dt / BIND_SECONDS), unlit: 0 };
         if (m.bind >= 1) {
           push('captured');
+          e.points += CAPTURE_POINTS;
           m = to(m, 'captured', m.pos);
         }
       } else {
@@ -481,6 +684,7 @@ function stepMember(m0: Member, dt: number, e: Env, beam: boolean): Member {
       break;
     }
     case 'captured':
+    case 'dust':
       break;
   }
   return m;
@@ -496,13 +700,46 @@ export function stepPack(state: PackState, dt: number, input: PackInput): { stat
   const events: PackEvent[] = [];
   const time = state.time + dt;
   let s: PackState = { ...state, time };
-  const dark = time < s.flickerUntil;
-  if (state.time < state.flickerUntil && !dark) events.push({ type: 'flickerBack', role: state.attacker });
+  // The toyol wake once enough pontianak are caught (their windows count from that moment).
+  const caughtP = pontianakDone(s);
+  if (s.members.some((m) => m.wakeAt === Number.POSITIVE_INFINITY && caughtP >= specOf(m.role).after)) {
+    s = { ...s, members: s.members.map((m) => (m.wakeAt === Number.POSITIVE_INFINITY && caughtP >= specOf(m.role).after ? { ...m, wakeAt: time + m.wakeIn } : m)) };
+    // A breath before the first trick.
+    const first = Math.min(...s.members.filter((m) => m.phase === 'asleep').map((m) => m.wakeAt));
+    if (Number.isFinite(first)) s = { ...s, nextAttackAt: Math.max(s.nextAttackAt, first + ATTACK_GAP_MIN) };
+  }
+  const dark = time < s.flickerUntil || s.drained;
+  if (state.time < state.flickerUntil && time >= state.flickerUntil) events.push({ type: 'flickerBack', role: state.attacker });
   const power = dark ? 0 : input.power;
   const litSet = new Set(power > 0 ? input.lit : []);
-  const env: Env = { player, facing, power, time, events, damage: 0, caught: false };
+  const env: Env = { player, facing, power, time, events, sweets: s.sweets, damage: 0, caught: false, stolen: 0, lightOut: false, ate: false, points: 0 };
   const members = s.members.map((m) => stepMember(m, dt, env, litSet.has(m.role)));
-  s = { ...s, members };
+  s = { ...s, members, score: s.score + env.points };
+  // ----- the toyol's tricks: the battery and the light -----
+  let battery = clamp(s.battery - env.stolen + BATTERY_RECHARGE * dt, 0, BATTERY_MAX);
+  let drained = s.drained;
+  if (!drained && s.battery - env.stolen <= 0) {
+    battery = 0;
+    drained = true;
+    events.push({ type: 'batteryDead', role: null });
+  } else if (drained && battery >= BATTERY_RELIGHT) {
+    drained = false;
+    events.push({ type: 'batteryBack', role: null });
+  }
+  s = { ...s, battery, drained };
+  if (env.lightOut) s = { ...s, flickerUntil: Math.max(s.flickerUntil, time + TOYOL_LIGHT_OUT) };
+  if (env.ate) s = { ...s, sweets: null };
+  // ----- the sweets lure one toyol that is not busy -----
+  if (s.sweets && !s.members.some((m) => m.phase === 'lured' || m.phase === 'eat')) {
+    const sw = s.sweets;
+    const free = s.members
+      .filter((m) => kindOf(m.role) === 'toyol' && READY.has(m.phase) && m.role !== s.attacker && m.role !== s.pending)
+      .sort((a, b) => flat(a.pos, sw) - flat(b.pos, sw))[0];
+    if (free) {
+      s = { ...s, members: s.members.map((m) => (m.role === free.role ? to(m, 'lured', { ...sw, y: TOYOL_Y }) : m)) };
+      events.push({ type: 'lured', role: free.role });
+    }
+  }
   const idx = (r: Role) => s.members.findIndex((m) => m.role === r);
   const setMember = (i: number, m: Member) => {
     s = { ...s, members: s.members.map((x, j) => (j === i ? m : x)) };
@@ -517,7 +754,7 @@ export function stepPack(state: PackState, dt: number, input: PackInput): { stat
       s = { ...s, attacker: null, scene: 'plain', decoy: null, seed, nextAttackAt: time + ATTACK_GAP_MIN + (ATTACK_GAP_MAX - ATTACK_GAP_MIN) * r };
     }
   }
-  const awake = s.members.some((m) => m.phase !== 'asleep' && m.phase !== 'captured');
+  const awake = s.members.some((m) => m.phase !== 'asleep' && !isDone(m));
   // ----- the silence before the next attack: choose who, and how -----
   if (!s.attacker && !s.pending && awake && time >= s.nextAttackAt - HUSH_LEAD) {
     const ready = s.members.filter((m) => READY.has(m.phase));
@@ -526,7 +763,8 @@ export function stepPack(state: PackState, dt: number, input: PackInput): { stat
       const [a, s1] = roll(s.seed);
       const [b, s2] = roll(s1);
       const who = ready[Math.floor(a * ready.length)] as Member;
-      const scene = b < 0.35 && time - s.lastScare >= SCARE_GAP ? 'flicker' : b < 0.7 ? 'decoy' : 'plain';
+      // The toyol's attack is a plain sneak; the scenes are the pontianak's.
+      const scene = kindOf(who.role) === 'toyol' ? 'plain' : b < 0.35 && time - s.lastScare >= SCARE_GAP ? 'flicker' : b < 0.7 ? 'decoy' : 'plain';
       let decoy: Vec3 | null = null;
       if (scene === 'decoy') {
         // The cry comes from the other side of the player.
@@ -557,7 +795,7 @@ export function stepPack(state: PackState, dt: number, input: PackInput): { stat
   }
   // ----- she vanishes in the beam and appears behind you -----
   if (!anyBound && time - s.lastBlink >= BLINK_GAP) {
-    const i = s.members.findIndex((m) => (m.phase === 'roam' || m.phase === 'perch') && m.role !== s.attacker && m.role !== s.pending && m.litFor >= BLINK_LIT && m.weakness < 0.5);
+    const i = s.members.findIndex((m) => kindOf(m.role) === 'pontianak' && (m.phase === 'roam' || m.phase === 'perch') && m.role !== s.attacker && m.role !== s.pending && m.litFor >= BLINK_LIT && m.weakness < 0.5);
     if (i >= 0) {
       const m = s.members[i] as Member;
       setMember(i, { ...to(m, 'vanish', m.pos), appear: 'behind' });
@@ -571,24 +809,29 @@ export function stepPack(state: PackState, dt: number, input: PackInput): { stat
   else if (s.sanity <= 0) {
     events.push({ type: 'sanityOut', role: null });
     s = { ...s, outcome: 'lost', lostBy: 'sanity' };
-  } else if (s.members.every((m) => m.phase === 'captured')) {
+  } else if (s.members.every(isDone)) {
     events.push({ type: 'won', role: null });
     s = { ...s, outcome: 'won' };
   }
   return { state: s, events };
 }
 
+function nearOnes(state: PackState, p: Point): readonly Member[] {
+  return state.members.filter((m) => !UNSEEN.has(m.phase) && m.phase !== 'weak' && m.phase !== 'bound' && flat(m.pos, p) <= NEAR_DISTANCE);
+}
 /** The ones near the player that count for fear: awake, seen, and not weak or tied. */
 export function nearCount(state: PackState, p: Point): number {
-  return state.members.filter((m) => !UNSEEN.has(m.phase) && m.phase !== 'weak' && m.phase !== 'bound' && flat(m.pos, p) <= NEAR_DISTANCE).length;
+  return nearOnes(state, p).length;
 }
 /** Sanity change per second. The dark drains it; each one near drains more, and more when they crowd in. */
 export function sanityRate(state: PackState, input: Pick<PackInput, 'player' | 'power'>): number {
-  if (!state.members.some((m) => m.phase !== 'asleep' && m.phase !== 'captured')) return 0;
-  const n = nearCount(state, input.player);
+  if (!state.members.some((m) => m.phase !== 'asleep' && !isDone(m))) return 0;
+  const near = nearOnes(state, input.player);
+  const n = near.length;
+  const weight = near.reduce((w, m) => w + specOf(m.role).fear, 0);
   let rate = 0;
   if (input.power === 0) rate -= DARK_DRAIN;
-  if (n > 0) rate -= NEAR_DRAIN * n * (1 + CROWD_BONUS * (n - 1));
+  if (n > 0) rate -= NEAR_DRAIN * weight * (1 + CROWD_BONUS * (n - 1));
   else if (input.power > 0) rate += LIGHT_RESTORE;
   return rate;
 }
@@ -600,7 +843,7 @@ export type LassoResult = 'lassoed' | 'tooStrong' | 'missed' | 'busy' | 'none';
  * if it leaves her for SLIP_SECONDS she breaks free.
  */
 export function throwLasso(state: PackState, input: PackInput): { state: PackState; result: LassoResult; role: Role | null } {
-  if (state.outcome !== 'playing' || state.time < state.flickerUntil || input.power === 0) return { state, result: 'none', role: null };
+  if (state.outcome !== 'playing' || !lightWorks(state) || input.power === 0) return { state, result: 'none', role: null };
   if (state.members.some((m) => m.phase === 'bound')) return { state, result: 'busy', role: null };
   const lit = state.members.filter((m) => input.lit.includes(m.role) && !UNSEEN.has(m.phase));
   if (lit.length === 0) return { state, result: 'missed', role: null };
@@ -623,7 +866,7 @@ export function isSeen(m: Member): boolean {
 }
 /** How open her mouth is, 0 (shut) to 1 (gaping): it opens as she comes within MOUTH_OPEN_DISTANCE of the player's eyes. */
 export function mouthOpenness(m: Member, p: Point): number {
-  if (!isSeen(m)) return 0;
+  if (!isSeen(m) || kindOf(m.role) !== 'pontianak') return 0;
   const d = Math.hypot(m.pos.x - p.x, m.pos.y - EYE_Y, m.pos.z - p.z);
   return clamp((MOUTH_OPEN_DISTANCE + 0.4 - d) / 0.8, 0, 1);
 }
@@ -660,4 +903,29 @@ export function laughCaptionAt(from: Point, p: Point): string {
 /** How many are attacking right now: 0 or 1, never more (the property tests check it after every step). */
 export function attackersNow(state: PackState): number {
   return state.members.filter((m) => ATTACKING.has(m.phase)).length;
+}
+/** True if the flashlight can shine now: not flicked off, not in the flicker scene, the battery not flat. */
+export function lightWorks(state: PackState): boolean {
+  return state.time >= state.flickerUntil && !state.drained;
+}
+/** True once a toyol is in the hall (awake and not caught). */
+export function toyolAbout(state: PackState): boolean {
+  return state.members.some((m) => kindOf(m.role) === 'toyol' && m.phase !== 'asleep' && !isDone(m));
+}
+/** How far in front of the player the sweets are set down. */
+export const SWEETS_AHEAD = 1.2;
+export type SweetsResult = 'placed' | 'already' | 'notYet' | 'none';
+/**
+ * Sets the sweets down on the floor in front of the player (G). Only one handful at a time; there are
+ * always more in the bag (no soft lock). Useful only once a toyol is in the hall.
+ */
+export function placeSweets(state: PackState, input: Pick<PackInput, 'player' | 'facing'>): { state: PackState; result: SweetsResult } {
+  if (state.outcome !== 'playing') return { state, result: 'none' };
+  if (!toyolAbout(state)) return { state, result: 'notYet' };
+  if (state.sweets) return { state, result: 'already' };
+  const fl = Math.hypot(input.facing.x, input.facing.z);
+  const f = Number.isFinite(fl) && fl > 1e-6 ? { x: input.facing.x / fl, z: input.facing.z / fl } : { x: 0, z: -1 };
+  if (!Number.isFinite(input.player.x) || !Number.isFinite(input.player.z)) return { state, result: 'none' };
+  const at = inHall({ x: input.player.x + f.x * SWEETS_AHEAD, y: 0.05, z: input.player.z + f.z * SWEETS_AHEAD });
+  return { state: { ...state, sweets: at }, result: 'placed' };
 }

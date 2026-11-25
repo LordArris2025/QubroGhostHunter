@@ -56,4 +56,19 @@ describe('art anchors from the manifest', () => {
       expect(a.elbows[i][1]).toBeLessThan(a.wrists[i][1]);
     }
   });
+  it('v34: the toyol has jointed arms and legs, its eyes about 0.67 m above its feet', () => {
+    const a = findAnchors(manifest, 'toyol.svg');
+    if (!a?.shoulders || !a.elbows || !a.wrists || !a.hips || !a.knees) throw new Error('no toyol joints');
+    expect(a.frontFile).toBe('toyol-front.svg');
+    expect(a.ragFile).toBe('toyol-rag.svg');
+    for (const i of [0, 1] as const) {
+      expect(a.shoulders[i][1]).toBeLessThan(a.elbows[i][1]);
+      expect(a.elbows[i][1]).toBeLessThan(a.wrists[i][1]);
+      expect(a.knees[i][1]).toBeLessThan(a.hips[i][1]); // crouched: the knees are up beside the chest
+      expect(a.hips[i][1]).toBeLessThan(a.feet[1]);
+    }
+    const eyesUp = -anchorOffset(a, a.feet).y;
+    expect(eyesUp).toBeGreaterThan(0.6);
+    expect(eyesUp).toBeLessThan(0.75);
+  });
 });

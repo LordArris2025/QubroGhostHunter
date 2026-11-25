@@ -22,16 +22,28 @@ sound, and the clash between the phone and the notes.
 
 ## Ghosts
 
-- Tier 1 (must ship): pontianak (main chaser, finale), toyol (kitchen tutorial).
+- Tier 1 (must ship): pontianak (main chaser, finale), toyol (in the hall).
 - Several pontianak hunt at once (owner's decision, v32), each with her own role in one table in
   `src/game/`: one crawls upside down on the ceiling, one crouches on the chandelier, one crawls on
   the floor out from under sheeted furniture. Only one attacks at a time. They are weakened with
   the light, tied with the electric rope thrown from the flashlight (the beam must stay on her or
   she slips free), and pulled into a bottle. Up close her mouth gapes with sharp fangs. The rope,
   the tongue and the roles are the project's own inventions, not folklore.
+- Two toyol enter the hall once two pontianak are in bottles (owner's decision, v34). In folklore
+  the toyol is a small creature that steals and likes sweets and toys. Project inventions: they run
+  and leap over the floor and the sheeted furniture with yellow eyes in the dark, and they harass
+  without force (steal battery, switch the flashlight off for a moment, tug at the legs, giggle
+  behind the player), which drains sanity. The light can always be switched on again. Sweets set
+  down lure a toyol to stop and eat, so it is easy to light and catch. Pontianak and toyol count
+  together: only one attacks at a time.
 - Tier 2 (planned): penanggal (ballroom), hantu air (bathroom, avoid only).
 - Tier 3 (only if time allows): jiangshi (cellar), orang minyak (library).
-- The pontianak's cry is inverted: quiet means near, loud means far. She is calmed, never destroyed.
+- The pontianak's cry is inverted: quiet means near, loud means far.
+- One way to catch every ghost, the pontianak too (owner's decision, v34): weaken it with the light,
+  then the electric rope pulls it into a bottle (100 points), or bright light held on it turns it to
+  fine glowing dust blown into the fog (50 points, no gore). Dust is the project's own invention.
+- For now only two pontianak hunt (ceiling and chandelier); the floor one comes back with the levels.
+  Orang minyak (two) is planned for the hall after the toyol.
 
 ## Gadgets
 
@@ -40,7 +52,8 @@ thorn branch, hand mirror. No weapons. The player is vulnerable, not powerful.
 
 ## Win / lose
 
-- Win: every pontianak is captured in a bottle (sealing with the iron nail comes later).
+- Win: every ghost in the hall is caught, in a bottle or turned to dust (sealing the bottles with
+  the iron nail comes later).
 - Lose: sanity reaches 0 (it drains faster when more of them are near), or a pontianak catches
   the player while hunting.
 
