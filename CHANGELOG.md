@@ -4,6 +4,10 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v42 (2026-11-26, current-build labels updated; documents only)
+- The current-state labels in `README.md` ("What it is"), `JUDGES.md` ("Numbers we measured"), `docs/DEVPOST_SUBMISSION.md`, `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/TRACEABILITY.md`, `docs/KIRO_USAGE.md` and `COMPLIANCE.md` now name v42. They name v42, not v41, because v41 was already zipped and the owner's rule gives every change after a zip a new version. Historical entries keep their own versions.
+- Checked: the root documents have their canonical names (`README.md`, `JUDGES.md`, `COMPLIANCE.md`, `CREDITS.md`, `PRIVACY.md`, `CHANGELOG.md`), and no `*_2.md` file exists in the project tree outside `node_modules`.
+- No code change. Tests: 198 in 16 files.
 ## v41 (2026-11-26, CREDITS and COMPLIANCE brought up to the build; documents only)
 - **`CREDITS.md`:** 58 SVG files (it still said 47), with the v36 orang minyak layers named.
 - **`COMPLIANCE.md`:** every row checked against the build and the repository on 2026-11-26. Now VERIFIED: built with Kiro (playable from title to end card), new project (32 local commits from 2026-11-21 to 2026-11-26), category fit (the current build, not the v24 one), description (aligned in v40), the Kiro write-up (all four hooks proven), fonts (none bundled; system fonts), accessibility (partly: captions, reduced motion, low-flash; settings planned). Still PENDING, all outside the code: the repo is private (the public GitHub API returned 404 on 2026-11-26), GitHub Pages is not live (404), Edge and Firefox are untested, the demo video is not recorded, eligibility. A status line for 2026-11-26 was added; the checklist names the three files with the video placeholder.

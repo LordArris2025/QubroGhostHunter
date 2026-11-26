@@ -461,3 +461,10 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Hooks:** protect-steering ran on every call and blocked that one shell command; the other hooks were not triggered.
 - **Checked:** typecheck, lint, tests, build, `check:submission`.
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v42: current-build labels updated (documents only)
+- **Asked:** change the leftover "v40" current-build labels to "v41", check canonical file names and stray `*_2.md` files, run every check.
+- **Decision:** the labels say v42, not v41. v41 was already zipped, and the owner's rule ("after the zip, edit nothing; if you edit, bump and zip again") makes this pass v42. Reported in the chat.
+- **Files:** `README.md`, `JUDGES.md`, `COMPLIANCE.md`, `docs/DEVPOST_SUBMISSION.md`, `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/TRACEABILITY.md`, `docs/KIRO_USAGE.md`, CHANGELOG, this log, `package.json` (42.0.0).
+- **Checked:** canonical names present; `find` shows no `*_2.md`; typecheck, lint, tests, build, `check:submission`.
+- **Hooks:** protect-steering ran on every call; the others were not triggered.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.

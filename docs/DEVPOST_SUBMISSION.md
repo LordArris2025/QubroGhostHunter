@@ -1,5 +1,5 @@
 # Devpost submission
-Keep this in step with the final build and the video (checked against v40).
+Keep this in step with the final build and the video (checked against v42).
 
 | Field | Value |
 |---|---|
@@ -12,7 +12,7 @@ Keep this in step with the final build and the video (checked against v40).
 | Built with | Kiro, Three.js, Vite, TypeScript, Web Audio API, Vitest, fast-check |
 
 ## Description
-For judges: the criterion-by-criterion summary and the demo walkthrough are in [JUDGES.md](../JUDGES.md#two-minute-summary-by-judging-criterion-v39). This text matches the build as of v40.
+For judges: the criterion-by-criterion summary and the demo walkthrough are in [JUDGES.md](../JUDGES.md#two-minute-summary-by-judging-criterion-v39). This text matches the build as of v42.
 
 ### Inspiration
 Pontianak, toyol and orang minyak are well known in Malaysia and almost absent from games. We wanted a short horror game where the folklore is the rules, not only the costume, told with respect.

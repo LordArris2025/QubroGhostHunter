@@ -1,6 +1,6 @@
 # User guide
 
-For judges and players. Status: describes the build as of v40 (2026-11-26). Features that are not built are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
+For judges and players. Status: describes the build as of v42 (2026-11-26). Features that are not built are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
 1. Open the live game from [JUDGES.md](../JUDGES.md) in desktop Chrome, Edge or Firefox. No login, no install. Put on headphones.

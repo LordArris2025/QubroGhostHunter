@@ -153,9 +153,9 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 2. Click the game. Move with `W A S D`, look with the mouse, `Esc` releases the mouse.
 3. Read [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for what is playable now.
 
-## Numbers we measured (current build, v40)
-- `npm test`: 198 tests in 16 files, all passing (re-run 2026-11-26 for v40). The game-rule tests are in `src/game/*.test.ts`; the art-anchor tests run against the real `public/art/manifest.json`.
-- `npm run check:submission` (`tools/submission-check.mjs`): 25 pass, 3 warn, 0 fail on v40. The three warnings are the placeholders for the demo video and the optional posts.
+## Numbers we measured (current build, v42)
+- `npm test`: 198 tests in 16 files, all passing (re-run 2026-11-26 for v42). The game-rule tests are in `src/game/*.test.ts`; the art-anchor tests run against the real `public/art/manifest.json`.
+- `npm run check:submission` (`tools/submission-check.mjs`): 25 pass, 3 warn, 0 fail on v42. The three warnings are the placeholders for the demo video and the optional posts.
 - Art: 58 SVG files in `public/art/`, all made by `tools/art/*.py`; `bash tools/art/build.sh` rebuilds them byte for byte (checked again in v36).
 - Frame rate, production build, outside on the lane (v22, Kiro CLI through the Chrome DevTools MCP, MacBook Air M1): 58.7, 60.0, 53.9 and 59.9 fps at four places, p95 17.3 to 17.7 ms ([evidence](docs/evidence/kiro-cli-mcp-fps-phase1.txt)). **Not measured:** the hall with ghosts.
 - Browsers: checked in Chrome only (desktop, keyboard and mouse).
