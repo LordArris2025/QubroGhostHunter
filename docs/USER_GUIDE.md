@@ -1,9 +1,9 @@
 # User guide
 
-For judges and players. Status: describes the build as of v51 (2026-11-27). Pictures of the ghosts: [README](../README.md#the-ghosts-you-meet). Features that are not built are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
+For judges and players. Status: describes the build as of v52 (2026-11-27). Pictures of the ghosts: [README](../README.md#the-ghosts-you-meet). Features that are not built are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
-1. Open the live game from [JUDGES.md](../JUDGES.md) in desktop Chrome, Edge or Firefox. No login, no install. Put on headphones.
+1. Open the live game from [JUDGES.md](../JUDGES.md) in desktop Chrome, Edge or Firefox. No login, no install. Put on headphones. It is a horror game with sudden screams, and the flashlight flickers in some scares: press `L` for low-flash mode, `M` for sound.
 2. Click **Start** (this also starts the sound). The mouse is captured.
 3. Walk up the lane with `W`, look with the mouse, press `F` for the flashlight. Your left hand holds a ghost tracker. A glowing ? button floats at your right: turn a little, touch it with the ray and click for help.
 4. Walk through the gate to the front door and press `E` to push it open.

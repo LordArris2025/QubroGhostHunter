@@ -5,7 +5,7 @@ the facts of the current build (v36) and names the file that proves it. Where
 a feature was not used, or has no proof, this says so. The per-task record is in
 [kiro-log.md](kiro-log.md); the raw proof is in [`docs/evidence/`](evidence/).
 
-Status: v51, 2026-11-27.
+Status: v52, 2026-11-27.
 
 ## Evidence at a glance
 

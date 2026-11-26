@@ -77,9 +77,11 @@ export function createPhase1Screens(parent: HTMLElement, handlers: Phase1Handler
           text(
             'p',
             'Walk up the graveyard lane, through the iron gate, and in through the front door to the dark hall. WASD to walk, mouse to look, ' +
-              'F for the flashlight, 1 2 3 for its power, Q for electric capture, R for the ray pointer, E to push the door or pick things up, H for help, M for sound, P for the performance panel, Esc to pause. Headphones help.',
+              'F for the flashlight, 1 2 3 for its power, Q for electric capture, R for the ray pointer, E to push the door or pick things up, H for help, M for sound, L for low-flash, P for the performance panel, Esc to pause. Headphones help.',
             small,
           ),
+          // v52: a quiet content note before play. In two scares the flashlight stutters; L or the OS reduced-motion setting stops it.
+          text('p', 'Horror: sudden screams and a flickering flashlight. Press L for low-flash, M for sound.', small + 'font-size:14px;color:#aebfd8;max-width:48em;'),
           button('Start', handlers.onStart),
         );
       } else if (name === 'paused') {

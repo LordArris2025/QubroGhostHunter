@@ -4,6 +4,11 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v52 (2026-11-27, a content note on the title screen)
+- **Asked** (owner): should the game warn players, and if so, add a short note. The rules ask for no content warning, but the code has one effect worth naming. In two scares (the pontianak's flicker scene, and a toyol switching the light off) the flashlight stutters about 10 times a second for 0.35 to 0.65 s, then dies. That is faster than the WCAG 2.3.1 limit of three flashes a second. It happens unless low-flash (`L`) or the OS reduced-motion setting is on, and the title screen did not name `L`.
+- **The title screen** (`src/ui/phase1.ts`) has one quiet line above Start: "Horror: sudden screams and a flickering flashlight. Press L for low-flash, M for sound." Its list of keys now names `L` too.
+- **Documents:** the same note in `README.md` (Run) and `docs/USER_GUIDE.md` (step 1); a mention under "Accessible" in `JUDGES.md` and `docs/DEVPOST_SUBMISSION.md`, in the accessibility row of `COMPLIANCE.md`, and in `docs/TRACEABILITY.md` (R20).
+- Low-flash stays off by default: turning it on by default would soften the scares, so that is left to the owner. Tests: 202 in 16 files.
 ## v51 (2026-11-27, the warnings in the rules; documents only)
 - **Asked** (owner): where do the rules say we must give a warning? He pasted the Official Rules and the overview page. Neither asks for a content warning in the game, the video or the form.
 - **`COMPLIANCE.md`** has a new section, "Warnings in the rules": every line in the rules that can disqualify an entry or cost a prize, quoted, with what we do and its status. New there: the project must stay free and open to the judges until the Judging Period ends (29 Jan 2027, 1:00 PM PT); a social profile that does not match the submission details may be disqualified; the Kiro credit dates; the winners' checks and tax forms. The key dates now add the Judging Period, the winners' date and Malaysia time, and the checklist "Before you click Submit" has two more steps.

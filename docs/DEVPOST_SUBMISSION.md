@@ -1,5 +1,5 @@
 # Devpost submission
-Keep this in step with the final build and the video (checked against v51).
+Keep this in step with the final build and the video (checked against v52).
 
 | Field | Value |
 |---|---|
@@ -13,7 +13,7 @@ Keep this in step with the final build and the video (checked against v51).
 | Image gallery | Upload the four pictures in `docs/ghosts/`: `pontianak.png`, `pontianak-over-the-roof.png`, `toyol.png`, `orang-minyak.png`. If there is room, add four from `docs/blog/`: `cover.png`, `yard-car.png`, `game-flow.png`, `system-diagram.png` |
 
 ## Description
-For judges: the criterion-by-criterion summary and the demo walkthrough are in [JUDGES.md](../JUDGES.md#two-minute-summary-by-judging-criterion-v39). This text matches the build as of v51.
+For judges: the criterion-by-criterion summary and the demo walkthrough are in [JUDGES.md](../JUDGES.md#two-minute-summary-by-judging-criterion-v39). This text matches the build as of v52.
 
 ### Inspiration
 Pontianak, toyol and orang minyak are well known in Malaysia and almost absent from games. We wanted a short horror game where the folklore is the rules, not only the costume, told with respect.
@@ -26,7 +26,7 @@ A short first-person horror game in the browser, built on Malaysian folklore. Yo
 - **Levels 1 to 3**, a life bar apart from sanity, and a pause menu (Resume, Restart, Quit to title).
 - **Why the haunting helps:** The spooky cues are also the feedback: the room goes silent 2.2 s before every attack; the pontianak's cry is inverted as in folklore (faint means near); glowing eyes show a ghost before its body; the tracker in your left hand rises when one is close; every sound that matters has a caption that names its side; a strike shows a soft red edge, "[you are hurt]" and the life bar's number.
 - **The walk in (v43):** a kampung graveyard of paired Malay batu nisan, an empty grave, a front yard of tall lalang with an abandoned rusted car under a zinc lean-to (red eyes on the back seat), an open stable with a rope that turns on its own, and a dry colonial fountain; a far dog barks, howls and falls silent at once; a pale figure passes the moon over the roof. Inside, you get about 30 s to look round the hall before the first ghost wakes.
-- **Accessible:** captions for 49 of the 50 sound cues (all but the flashlight click), reduced motion from the OS setting, a low-flash mode (`L`), no loud jump scare (a limiter on the master).
+- **Accessible:** captions for 49 of the 50 sound cues (all but the flashlight click), reduced motion from the OS setting, a low-flash mode (`L`), no loud jump scare (a limiter on the master), and a content note on the title screen (sudden screams, a flickering flashlight, `L` for low-flash).
 - **Respect:** no gore, no pocong, no religious symbols; folklore is labelled "in folklore", and our own inventions (the tongue, the rope, the dust, the toyol's tricks, the wall crawl) are labelled as ours.
 
 ### How we built it
