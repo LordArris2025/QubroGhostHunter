@@ -3,7 +3,7 @@
 
 Built for **Kiroween 2026** (category: Costume Contest) with Kiro, Three.js, Vite, TypeScript and the Web Audio API. Static site, no backend, no data collected.
 
-## What it is (v47)
+## What it is (v48)
 A short first-person horror game in the browser, built on Malaysian folklore. You walk from a kampung graveyard lane into a ruined colonial manor and catch its ghosts (pontianak, toyol, orang minyak) with a flashlight and an electric rope.
 
 **Who it is for.** For players who want a scare of a few minutes with no install or login, and for players who have never met these ghosts outside Southeast Asia. It is entertainment with a cultural side, not a productivity tool.
@@ -38,6 +38,8 @@ Every ghost is caught the same way: weaken it in the flashlight beam, then the e
 
 ## Run
 
+Requirements: Node.js 20 or newer (CI uses 22) and a desktop browser with WebGL 2 (tested in Chrome). Python 3 only if you rebuild the art. How it is built: [system diagram](docs/ARCHITECTURE.md#system-overview).
+
 ```sh
 npm install
 ./run.sh          # stops any old server, starts Vite, opens the game in Chrome (or your default browser)
@@ -48,7 +50,7 @@ npm install
 The browser opens by itself. The address is http://localhost:5173/QubroGhostHunter/ (the base path is required). Click Start, walk with
 `W A S D`, look with the mouse, `F` flashlight, `1 2 3` power, `Q` rope, `G` sweets, `E` push the door or read, `R` ray pointer, `H` help, `M` sound, `L` low-flash, `P` performance panel, `Esc` pause menu. Headphones help.
 
-Other commands: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run check:submission`.
+Other commands: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run check:submission`. The production build locally: `npm run build && npm run preview`, then open http://localhost:4173/QubroGhostHunter/. Rebuild the art: `bash tools/art/build.sh`.
 
 ## Documentation
 
@@ -56,7 +58,7 @@ Other commands: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`
 |---|---|
 | [JUDGES.md](JUDGES.md) | For judges: a two-minute summary by criterion, the demo walkthrough, numbers, honest limits |
 | [COMPLIANCE.md](COMPLIANCE.md) | Kiroween 2026 rule to evidence table and pre-submit checklist |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, manor, game rules, rendering, art pipeline, build and deploy |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System diagram, modules, manor, game rules, rendering, art pipeline, build and deploy |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | How to run and play |
 | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) | How Kiro was used |
 | [docs/kiro-log.md](docs/kiro-log.md) | Per-task log |

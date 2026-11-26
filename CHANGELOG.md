@@ -4,6 +4,12 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v48 (2026-11-26, a system diagram, the technical implementation and the setup; documents only)
+- **Asked** (owner): is there an architecture system diagram, a technical implementation and a setup? Setup was in README and USER_GUIDE. The mermaid diagrams in `docs/ARCHITECTURE.md` showed only the v24 interior game, which is not loaded, and nothing drew the current build.
+- **`docs/ARCHITECTURE.md`** opens with a new "System overview". A diagram shows how `src/main.ts`, the pure rules in `src/game/`, Three.js in `src/render/`, Web Audio in `src/audio/`, the DOM in `src/ui/` and the art in `public/art/` fit together and what flows between them. A short technical implementation covers the frame loop, pure tested rules, rendering, sound, and build and deploy. A second diagram shows the workflow from the Kiro spec, steering and hooks through the checks to GitHub Pages, with the MCP checks. It says plainly that the older diagrams below describe the v24 game.
+- **Setup:** `README.md` and `docs/USER_GUIDE.md` now give the requirements (Node.js 20 or newer, CI uses 22; a desktop browser with WebGL 2; Python 3 only to rebuild the art) and how to run the production build locally (`npm run build && npm run preview`). `JUDGES.md` links the diagram and the setup under "Technological implementation".
+- **Fixed:** the USER_GUIDE command table still said "137 tests"; it now says 202 in 16 files.
+- No code change. Tests: 202 in 16 files.
 ## v47 (2026-11-26, a brighter picture of the orang minyak; documents only)
 - **Owner** ("where is the orang minyak?"): in v46 his picture was the art at rest, a black figure on a dark background, too dark to make out in a small preview. `docs/ghosts/orang-minyak.png` is now cut from the in-game picture `docs/evidence/v36/headless-oil-wall.png` (approved in v36): he clings to the wall of the hall in the flashlight beam, red eyes and glistening oil easy to see. The owner chose it in the chat. The alt text in `README.md` and `JUDGES.md` says so.
 - No code change. Tests: 202 in 16 files.

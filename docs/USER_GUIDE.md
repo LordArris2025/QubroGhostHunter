@@ -1,6 +1,6 @@
 # User guide
 
-For judges and players. Status: describes the build as of v47 (2026-11-26). Pictures of the ghosts: [README](../README.md#the-ghosts-you-meet). Features that are not built are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
+For judges and players. Status: describes the build as of v48 (2026-11-26). Pictures of the ghosts: [README](../README.md#the-ghosts-you-meet). Features that are not built are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
 1. Open the live game from [JUDGES.md](../JUDGES.md) in desktop Chrome, Edge or Firefox. No login, no install. Put on headphones.
@@ -68,12 +68,14 @@ Two phases:
 
 ## 6. Run it from source
 
-Requirements: Node.js 20 or newer.
+Requirements: Node.js 20 or newer (CI uses 22), a desktop browser with WebGL 2 (tested in Chrome), and Python 3 only to rebuild the art. How the parts fit together: [the system diagram](ARCHITECTURE.md#system-overview).
 
 ```sh
 npm install
 npm run dev
 ```
+
+The production build, as it runs on GitHub Pages: `npm run build && npm run preview`, then http://localhost:4173/QubroGhostHunter/.
 
 Open the address that Vite prints. Because the site is built for GitHub Pages, it is served under
 `/QubroGhostHunter/`, so the address is http://localhost:5173/QubroGhostHunter/.
@@ -87,7 +89,7 @@ browser and `./run.sh stop` to stop the server.
 |---|---|
 | `npm run typecheck` | TypeScript strict mode |
 | `npm run lint` | ESLint, including the rule that `src/game/` stays free of Three.js and the DOM |
-| `npm test` | 137 unit and property-based tests |
+| `npm test` | 202 unit and property-based tests in 16 files |
 | `npm run build` | Production build into `dist/` |
 | `npm run check:submission` | Kiroween 2026 rules that a script can check (see [COMPLIANCE.md](../COMPLIANCE.md)) |
 | `bash tools/art/build.sh` | Rebuilds every file in `public/art/` from its seeded generator (byte for byte) |

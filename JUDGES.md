@@ -43,6 +43,7 @@ electric rope. A run takes a few minutes and needs only a keyboard and a mouse.
 - **Short and replayable:** levels 1 to 3, and a pause menu with Restart and Quit (`Esc`).
 
 ### 2. Technological implementation
+- **System diagram, data flow and setup:** [docs/ARCHITECTURE.md: System overview](docs/ARCHITECTURE.md#system-overview); setup in [README: Run](README.md#run).
 - **Stack:** Three.js + TypeScript (strict) + Vite + Web Audio. Every sound is synthesized; there are no audio files.
   The site is static, with no backend and no network calls at runtime.
 - **Rules are pure and tested:** all ghost behaviour, fairness, life, sanity, battery and score live in
@@ -175,9 +176,9 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 2. Click the game. Move with `W A S D`, look with the mouse, `Esc` releases the mouse.
 3. Read [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for what is playable now.
 
-## Numbers we measured (current build, v47)
-- `npm test`: 202 tests in 16 files, all passing (re-run 2026-11-26 for v47). The game-rule tests are in `src/game/*.test.ts`; the art-anchor tests run against the real `public/art/manifest.json`.
-- `npm run check:submission` (`tools/submission-check.mjs`): 25 pass, 3 warn, 0 fail on v47. The three warnings are the placeholders for the demo video and the optional posts.
+## Numbers we measured (current build, v48)
+- `npm test`: 202 tests in 16 files, all passing (re-run 2026-11-26 for v48). The game-rule tests are in `src/game/*.test.ts`; the art-anchor tests run against the real `public/art/manifest.json`.
+- `npm run check:submission` (`tools/submission-check.mjs`): 25 pass, 3 warn, 0 fail on v48. The three warnings are the placeholders for the demo video and the optional posts.
 - Art: 58 SVG files in `public/art/`, all made by `tools/art/*.py`; `bash tools/art/build.sh` rebuilds them byte for byte (checked again in v36).
 - Frame rate, production build, outside on the lane (v22, Kiro CLI through the Chrome DevTools MCP, MacBook Air M1): 58.7, 60.0, 53.9 and 59.9 fps at four places, p95 17.3 to 17.7 ms ([evidence](docs/evidence/kiro-cli-mcp-fps-phase1.txt)). After the v43 scenery (Kiro IDE through the Chrome DevTools MCP, canvas 2560×1146): 60 fps at the gate, by the old car and on the lane, 360 frames in 6 s at each place, p95 16.8 to 17.6 ms ([evidence](docs/evidence/v43/mcp-chrome-devtools-v43.txt)). **Not measured:** the hall with ghosts.
 - Browsers: checked in Chrome only (desktop, keyboard and mouse).

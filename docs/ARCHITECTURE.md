@@ -1,10 +1,68 @@
 # Architecture
 
-Status: the module table in section 0 matches the code as of v47 (2026-11-26); sections 1 to 8 describe the v24 interior game, which is kept in the repository but not loaded (`src/main-interior.ts`). Parts that are not built are marked **Planned**.
+Status: the system overview and the module table in section 0 match the code as of v48 (2026-11-26); sections 1 to 8 describe the v24 interior game, which is kept in the repository but not loaded (`src/main-interior.ts`). Parts that are not built are marked **Planned**.
 
 **Note (v11):** the spec was rewritten for the approved new design (see
 [design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built
 today. Since v16 (task 7) the pure model follows the new design (bathroom, six new items, 3 bottles); the ghost is still one generic ghost until tasks 10 to 13. Since v19 (task 8) the game flow exists: battery, phone light, screens, restart and a text status.
+
+## System overview
+The current build (v48). The diagrams in sections 1 to 8 below are of the v24 interior game, which is not loaded.
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser: one static page, no backend"]
+    main["src/main.ts<br/>frame loop, input, wiring"]
+    subgraph Game["src/game/: pure logic, tested"]
+      outside["outside.ts<br/>walk, beats, yard collision"]
+      pack["pack.ts<br/>ghosts, levels, life, sanity, score"]
+      hallG["hall.ts<br/>floor, furniture, notebook"]
+      rng["rng.ts<br/>seeded random"]
+    end
+    subgraph Render["src/render/: Three.js"]
+      world["outside.ts, graves.ts,<br/>yard.ts, old-car.ts"]
+      hallR["hall.ts, hall-furniture.ts,<br/>spiders.ts, portraits.ts"]
+      ghosts["pontianak.ts, toyol.ts,<br/>orang-minyak.ts, lasso.ts, dust.ts"]
+      player["hands.ts, controls.ts,<br/>scene.ts, stats.ts"]
+    end
+    subgraph Audio["src/audio/: Web Audio"]
+      engine["engine.ts<br/>every sound synthesized"]
+      captions["captions.ts<br/>a caption per cue"]
+    end
+    subgraph UI["src/ui/: DOM"]
+      hud["status line, life bar, level and<br/>pause menus, notebook, help"]
+    end
+  end
+  gen["tools/art/*.py<br/>seeded generators"] --> art[("public/art/<br/>58 SVG + manifest.json")]
+  art -- "loaded at runtime, same site" --> ghosts
+  main -- "input, dt" --> outside & pack & hallG
+  outside & pack & hallG -- "new state, events" --> main
+  pack --> rng
+  main -- "draw from state" --> world & hallR & ghosts & player
+  main -- "cues" --> engine
+  main -- "captions, HUD" --> hud
+  captions --> hud
+```
+
+**Technical implementation**
+- **One frame loop** (`requestAnimationFrame` in `src/main.ts`). Each frame reads the keys and the mouse and steps the pure logic (`stepOutside` outside, `stepPack` in the hall). It then plays the cues that the logic's events ask for, each with its caption, and draws in two passes: first the world, then the hands on their own layer, so they never sink into a wall.
+- **Pure, tested rules:** `src/game/` holds every rule and imports no Three.js, DOM, Web Audio or `Math.random`; ESLint enforces this. Randomness comes from the seeded `rng.ts`, so a seed gives the same run. 202 tests, with fast-check properties: no soft lock at any level, never two attackers at once, life in range, no ghost in the first 30 s of the hall.
+- **Rendering:** Three.js with exponential fog and very low ambient light. The flashlight is a spot light from the hand, and its cone is the player's light. The world is built at runtime from simple shapes and seeded canvas textures, with instanced meshes for the grass, graves and spiders. The ghosts are SVG layers placed by the anchors in `manifest.json` and turned at their joints.
+- **Sound:** Web Audio only, with no audio files: a master gain and a limiter, a reverb send, stereo pan. The pontianak's cry is inverted (faint means near).
+- **Build and deploy:** Vite with the base path `/QubroGhostHunter/`, TypeScript strict. GitHub Actions runs typecheck, lint, tests and build, then publishes `dist/` to GitHub Pages. At runtime the page makes no network calls except loading its own art files.
+
+```mermaid
+flowchart LR
+  spec["Kiro spec<br/>requirements, design, tasks"] --> code["src/ (TypeScript strict)"]
+  steer["Kiro steering docs"] --> code
+  hooks["Kiro hooks: steering guard, tests on save,<br/>checks and docs after a task"] -.-> code
+  code --> checks["typecheck, ESLint,<br/>Vitest + fast-check"]
+  checks --> build["vite build: dist/"]
+  build --> pages["GitHub Actions: GitHub Pages"]
+  mcp["Chrome DevTools MCP: frame rate,<br/>console, asset loads"] -.-> build
+```
+
+**Setup:** see [README: Run](../README.md#run) and [USER_GUIDE section 6](USER_GUIDE.md#6-run-it-from-source).
 
 ## 0. Phase 1 and Phase 2a–2b (v22–v30)
 `index.html` loads `src/main.ts`, which loads phase 1 (outside) and phase 2a–2b (the hall with the pontianak). The interior game (sections 3, 4 and parts of 5 below, v19 to v21) is built and

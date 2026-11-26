@@ -507,3 +507,10 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Checked:** typecheck, lint, 202 tests, build, `check:submission`.
 - **Hooks:** protect-steering ran on every call; the others were not triggered.
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v48: a system diagram, the technical implementation and the setup (documents only)
+- **Asked:** is there an architecture system diagram, a technical implementation and a setup?
+- **Found:** setup was there (README "Run", USER_GUIDE section 6). The four mermaid diagrams in `docs/ARCHITECTURE.md` were of the v24 interior game, which is not loaded. The USER_GUIDE still said 137 tests.
+- **Files:** `docs/ARCHITECTURE.md` (new "System overview": a diagram of the current build, the technical implementation, a workflow diagram), `README.md` and `docs/USER_GUIDE.md` (requirements, the production preview, the test count), `JUDGES.md` (links), the current-build labels, CHANGELOG, this log, `package.json` (48.0.0).
+- **Checked:** every module in the diagram is imported by the current build (the first draft named `render/lights.ts`, which only the unloaded interior game uses; replaced by `scene.ts`), and the Node version against `.github/workflows/deploy.yml`; typecheck, lint, 202 tests, build, `check:submission`. Not checked: how GitHub draws the mermaid diagram (the repo is still private).
+- **Hooks:** protect-steering ran on every call; the others were not triggered.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
