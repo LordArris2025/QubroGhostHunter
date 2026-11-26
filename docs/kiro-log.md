@@ -494,3 +494,16 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Checked:** typecheck, lint, 202 tests, build, `check:submission`. **Not verified:** the bark by ear (the owner listens).
 - **Hooks:** protect-steering ran on every call. test-game-logic-on-save: `src/game/pack.ts` and `pack.test.ts` were edited, but whether it started a run was not checked. post-task-checks and post-task-docs were not triggered.
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v46: a picture of every ghost for the judges (documents only)
+- **Asked:** are the ghosts of the last version pictured in the documents, so judges can recognise them? The owner also recorded v45 as approved ("dah lulus"); this is its first mention in this log, because writing it after the v45 zip would have needed a new version.
+- **Found:** no judge-facing document had any image.
+- **Files:** new `docs/ghosts/` (four PNG files cut with `sips` from pictures the owner approved in v32, v34, v36 and v43); `README.md` (new section "The ghosts you meet"), `JUDGES.md`, `docs/DEVPOST_SUBMISSION.md`, `docs/README.md`; the current-build labels in COMPLIANCE, USER_GUIDE, ARCHITECTURE, TRACEABILITY and KIRO_USAGE; CHANGELOG, this log, `package.json` (46.0.0).
+- **Checked:** the agent looked at every crop; typecheck, lint, 202 tests, build, `check:submission`.
+- **Hooks:** protect-steering ran on every call; the others were not triggered (no `src/game/` save, no task from the task list).
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v47: a brighter picture of the orang minyak (documents only)
+- **Asked:** "where is the orang minyak?" His v46 gallery picture (the art at rest) was too dark to make out. The agent showed a crop of the in-game v36 picture, where he clings to the lit wall; the owner chose it ("ya, terus v47").
+- **Files:** `docs/ghosts/orang-minyak.png` (cut with `sips` from `docs/evidence/v36/headless-oil-wall.png`, byte-identical to the preview the owner chose), the alt text in `README.md` and `JUDGES.md`, the current-build labels, CHANGELOG, this log, `package.json` (47.0.0).
+- **Checked:** typecheck, lint, 202 tests, build, `check:submission`.
+- **Hooks:** protect-steering ran on every call; the others were not triggered.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.

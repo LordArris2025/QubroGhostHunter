@@ -3,7 +3,7 @@
 
 Built for **Kiroween 2026** (category: Costume Contest) with Kiro, Three.js, Vite, TypeScript and the Web Audio API. Static site, no backend, no data collected.
 
-## What it is (v45)
+## What it is (v47)
 A short first-person horror game in the browser, built on Malaysian folklore. You walk from a kampung graveyard lane into a ruined colonial manor and catch its ghosts (pontianak, toyol, orang minyak) with a flashlight and an electric rope.
 
 **Who it is for.** For players who want a scare of a few minutes with no install or login, and for players who have never met these ghosts outside Southeast Asia. It is entertainment with a cultural side, not a productivity tool.
@@ -15,6 +15,26 @@ A short first-person horror game in the browser, built on Malaysian folklore. Yo
 **What it is made of.** Every sound is synthesized in the browser (no audio files). All 58 art files in `public/art/` are SVG drawn by our own seeded Python generators in [`tools/art/`](tools/art/) (`bash tools/art/build.sh` rebuilds them byte for byte); the ghosts are cut into jointed layers placed by the anchors in `public/art/manifest.json` and animated by `src/render/`. The 3D world (the Malay graves, the front yard with its rusted car, stable and fountain, the manor) is modelled in code at runtime, with no model or texture files. The game rules are pure TypeScript in `src/game/` with 202 tests, including property-based tests. How Kiro was used, with proof: [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md#evidence-at-a-glance).
 
 **Not in the game (yet):** penanggal, jiangshi and hantu air have finished art in `public/art/` but no gameplay; the phone Field Guide, the iron nail and the score rank are planned. Plan: [tasks.md](.kiro/specs/qubro-ghost-hunter/tasks.md). Version history: [CHANGELOG.md](CHANGELOG.md).
+
+## The ghosts you meet
+Pictures from the game and its art (all our own). What each ghost is in folklore, then what it does here; our own inventions are marked.
+
+<table>
+<tr>
+<td align="center"><img src="docs/ghosts/pontianak.png" width="190" alt="The pontianak in the dark hall: a woman in a white gown, long black hair, red eyes, kemboja flowers in her hair, one arm reaching out"><br><b>Pontianak</b></td>
+<td align="center"><img src="docs/ghosts/pontianak-over-the-roof.png" width="190" alt="Outside: the pale pontianak passes the full moon beside the manor's tower"><br><b>Pontianak, outside</b></td>
+<td align="center"><img src="docs/ghosts/toyol.png" width="190" alt="The toyol: small, green and bald, pointed ears, glowing yellow eyes, jagged teeth, crouching"><br><b>Toyol</b></td>
+<td align="center"><img src="docs/ghosts/orang-minyak.png" width="190" alt="The orang minyak in the hall: a black, glistening oily man with red eyes, spread like a spider on the wall in the flashlight beam"><br><b>Orang minyak</b></td>
+</tr>
+</table>
+
+| Ghost | In folklore | In this game |
+|---|---|---|
+| **Pontianak** | The spirit of a woman in a white gown with long black hair. Her cry is inverted: faint when she is near, loud when she is far. | Two or three hunt the hall at once: one on the ceiling, one on the chandelier, and at level 2 and 3 one on the floor. Red eyes in the dark; up close her mouth gapes with fangs. Outside, a pale one passes the moon over the roof. The tongue, the rope and the roles are our inventions. |
+| **Toyol** | A small creature that steals, and loves sweets and toys. | Two come out once two pontianak are caught. They play tricks, never force: they steal battery, flick your light off, tug at your legs and giggle behind you (our inventions). Sweets (`G`) lure one to stop and eat. |
+| **Orang minyak** | An oily man who slips out of every grip. | Two hunt at level 2 and 3, once one toyol is caught. They crawl over the walls like spiders and slide over the boards to grab you (our invention). |
+
+Every ghost is caught the same way: weaken it in the flashlight beam, then the electric rope pulls it into a bottle, or bright light turns it to dust.
 
 ## Run
 

@@ -16,6 +16,17 @@ Every claim below points to a file in this repository. Nothing here is planned w
 colonial manor and catch Malaysian folklore ghosts (pontianak, toyol, orang minyak) with a flashlight and an
 electric rope. A run takes a few minutes and needs only a keyboard and a mouse.
 
+**The ghosts** (what each is in folklore and does in the game: [README](README.md#the-ghosts-you-meet)):
+
+<table>
+<tr>
+<td align="center"><img src="docs/ghosts/pontianak.png" width="190" alt="The pontianak in the dark hall: white gown, long black hair, red eyes"><br><b>Pontianak</b></td>
+<td align="center"><img src="docs/ghosts/pontianak-over-the-roof.png" width="190" alt="Outside: the pale pontianak passes the full moon beside the manor's tower"><br><b>Pontianak, outside</b></td>
+<td align="center"><img src="docs/ghosts/toyol.png" width="190" alt="The toyol: small, green and bald, yellow eyes, jagged teeth"><br><b>Toyol</b></td>
+<td align="center"><img src="docs/ghosts/orang-minyak.png" width="190" alt="The orang minyak in the hall: black and glistening, red eyes, spread like a spider on the lit wall"><br><b>Orang minyak</b></td>
+</tr>
+</table>
+
 ### 1. Potential impact
 - **Audience:** players who like short horror games, and players outside Malaysia who have never met these
   ghosts. It is entertainment with a cultural side, not a productivity tool. We do not claim it solves a workflow problem.
@@ -164,9 +175,9 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 2. Click the game. Move with `W A S D`, look with the mouse, `Esc` releases the mouse.
 3. Read [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for what is playable now.
 
-## Numbers we measured (current build, v45)
-- `npm test`: 202 tests in 16 files, all passing (re-run 2026-11-26 for v45). The game-rule tests are in `src/game/*.test.ts`; the art-anchor tests run against the real `public/art/manifest.json`.
-- `npm run check:submission` (`tools/submission-check.mjs`): 25 pass, 3 warn, 0 fail on v45. The three warnings are the placeholders for the demo video and the optional posts.
+## Numbers we measured (current build, v47)
+- `npm test`: 202 tests in 16 files, all passing (re-run 2026-11-26 for v47). The game-rule tests are in `src/game/*.test.ts`; the art-anchor tests run against the real `public/art/manifest.json`.
+- `npm run check:submission` (`tools/submission-check.mjs`): 25 pass, 3 warn, 0 fail on v47. The three warnings are the placeholders for the demo video and the optional posts.
 - Art: 58 SVG files in `public/art/`, all made by `tools/art/*.py`; `bash tools/art/build.sh` rebuilds them byte for byte (checked again in v36).
 - Frame rate, production build, outside on the lane (v22, Kiro CLI through the Chrome DevTools MCP, MacBook Air M1): 58.7, 60.0, 53.9 and 59.9 fps at four places, p95 17.3 to 17.7 ms ([evidence](docs/evidence/kiro-cli-mcp-fps-phase1.txt)). After the v43 scenery (Kiro IDE through the Chrome DevTools MCP, canvas 2560×1146): 60 fps at the gate, by the old car and on the lane, 360 frames in 6 s at each place, p95 16.8 to 17.6 ms ([evidence](docs/evidence/v43/mcp-chrome-devtools-v43.txt)). **Not measured:** the hall with ghosts.
 - Browsers: checked in Chrome only (desktop, keyboard and mouse).

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: the module table in section 0 matches the code as of v45 (2026-11-26); sections 1 to 8 describe the v24 interior game, which is kept in the repository but not loaded (`src/main-interior.ts`). Parts that are not built are marked **Planned**.
+Status: the module table in section 0 matches the code as of v47 (2026-11-26); sections 1 to 8 describe the v24 interior game, which is kept in the repository but not loaded (`src/main-interior.ts`). Parts that are not built are marked **Planned**.
 
 **Note (v11):** the spec was rewritten for the approved new design (see
 [design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built

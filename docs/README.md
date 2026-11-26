@@ -13,6 +13,7 @@
 | [KIRO_USAGE.md](KIRO_USAGE.md) | How Kiro was used (write-up for the form) |
 | [kiro-log.md](kiro-log.md) | Per-task log |
 | [evidence/](evidence/) | Raw transcripts of Kiro CLI and MCP runs; per version folders `v31/` to `v37/` and `v43/` (hook logs and live blocks, MCP records, headless screenshots) |
+| [ghosts/](ghosts/) | Pictures of the ghosts in the game (used in README, JUDGES and the Devpost gallery) |
 | [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md) | Draft of the Devpost text |
 | [../PRIVACY.md](../PRIVACY.md) | Data handling |
 | [../CREDITS.md](../CREDITS.md) | Libraries, assets, licenses |
