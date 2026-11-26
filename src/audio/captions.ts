@@ -2,6 +2,7 @@
 export const CUE_IDS = [
   'owl',
   'dog',
+  'dogHowl',
   'dogStops',
   'cry',
   'leaves',
@@ -56,6 +57,7 @@ export type CueId = (typeof CUE_IDS)[number];
 export const CAPTIONS: Readonly<Partial<Record<CueId, string>>> = {
   owl: '[an owl calls from the dark]',
   dog: '[a dog barks far away]',
+  dogHowl: '[the dog howls, long and low, far away]',
   dogStops: '[the dog stops barking at once]',
   cry: '[a very faint, far-off cry]',
   leaves: '[leaves rustle]',

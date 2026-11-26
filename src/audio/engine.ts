@@ -38,6 +38,11 @@ export interface AudioEngine {
 }
 
 const DEFAULT_VOLUME = 0.8;
+/** v44: how long the far dog's howl lasts, so the walk can let it finish before the dog stops. */
+export const DOG_HOWL_SECONDS = 4.4;
+/** v44: the bark and the howl at about the owl's loudness (the old bark was a faint blip). */
+const BARK_PEAK = 0.22;
+const HOWL_PEAK = 0.12;
 /** The levels the wind and insect beds return to after a silence (v32). */
 let bedWind = 1;
 let bedInsects = 1;
@@ -60,6 +65,8 @@ export function createAudioEngine(): AudioEngine {
   let muted = false;
   let volume = DEFAULT_VOLUME;
   let dogTimer: number | undefined;
+  /** v44: once the dog has stopped at once, it stays silent until a new walk. */
+  let dogStopped = false;
   const rng = createRng(777);
 
   const now = () => (ctx ? ctx.currentTime : 0);
@@ -128,29 +135,127 @@ export function createAudioEngine(): AudioEngine {
     src.stop(t0 + length + 0.05);
   }
 
-  function bark(t0: number): void {
+  /**
+   * v44 (owner: "the caption says a dog barks, but no bark can be heard"): a kampung dog barking across
+   * the fields. A short rough "wuf": the pitch jumps up and falls, two vowel-like bands give it a throat,
+   * a puff of breath noise gives it bite, and distance dulls the top. The old bark (a low sweep filtered
+   * away from its own pitch) was a faint blip about a quarter as loud as the owl.
+   */
+  function bark(t0: number, pitch: number): void {
     const c = ctx as AudioContext;
-    const o = tone('sawtooth', 170, 105, t0, 0.15);
-    const bp = c.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.value = 650;
-    bp.Q.value = 1.4;
-    const lp = c.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 1300;
-    const g = envelope(t0, 0.01, 0.05, 0.1, 0.1);
-    o.connect(bp);
-    bp.connect(lp);
-    lp.connect(g);
-    out(g, -0.75, 0.5, dogBus);
+    const len = 0.22;
+    const o = c.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(pitch * 0.75, t0);
+    o.frequency.linearRampToValueAtTime(pitch * 1.12, t0 + 0.035);
+    o.frequency.exponentialRampToValueAtTime(pitch * 0.6, t0 + len);
+    const throat = c.createBiquadFilter();
+    throat.type = 'bandpass';
+    throat.frequency.value = 650;
+    throat.Q.value = 1.6;
+    const mouth = c.createBiquadFilter();
+    mouth.type = 'bandpass';
+    mouth.frequency.value = 1350;
+    mouth.Q.value = 2.5;
+    const mouthGain = c.createGain();
+    mouthGain.gain.value = 0.7;
+    const breath = noiseSource();
+    const breathBand = c.createBiquadFilter();
+    breathBand.type = 'bandpass';
+    breathBand.frequency.value = 1000;
+    breathBand.Q.value = 0.8;
+    const breathGain = c.createGain();
+    breathGain.gain.value = 0.25;
+    const far = c.createBiquadFilter();
+    far.type = 'lowpass';
+    far.frequency.value = 2300;
+    const g = envelope(t0, 0.008, 0.06, 0.15, BARK_PEAK);
+    o.connect(throat);
+    o.connect(mouth);
+    mouth.connect(mouthGain);
+    throat.connect(far);
+    mouthGain.connect(far);
+    breath.connect(breathBand);
+    breathBand.connect(breathGain);
+    breathGain.connect(far);
+    far.connect(g);
+    out(g, -0.7, 0.6, dogBus);
+    o.start(t0);
+    o.stop(t0 + len + 0.05);
+    breath.start(t0, rng.next() * 2);
+    breath.stop(t0 + len + 0.05);
   }
 
+  /** Two to four barks, then again every 3 to 5 s, until the dog howls or stops. */
   function barkGroup(): void {
-    if (!ctx) return;
+    if (!ctx || dogStopped) return;
     const t = now() + 0.05;
     const n = 2 + Math.floor(rng.next() * 3);
-    for (let i = 0; i < n; i++) bark(t + i * (0.36 + rng.next() * 0.12));
-    dogTimer = window.setTimeout(barkGroup, 4200 + rng.next() * 2600);
+    const pitch = 380 + rng.next() * 90;
+    for (let i = 0; i < n; i++) bark(t + i * (0.32 + rng.next() * 0.14), pitch * (0.95 + rng.next() * 0.1));
+    dogTimer = window.setTimeout(barkGroup, 3000 + rng.next() * 2200);
+  }
+
+  /**
+   * v44 (owner: "add a howl, then the dog is frightening"): the long howl of a far dog. In Malay folklore a
+   * dog that howls at night has seen a ghost. The voice glides up, holds with a slow quaver that grows,
+   * then sinks and fades: a pure tone with a little throat, far off, with a long echo.
+   */
+  function howl(t0: number): void {
+    const c = ctx as AudioContext;
+    const L = DOG_HOWL_SECONDS;
+    const base = 330 + rng.next() * 40;
+    const voice = c.createOscillator();
+    voice.type = 'sine';
+    const throatTone = c.createOscillator();
+    throatTone.type = 'sawtooth';
+    for (const o of [voice, throatTone]) {
+      o.frequency.setValueAtTime(base, t0);
+      o.frequency.linearRampToValueAtTime(base * 1.75, t0 + 1.0);
+      o.frequency.linearRampToValueAtTime(base * 1.85, t0 + 2.6);
+      o.frequency.linearRampToValueAtTime(base * 1.3, t0 + L - 0.4);
+      o.frequency.linearRampToValueAtTime(base * 1.15, t0 + L);
+    }
+    const quaver = c.createOscillator();
+    quaver.frequency.value = 5.3;
+    const depth = c.createGain();
+    depth.gain.setValueAtTime(3, t0);
+    depth.gain.linearRampToValueAtTime(14, t0 + L);
+    quaver.connect(depth);
+    depth.connect(voice.frequency);
+    depth.connect(throatTone.frequency);
+    const throatBand = c.createBiquadFilter();
+    throatBand.type = 'bandpass';
+    throatBand.frequency.value = 900;
+    throatBand.Q.value = 1.8;
+    const throatGain = c.createGain();
+    throatGain.gain.value = 0.45;
+    const far = c.createBiquadFilter();
+    far.type = 'lowpass';
+    far.frequency.value = 2000;
+    const g = envelope(t0, 0.7, L - 2.0, 1.3, HOWL_PEAK);
+    voice.connect(far);
+    throatTone.connect(throatBand);
+    throatBand.connect(throatGain);
+    throatGain.connect(far);
+    far.connect(g);
+    out(g, -0.6, 0.9, dogBus);
+    for (const o of [voice, throatTone, quaver]) {
+      o.start(t0);
+      o.stop(t0 + L + 0.05);
+    }
+  }
+
+  /** v44: the dog falls silent at once (also at the door, so it is never heard inside). */
+  function stopDog(): void {
+    dogStopped = true;
+    if (dogTimer !== undefined) window.clearTimeout(dogTimer);
+    dogTimer = undefined;
+    if (!ctx) return;
+    const t = now();
+    dogBus.gain.cancelScheduledValues(t);
+    dogBus.gain.setValueAtTime(dogBus.gain.value, t);
+    dogBus.gain.linearRampToValueAtTime(0, t + 0.04);
   }
 
   function reverbImpulse(seconds: number): AudioBuffer {
@@ -484,6 +589,12 @@ export function createAudioEngine(): AudioEngine {
     start() {
       bedWind = 1;
       bedInsects = 1;
+      // v44: a new walk has its dog again.
+      dogStopped = false;
+      if (ctx) {
+        dogBus.gain.cancelScheduledValues(now());
+        dogBus.gain.setValueAtTime(1, now());
+      }
       if (ctx || !AudioCtx) return;
       ctx = new AudioCtx();
       build();
@@ -506,15 +617,18 @@ export function createAudioEngine(): AudioEngine {
           owl();
           break;
         case 'dog':
-          if (dogTimer === undefined) barkGroup();
+          if (dogTimer === undefined && !dogStopped) barkGroup();
+          break;
+        case 'dogHowl':
+          // v44: the dog stops barking to howl, then barks again until it stops at once.
+          if (dogStopped) break;
+          if (dogTimer !== undefined) window.clearTimeout(dogTimer);
+          howl(t + 0.05);
+          dogTimer = window.setTimeout(barkGroup, (DOG_HOWL_SECONDS + 0.3) * 1000);
           break;
         case 'dogStops':
           // The dog stops at once, in the middle of a bark.
-          if (dogTimer !== undefined) window.clearTimeout(dogTimer);
-          dogTimer = undefined;
-          dogBus.gain.cancelScheduledValues(t);
-          dogBus.gain.setValueAtTime(dogBus.gain.value, t);
-          dogBus.gain.linearRampToValueAtTime(0, t + 0.04);
+          stopDog();
           break;
         case 'cry':
           cry();
@@ -740,6 +854,7 @@ export function createAudioEngine(): AudioEngine {
     enterHall() {
       bedWind = 0.35;
       bedInsects = 0.08;
+      stopDog();
       if (!ctx) return;
       const t = now();
       windBus.gain.cancelScheduledValues(t);

@@ -7,7 +7,7 @@ Check again before submitting: rules can be updated.
 
 Key dates (from the rules): Submission Period 30 Oct 2026 to **4 Dec 2026, 2:00 PM Pacific Time**.
 Owner's own target (v11 plan): everything ready by 29 Nov 2026, feature freeze at the end of 27 Nov.
-Status on 2026-11-26: the build is at v43 (new outside scenery; v39 to v42 were documents only); what is left is outside the code (rows marked PENDING).
+Status on 2026-11-26: the build is at v44 (v44: the dog's bark and howl, time to look round the hall; v43: new outside scenery; v39 to v42 were documents only); what is left is outside the code (rows marked PENDING).
 No changes to a submission after the deadline.
 
 Status words: **VERIFIED** (checked in code or by script), **IN PROGRESS** (being built),
@@ -17,7 +17,7 @@ Automatic check: `npm run check:submission` (see `tools/submission-check.mjs`).
 
 | Rule | Evidence | Status |
 |---|---|---|
-| Working software application built with Kiro | Kiro IDE for steering, spec, implementation, art generators and documents; Kiro CLI headless as a second checker and, with the Chrome DevTools MCP, for frame-rate measurement; proof in `docs/evidence/`. Write-up in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md), per-task record in [docs/kiro-log.md](docs/kiro-log.md). The game is playable from the title to a win or lose card (v43: 201 tests, build passes) | VERIFIED |
+| Working software application built with Kiro | Kiro IDE for steering, spec, implementation, art generators and documents; Kiro CLI headless as a second checker and, with the Chrome DevTools MCP, for frame-rate measurement; proof in `docs/evidence/`. Write-up in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md), per-task record in [docs/kiro-log.md](docs/kiro-log.md). The game is playable from the title to a win or lose card (v44: 202 tests, build passes) | VERIFIED |
 | New project, built during 30 Oct to 4 Dec 2026 | Repository started on 2026-11-21 from an empty folder. No earlier code reused. Only public libraries (see [CREDITS.md](CREDITS.md)). Local git history: 32 commits from 2026-11-21 to 2026-11-26 (checked 2026-11-26, v40) | VERIFIED |
 | Disclose pre-existing code | None. All libraries are listed in CREDITS.md | VERIFIED |
 | Category fits: Costume Contest (haunting UI, spooky design that helps the function) | Fog, scarce light and synthesized sound are the main feature ([style-and-atmosphere.md](.kiro/steering/style-and-atmosphere.md)). Built (v43): the graveyard lane of Malay batu nisan, the front yard (an abandoned car, a stable, a fountain) and the ruined manor outside, the dark hall, a level menu, pontianak, toyol and orang minyak with jointed art, the phone-style HUD (status line, life bar, menus) and the paper notebook. The scares carry information (silence before an attack, the inverted cry, captions with a side, the tracker): see [JUDGES.md](JUDGES.md) | VERIFIED |
@@ -37,7 +37,7 @@ Automatic check: `npm run check:submission` (see `tools/submission-check.mjs`).
 | Original work, no IP infringement | Manor, ghosts, art, notes and HUD are original. Folklore figures are public traditions with our own designs; the Addams Family is a mood reference only, with no names, characters or designs used. No brands, no real people (the v43 car is a generic 1950s saloon with no make or badge) | VERIFIED |
 | No sponsor funding or preferential support beyond the hackathon's own offer | Only hackathon-provided Kiro credits, if requested. Nothing else | VERIFIED (confirm yourself) |
 | Eligibility: age of majority, country not excluded, team of at most 3 | Entrant to confirm on the Devpost form. The rules list excluded countries | PENDING (entrant) |
-| Accessibility and safety (not a rule, but part of "polished") | Built: captions for 48 of the 49 sound cues, all but the flashlight click (`src/audio/captions.ts`), reduced motion from the OS setting, low-flash mode (`L`), the hurt signal is a slow red edge, no rapid full-screen flashes, a limiter on the master. Not built: volume and quality settings | VERIFIED (partly; settings planned) |
+| Accessibility and safety (not a rule, but part of "polished") | Built: captions for 49 of the 50 sound cues, all but the flashlight click (`src/audio/captions.ts`), reduced motion from the OS setting, low-flash mode (`L`), the hurt signal is a slow red edge, no rapid full-screen flashes, a limiter on the master. Not built: volume and quality settings | VERIFIED (partly; settings planned) |
 
 ## Optional bonus prizes (all optional, none needed)
 

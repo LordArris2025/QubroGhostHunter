@@ -1,6 +1,6 @@
 import { AmbientLight, Vector3, type Light } from 'three';
 import { CAPTIONS, type CueId } from './audio/captions';
-import { createAudioEngine } from './audio/engine';
+import { createAudioEngine, DOG_HOWL_SECONDS } from './audio/engine';
 import {
   canOpenDoor,
   createOutside as createWalk,
@@ -262,6 +262,10 @@ let endTime = -1;
 let stepDistance = 0;
 /** Things that happen a few seconds after a beat. Time here is game time, so it stops when paused. */
 let later: Array<{ at: number; run: () => void }> = [];
+/** v44: the far dog barks, howls DOG_HOWL_AFTER s later, and is cut DOG_CUT_AFTER s after it began. */
+const DOG_HOWL_AFTER = 2.4;
+const DOG_CUT_AFTER = DOG_HOWL_AFTER + DOG_HOWL_SECONDS + 0.9;
+let dogAt = 0;
 
 function after(seconds: number, run: () => void): void {
   later.push({ at: walk.time + seconds, run });
@@ -463,12 +467,18 @@ function onBeat(beat: BeatId): void {
       break;
     case 'dog':
       cue('dog');
+      dogAt = walk.time;
+      after(DOG_HOWL_AFTER, () => cue('dogHowl'));
       break;
     case 'moon':
-      cue('dogStops');
-      after(1.2, () => {
-        cue('cry');
-        world.startMoonFigure();
+      // v44: the dog barks and howls in full first (walking at once, you reach the moon a second after
+      // the dog starts), then it stops at once, in the middle of a bark.
+      after(Math.max(0, dogAt + DOG_CUT_AFTER - walk.time), () => {
+        cue('dogStops');
+        after(1.2, () => {
+          cue('cry');
+          world.startMoonFigure();
+        });
       });
       break;
     case 'gate':
@@ -709,7 +719,9 @@ function hallFrame(dt: number): void {
   const live = playing && !hallOver;
   if (live) {
     hallState = stepHall(hallState, dt);
-    pontianakFrame(dt, p);
+    // v44: the ghosts' clock starts once the hall has faded in from black, so the 10 to 12 s before the
+    // first one wakes (FIRST_WAKE_MIN in game/pack.ts) are all time you can see.
+    if (hallFade <= 0) pontianakFrame(dt, p);
     const moved = Math.hypot(p.x - hallLastX, p.z - hallLastZ);
     walking = dt > 0 && moved / dt > 0.3 ? 1 : 0;
     stepDistance += moved;

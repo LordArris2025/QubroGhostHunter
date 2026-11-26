@@ -10,6 +10,7 @@ import {
   DUST_SECONDS,
   EAT_SECONDS,
   EAT_WEAKEN,
+  FIRST_WAKE_MIN,
   allDone,
   HURT_SECONDS,
   kindOf,
@@ -847,5 +848,25 @@ describe('v36: life', () => {
     const lit = run(s, 4, () => ({ player: HALL_START, facing: NORTH, power: 1, lit: [] })).s;
     expect(lit.life).toBeCloseTo(50 + 4 * LIFE_REGEN, 0);
     expect(run(s, 4, () => DARK).s.life).toBe(50);
+  });
+});
+
+// ---------------------------------------------------------------------------------------- v44
+describe('v44: time to look round the hall before the first ghost', () => {
+  it(`no ghost wakes in the first ${FIRST_WAKE_MIN} s and the first wakes by 12 s, at every level, for any seed`, () => {
+    for (const p of PACK) if (p.afterKind === null) expect(p.wakeMin).toBeGreaterThanOrEqual(FIRST_WAKE_MIN);
+    fc.assert(
+      fc.property(fc.integer(), fc.constantFrom(...LEVEL_IDS), (seed, level) => {
+        const s = createPack(seed, undefined, level);
+        const first = Math.min(...s.members.map((m) => m.wakeAt));
+        expect(first).toBeGreaterThanOrEqual(FIRST_WAKE_MIN);
+        expect(first).toBeLessThanOrEqual(12);
+        // Before then nothing moves, nothing goes quiet for an attack and nothing strikes.
+        const r = run(s, FIRST_WAKE_MIN - 0.1, () => DARK);
+        expect(r.s.members.every((m) => m.phase === 'asleep')).toBe(true);
+        for (const type of ['wake', 'hush', 'attack', 'strike', 'hit', 'hurt'] as const) expect(has(r.events, type)).toBe(false);
+      }),
+      { numRuns: 60 },
+    );
   });
 });
