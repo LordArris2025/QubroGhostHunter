@@ -4,6 +4,15 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v40 (2026-11-26, documents aligned with the build; documents only)
+- **One shared pitch** (what it is, who it is for, how you play, why the haunting helps) now opens `README.md`, the Devpost text and `JUDGES.md`, with the same facts in each.
+- **`docs/DEVPOST_SUBMISSION.md`** rewritten from a draft into the Devpost sections (inspiration, what it does, how we built it, challenges, accomplishments, what we learned, what's next) and up-to-date testing instructions. Removed claims that were never built: thorns for the penanggal, the iron nail sealing a bottle, "the pontianak is calmed, not destroyed", a door "left ajar".
+- **`JUDGES.md`:** the old "Judging criteria" table and "What is built and tested today" (attic, kitchen, 61 tests, 35 SVG files) are replaced by current numbers (198 tests, `check:submission` 25 pass, 58 SVG files, the v22 frame rates, Chrome only). It now says that penanggal, jiangshi and hantu air have art but no gameplay.
+- **`README.md`:** the long status paragraph is replaced by the shared pitch; the controls line lists every key; stale v26 and v27 notes at the end were removed (they stay in this changelog).
+- **`docs/USER_GUIDE.md`:** the two-minute path goes into the hall, the goal section describes levels, the order of the ghosts, life and sanity, the orang minyak is described, a duplicate `Esc` row was removed.
+- **`docs/TRACEABILITY.md`:** R20 (accessibility) was "Planned" with a file that does not exist (`src/ui/menus.ts`); it is now "Partly built" with the real files. **`docs/ARCHITECTURE.md`:** the status line says which parts describe the current build and which the unloaded interior game.
+- Every local link and code path in the judge-facing documents was checked by a script; none is broken.
+- No code change. Tests: 198 in 16 files.
 ## v39 (2026-11-26, a two-minute judge summary by criterion; documents only)
 - **`JUDGES.md`** has a new section at the top: one block per judging criterion (potential impact, technological implementation, design, innovation, presentation), each claim tied to a file in the repository, a demo walkthrough under 3 minutes with timings, the testing aids for recording, and the honest limits. The version history below it is unchanged. `README.md` and `docs/DEVPOST_SUBMISSION.md` link to it.
 - Claims were checked against the code and evidence (46 captioned cues in `captions.ts`, 58 SVG files, 198 tests, the model choices in kiro-log). The summary says plainly that the game is entertainment with a cultural side, not a workflow tool.

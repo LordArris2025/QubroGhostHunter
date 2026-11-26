@@ -445,3 +445,11 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Hooks:** protect-steering ran on every call; the others were not triggered.
 - **Checked:** every number against the repository; tests, build and `check:submission` before the zip.
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v40: documents aligned with the build (documents only)
+- **Asked:** align README, JUDGES, Devpost, KIRO_USAGE, ARCHITECTURE, USER_GUIDE, TRACEABILITY with the real build; check every link; run the submission check; report the manual steps before the video.
+- **Files:** `README.md`, `JUDGES.md`, `docs/DEVPOST_SUBMISSION.md`, `docs/USER_GUIDE.md`, `docs/TRACEABILITY.md`, `docs/ARCHITECTURE.md`, `docs/KIRO_USAGE.md` (status line), CHANGELOG, this log, `package.json` (40.0.0).
+- **Found and fixed:** the Devpost draft still promised the penanggal's thorns, the iron nail and "never destroyed"; JUDGES had an old criteria table and numbers from v24 (attic, kitchen, 61 tests); TRACEABILITY named a file that does not exist (`src/ui/menus.ts`).
+- **Not done, on purpose:** `owner/ART_BRIEF.md` was in the request, but the owner's rules say the agent does not read or change `owner/` without asking, and `owner/` is not in the repository, so judges never see it. Penanggal, jiangshi and hantu air are described as art only, because they have no gameplay.
+- **Hooks:** protect-steering ran on every call; the others were not triggered (no `src/game/` save, no task from the task list).
+- **Checked:** a link and path script over the judge-facing documents (no broken link), typecheck, lint, 198 tests, build, `check:submission` (`tools/submission-check.mjs`).
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.

@@ -1,17 +1,18 @@
 # User guide
 
-For judges and players. Status: describes the build as of v36 (2026-11-26). v36: a level menu comes after the front door. Level 1 is two pontianak, then two toyol. Level 2 brings back the floor pontianak and adds two orang minyak (in folklore an oily man who slips out of every grip; our invention: it crawls over the walls like a spider and slides over the boards to grab you). Level 3 is level 2, faster, with sanity draining faster. The next ghosts come early: the toyol after any two pontianak, the orang minyak after one toyol. You now have life (a bar on the phone HUD) apart from sanity: strikes take part of it, never all at once, with a soft red edge and "[you are hurt]"; it comes back slowly in the light. You lose when life or sanity reaches 0. v22 is phase 1: the walk outside the manor. v26–v29 is phase 2a: the dark hall with furniture, portraits, chandelier and spiders. v30 adds the first ghost: the pontianak attacks in the hall. v32: several pontianak hunt the hall at once, and the electric rope captures them. v34: two pontianak for now, then two toyol; every ghost is caught in a bottle or turned to dust. The interior game of v19 to v21 is not loaded; its notes at the end of this page are history. Features that are not built yet are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
+For judges and players. Status: describes the build as of v40 (2026-11-26). Features that are not built are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
 1. Open the live game from [JUDGES.md](../JUDGES.md) in desktop Chrome, Edge or Firefox. No login, no install. Put on headphones.
 2. Click **Start** (this also starts the sound). The mouse is captured.
 3. Walk up the lane with `W`, look with the mouse, press `F` for the flashlight. Your left hand holds a ghost tracker. A glowing ? button floats at your right: turn a little, touch it with the ray and click for help.
-4. Walk through the gate to the front door. Press `E` to push it open. The game ends there (phase 1).
-5. Read [ARCHITECTURE.md](ARCHITECTURE.md) for how it works and [KIRO_USAGE.md](KIRO_USAGE.md) for how Kiro was used.
+4. Walk through the gate to the front door and press `E` to push it open.
+5. Choose a level (`1` is the shortest: two pontianak, then two toyol). In the dark hall, press `F`, find a ghost with the beam (red or yellow eyes), keep the light on it until it is weak, then press `Q` and hold the beam. Catch every ghost to win.
+6. Read [ARCHITECTURE.md](ARCHITECTURE.md) for how it works and [KIRO_USAGE.md](KIRO_USAGE.md) for how Kiro was used.
 ## 2. Controls
 | Input | Action |
 |---|---|
-| Start button (title) or click (paused) | Start or continue, and capture the mouse |
+| Start button (title) | Start and capture the mouse |
 | Mouse | Look around |
 | `W A S D` | Walk |
 | `F` | Flashlight on or off (right hand) |
@@ -22,15 +23,15 @@ For judges and players. Status: describes the build as of v36 (2026-11-26). v36:
 | `G` | Set down sweets in front of you (v34): a toyol runs to them and stops to eat; while it eats, the light weakens it fast. One handful at a time |
 | `R` | Ray pointer on or off (from the flashlight tip); aim it at the glowing ? sign and click for help |
 | `H` | Help |
-| `E` | Pick up the notebook in the hall (phase 2 only) |
+| `E` | Push the front door open (outside); pick up and read the notebook (hall) |
 | `P` | Performance panel on or off: FPS, CPU and GPU |
 | `M` | Sound on or off |
 | `L` | Low-flash mode on or off: the light does not stutter, sparks are softer (also `?lowflash=1`) |
-| `Esc` | Pause (releases the mouse; the walk and its sounds stop) |
 ## 3. Goal
-Phase 1 (outside): reach the front door and push it open. No enemy, no way to lose.
-
-Phase 2 (the hall): two pontianak wake one after another, 8 to 20 seconds after you come in. When both are caught, two toyol come in. Every ghost is caught the same way: keep your light on it until it is weak (the top line says "Q: rope into a bottle (100) · hold power 3: dust (50)"), then either press `Q` to throw the rope and hold the beam on it until it is in the bottle (100 points), or hold power 3 on it for 1.5 seconds until it turns to dust (50 points). Catch every ghost to win. The top line also shows your sanity, the battery, how many are caught and the score. If your sanity reaches 0 (the dark drains it; more of them near drains it faster), or the one from the chandelier reaches you with her lunge, you lose. The scanner on your left hand shows how near a ghost is (the signal bar and red blips rise), and her cry is inverted: a faint cry means she is very close, a loud cry means she is far. Use power 2 light to drive back a drop, a pounce or a lunge; power 3 also drives back the tongue. Only one of them attacks at a time, and the room goes silent just before.
+- **Outside:** reach the front door and push it open. Nothing can hurt you here.
+- **The hall:** catch every ghost of your level. Each one is caught the same way: keep the light on it until it is weak (the top line says "Q: rope into a bottle (100) · hold power 3: dust (50)"), then either press `Q` and keep the beam on it until it is pulled into a bottle, or hold power 3 on it until it turns to dust.
+- **Order:** the pontianak wake first. The toyol come once two pontianak are caught; at level 2 and 3 the orang minyak come once one toyol is caught. Only one ghost attacks at a time.
+- **Lose:** your life (the bar under the top line) or your sanity reaches 0. Strikes take part of your life, never all at once, then 3 s pass before you can be hurt again; life comes back slowly with the light on and no ghost near. Sanity drains in the dark and faster when ghosts crowd round you.
 ## 4. What is playable today
 Two phases:
 
@@ -40,9 +41,11 @@ Two phases:
 
 **The toyol (v34).** Two come out from behind the sheeted furniture once both pontianak are caught: small, green and bald, with pointed ears, yellow eyes and jagged teeth. In folklore a toyol is a small creature that steals and loves sweets. In this game (our own inventions) they run fast and leap onto the sofa, the piano, the table and the chairs, crouch there watching you, and hide behind the sheets so that only their eyes show. They do not hurt you by force: they sneak up behind you and steal battery, flick your flashlight off for a moment, pull at your legs or giggle at your back, and each trick costs a little sanity. Your light always comes back (the battery recharges by itself). Press `G` to set sweets down in front of you: a toyol runs to them and stops to eat, and while it eats your light weakens it fast. A giggle and tiny running feet tell you where they are; the caption says which side.
 
-**The pontianak (v32; v34 keeps two).** The floor one below is switched off for now and comes back with the levels. The one on the ceiling crawls upside down in fast jerks and drops to hang in front of your face. The one on the chandelier crouches on top of it (it swings harder under her), watches with red eyes, drops head first and strikes with a long tongue; from her second strike she lunges. The one on the floor crawls twisted over the boards, hides under the sheeted sofa, piano and armchair (only her eyes show) and pounces out of the dark. Close up, her mouth gapes with sharp fangs and opens and shuts; her arms move from the shoulder, elbow and wrist and rake with long sharp nails. Watch for: silence before an attack, a cry from one side while she comes from the other, the light dying and coming back with her in front of you, and one vanishing in your beam and appearing behind you.
+**The orang minyak (v36, level 2 and 3).** Two of them, black and glistening with red eyes. In folklore an oily man who slips out of every grip. In this game (our own invention) they cling and crawl over the side walls like spiders, come down in front of you, and slide fast over the boards to grab you. Power 2 in the beam drives one back; caught like every ghost.
 
-**Before v32, one pontianak:** she woke 10 to 20 seconds after you enter. She crawls on the ceiling, flies, strikes from the chandelier with a long tongue (our invention, not in folklore), and lunges at you if she is strong. Keep the light on her to weaken her (the lamp at power 1 or 2 weakens her slowly, the bright light at power 3 weakens her faster and also drives her back from the tongue or lunge). Once she is fully weak, the glass of the light glows; press `Q` to capture her in a bottle and win. If your sanity reaches 0 or she catches you, the game ends with "Try the hall again". Her cry (and laugh) are quiet when she is near and loud when she is far, so you hear in the darkness where she is.
+**The pontianak.** Level 1 has the ceiling one and the chandelier one; level 2 and 3 add the floor one. The one on the ceiling crawls upside down in fast jerks and drops to hang in front of your face. The one on the chandelier crouches on top of it (it swings harder under her), watches with red eyes, drops head first and strikes with a long tongue; from her second strike she lunges. The one on the floor crawls twisted over the boards, hides under the sheeted sofa, piano and armchair (only her eyes show) and pounces out of the dark. Close up, her mouth gapes with sharp fangs and opens and shuts; her arms move from the shoulder, elbow and wrist and rake with long sharp nails. Watch for: silence before an attack, a cry from one side while she comes from the other, the light dying and coming back with her in front of you, and one vanishing in your beam and appearing behind you.
+
+**History (v30, before the pack):** she woke 10 to 20 seconds after you enter. She crawls on the ceiling, flies, strikes from the chandelier with a long tongue (our invention, not in folklore), and lunges at you if she is strong. Keep the light on her to weaken her (the lamp at power 1 or 2 weakens her slowly, the bright light at power 3 weakens her faster and also drives her back from the tongue or lunge). Once she is fully weak, the glass of the light glows; press `Q` to capture her in a bottle and win. If your sanity reaches 0 or she catches you, the game ends with "Try the hall again". Her cry (and laugh) are quiet when she is near and loud when she is far, so you hear in the darkness where she is.
 ## 5. Address switches and testing aids
 | Switch | Effect |
 |---|---|

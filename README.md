@@ -1,19 +1,21 @@
 # Qubro Ghost Hunter
+**Live game:** https://lordarris2025.github.io/QubroGhostHunter/ · **Demo video:** ADD_YOUTUBE_URL_HERE · **For judges:** [JUDGES.md](JUDGES.md) (a two-minute summary by judging criterion at the top)
 
-**Live game:** https://lordarris2025.github.io/QubroGhostHunter/ · **Demo video:** ADD_YOUTUBE_URL_HERE · **For judges:** [JUDGES.md](JUDGES.md)
+Built for **Kiroween 2026** (category: Costume Contest) with Kiro, Three.js, Vite, TypeScript and the Web Audio API. Static site, no backend, no data collected.
 
-A first-person haunted manor in the browser (phase 1, the outside, is playable), built for **Kiroween 2026** (category: Costume Contest).
-The main feature is the design: fog, light, synthesized sound, and a cold phone-style HUD set against
-warm handwritten notes.
+## What it is (v40)
+A short first-person horror game in the browser, built on Malaysian folklore. You walk from a kampung graveyard lane into a ruined colonial manor and catch its ghosts (pontianak, toyol, orang minyak) with a flashlight and an electric rope.
 
-Built with Kiro, Three.js, Vite, TypeScript and the Web Audio API. Static site, no backend, no data collected.
+**Who it is for.** For players who want a scare of a few minutes with no install or login, and for players who have never met these ghosts outside Southeast Asia. It is entertainment with a cultural side, not a productivity tool.
 
-**Judges:** a two-minute summary by judging criterion (impact, implementation, design, innovation, a demo walkthrough) is at the top of [JUDGES.md](JUDGES.md#two-minute-summary-by-judging-criterion-v39).
+**How you play.** Light is your only tool: `F` switches the flashlight on, `1 2 3` set its power. A ghost in the beam grows weak; then `Q` throws the electric rope, and holding the beam on it pulls it into a bottle (100 points), or power 3 held on it turns it to dust (50 points). Choose a level after the front door: level 1 is two pontianak, then two toyol; level 2 adds a third pontianak and two orang minyak; level 3 is faster. The next ghosts come early: the toyol once two pontianak are caught, the orang minyak once one toyol is caught. Only one ghost attacks at a time. Sweets (`G`) lure a toyol. You lose when your life or your sanity reaches 0. `Esc` opens Resume, Restart and Quit to title.
 
-## Status (2026-11-26, version v39)
-**Phase 1 is built: the walk outside the manor.** Phase 2a is built: the dark hall. **Phase 2b is built: the pontianak attacks.** You start in a graveyard lane under a full moon, walk between iron fences and leaning gravestones, through the iron gate (red eyes watch from the bushes), up to the shut front door of a ruined manor (broken windows, a sagging roof, no light inside), and push it open. Inside, you enter the dark hall with sheeted and broken furniture, creepy portraits, a swinging chandelier and 44 spiders with red eyes. Then three pontianak hunt the hall at once (v32), each with her own role: one crawls upside down over the ceiling in jerks and drops to hang in front of your face, one crouches on the swinging chandelier and drops head first with a long tongue (our invention), one crawls twisted over the floor out from under the sheeted furniture and pounces. Only one attacks at a time. Up close her mouth gapes with sharp fangs, opening and shutting, and her jointed arms reach and rake with long sharp nails. Keep your flashlight on one to weaken her, press `Q` to throw the electric rope (like a lasso) round her, and keep the beam on her until she is pulled into a bottle; lose the beam and she tears free. (v32). v34: for now two pontianak hunt the hall (one on the ceiling, one on the chandelier; the floor one is switched off and comes back with the levels). When both are caught, two toyol come out from behind the sheeted furniture: small, fast, green and bald with yellow eyes and jagged teeth (the look the owner approved), they run and leap over the floor and the furniture and play tricks from behind, never force (in folklore the toyol steals; the tricks are our invention): they steal battery, flick the flashlight off for a moment, tug at your legs, giggle at your back. The light always comes back. Sweets (`G`) lure one to stop and eat, and while it eats the light weakens it fast. Every ghost is caught the same way: weaken it with the light, then the electric rope (`Q`) pulls it into a bottle (100 points), or power 3 held on it turns it to fine glowing dust (50 points). Catch every ghost to win. The game ends there. Fog drifts across the lane in the wind. You hold a flashlight in your right hand (`F`) and a ghost tracker in your left (3D hands with real fingers, v23); a ray pointer from the flashlight (`R`) reaches the help button that floats at your right (`H` also opens help). Everything you hear is synthesized in the browser (wind, insects, an owl, a far dog that stops at once, a faint cry, the gate, a small giggle, running feet, then silence, the chandelier chain, spiders scuttling, footsteps upstairs); every important sound has a caption. The pontianak's cry is inverted (folklore): quiet when near, loud when far. Before an attack the room goes silent; a cry may come from one side while she comes from the other; the light may die and come back with her right in front of you. `Esc` opens a pause menu with Resume, Restart and Quit to title (v37). The game is won by catching every ghost. v36: a level menu comes after the front door. Level 1 is two pontianak, then two toyol. Level 2 brings back the floor pontianak and adds two orang minyak (in folklore an oily man who slips out of every grip; our invention: it crawls over the walls like a spider and slides over the boards to grab you). Level 3 is level 2, faster, with sanity draining faster. The next ghosts come early: the toyol after any two pontianak, the orang minyak after one toyol. You now have life (a bar on the phone HUD) apart from sanity: strikes take part of it, never all at once, with a soft red edge and "[you are hurt]"; it comes back slowly in the light. You lose when life or sanity reaches 0. The art that guided the build (ghosts, prologue backdrops, props, gadget icons, hands and the pontianak) is in `public/art/`, generated by code in
-[`tools/art/`](tools/art/) (`bash tools/art/build.sh`). There are 198 tests (pure logic, plus the art-anchor maths). Proof of how Kiro was used (hooks, steering, MCP, anchors) is in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md#evidence-at-a-glance). The interior game of v19 to v21 is kept in the repository but is not loaded.
-Plan: [tasks.md](.kiro/specs/qubro-ghost-hunter/tasks.md).
+**Why the haunting helps.** The spooky cues are also the feedback: the room goes silent 2.2 s before every attack; the pontianak's cry is inverted as in folklore (faint means near); glowing eyes show a ghost before its body; the tracker in your left hand rises when one is close; every sound that matters has a caption that names its side; a strike shows a soft red edge, "[you are hurt]" and the life bar's number.
+
+**What it is made of.** Every sound is synthesized in the browser (no audio files). All 58 art files in `public/art/` are SVG drawn by our own seeded Python generators in [`tools/art/`](tools/art/) (`bash tools/art/build.sh` rebuilds them byte for byte); the ghosts are cut into jointed layers placed by the anchors in `public/art/manifest.json` and animated by `src/render/`. The game rules are pure TypeScript in `src/game/` with 198 tests, including property-based tests. How Kiro was used, with proof: [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md#evidence-at-a-glance).
+
+**Not in the game (yet):** penanggal, jiangshi and hantu air have finished art in `public/art/` but no gameplay; the phone Field Guide, the iron nail and the score rank are planned. Plan: [tasks.md](.kiro/specs/qubro-ghost-hunter/tasks.md). Version history: [CHANGELOG.md](CHANGELOG.md).
+
 ## Run
 
 ```sh
@@ -24,7 +26,7 @@ npm install
 ```
 
 The browser opens by itself. The address is http://localhost:5173/QubroGhostHunter/ (the base path is required). Click Start, walk with
-`W A S D`, look with the mouse, `F` flashlight, `R` ray pointer, `H` help, `E` push the door, `M` sound, `Esc` pause. Headphones help.
+`W A S D`, look with the mouse, `F` flashlight, `1 2 3` power, `Q` rope, `G` sweets, `E` push the door or read, `R` ray pointer, `H` help, `M` sound, `L` low-flash, `P` performance panel, `Esc` pause menu. Headphones help.
 
 Other commands: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run check:submission`.
 
@@ -32,7 +34,7 @@ Other commands: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`
 
 | Document | What it covers |
 |---|---|
-| [JUDGES.md](JUDGES.md) | One page for judges: links, criteria, honest status |
+| [JUDGES.md](JUDGES.md) | For judges: a two-minute summary by criterion, the demo walkthrough, numbers, honest limits |
 | [COMPLIANCE.md](COMPLIANCE.md) | Kiroween 2026 rule to evidence table and pre-submit checklist |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, manor, game rules, rendering, art pipeline, build and deploy |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | How to run and play |
@@ -53,5 +55,3 @@ Enable Pages once: repository Settings, Pages, Source: GitHub Actions. Keep the 
 ## License
 
 [MIT](LICENSE) (OSI-approved). Libraries and their licenses are in [CREDITS.md](CREDITS.md).
-- v26: after the front door you enter the dark hall (phase 2, no ghost yet). `E` or a ray click reads the old notebook. Code: `src/game/hall.ts`, `src/render/hall*.ts`.
-- v27: flashlight power with `1`, `2`, `3` (3 is brightest and widest); `P` shows a floating panel with FPS, CPU (the game's main-thread share) and GPU (drawing time, where the browser allows it).

@@ -12,7 +12,7 @@
 ## Two-minute summary by judging criterion (v39)
 Every claim below points to a file in this repository. Nothing here is planned work.
 
-**What it is.** A first-person horror game in the browser. You walk from a kampung graveyard lane into a ruined
+**What it is.** A short first-person horror game in the browser, built on Malaysian folklore. You walk from a kampung graveyard lane into a ruined
 colonial manor and catch Malaysian folklore ghosts (pontianak, toyol, orang minyak) with a flashlight and an
 electric rope. A run takes a few minutes and needs only a keyboard and a mouse.
 
@@ -88,6 +88,7 @@ electric rope. A run takes a few minutes and needs only a keyboard and a mouse.
   - the toyol's love of sweets is a lure mechanic (`G`);
   - the orang minyak's slipperiness is a wall-and-floor crawler that slides at you.
 - One way to catch every ghost (weaken it with light, then bottle it or turn it to dust), so it is easy to learn.
+- The wider cast is drawn too: penanggal, jiangshi and hantu air have finished art in `public/art/` (generated, with eye layers) but **no gameplay yet**; they are the next ghosts in the plan.
 - Several ghosts at once with a fairness rule proven by property tests: only one attacks at a time.
 - Art generated as code with joint anchors, so the approved still picture and the animated figure are the same files.
 
@@ -152,47 +153,9 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 2. Click the game. Move with `W A S D`, look with the mouse, `Esc` releases the mouse.
 3. Read [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for what is playable now.
 
-## Judging criteria and where to look
-
-| Criterion | Where the evidence is |
-|---|---|
-| Potential Impact | A short, replayable horror game built on Malaysian folklore. Planned goal (v11 spec): catch the toyol to get your iron nail back, then calm the pontianak in the attic and seal her in a bottle. The current build still has a placeholder goal (enter the attic holding the nail), reachable by picking up the nail (kitchen) and the attic key (bathroom) with `E`. See [docs/USER_GUIDE.md](docs/USER_GUIDE.md) |
-| Technological Implementation (use of Kiro) | Steering docs in `.kiro/steering/`, an EARS spec in `.kiro/specs/qubro-ghost-hunter/`, property-based tests with fast-check, a requirement-to-test table in `docs/TRACEABILITY.md`, four hooks in `.kiro/hooks/` (one of them a steering guard with its own test script, checked against the Kiro IDE log), a custom `docs-keeper` agent in `.kiro/agents/`, a per-task log in `docs/kiro-log.md`, the Kiro CLI run headless as an independent reproducibility check, the Chrome DevTools MCP driving a real browser to measure frame rate (`docs/evidence/`), all art generated as seeded code by the agent and checked by the agent reading its own renders (`tools/art/`), and lint rules that enforce the "pure logic" architecture. Details and gaps: [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) |
-| Design | Style rules in [style-and-atmosphere.md](.kiro/steering/style-and-atmosphere.md). Built so far: fog, a manor with rooms of different heights and surfaces, details such as faceless portraits and a slipped chandelier. Lighting is built: a phone-light cone with a battery, flickering candles in some rooms and cool moonlight (the only blue). Not built yet: prologue, ghosts, echoing sound, HUD and notes (tasks 10 to 19) |
-| Innovation / Idea | Phone HUD versus handwritten notes as the central contrast, and sanity driven by darkness and ghost distance. Planned: folklore rules as mechanics (sweets for the toyol, thorns for the penanggal) and the pontianak's inverted cry (quiet means near) |
-| Presentation | Demo video (pending), this page, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-
-## What is built and tested today
-
-- Manor graph with locked doors, items and a solvability check.
-- Sanity model, ghost AI (wander, stalk, hunt) and win/lose rules, all deterministic from a seed.
-- Floor plan and collision as pure logic: the player stays on walkable floor and changes room only
-  through an open doorway (checked by a property test over random walks).
-- 61 automated tests, including property-based tests (fast-check) for invariants such as
-  "sanity stays between 0 and 100" and "a finished run never changes".
-- 35 original SVG art files in `public/art/` with a manifest of anchor points (rev6), rebuilt byte for byte by
-  `bash tools/art/build.sh`. The pontianak and her layers (eyes, open mouth, jointed arms, hands) are in the game, placed by the manifest's anchors.
-- Three.js renderer with exponential fog, pointer-lock mouse look, WASD, and the procedural manor.
-  Crossing a doorway updates the game state.
-
-## Numbers we measured
-
-- `npm test`: 110 tests in 12 files, all passing (re-run 2026-11-23, v24).
-- Steering-guard hook: 5 of 5 simulated cases pass (`bash tools/hooks/test-protect-steering.sh`, 2026-11-22). **Live test in a new session (v15) failed: a shell command and a file edit naming `.kiro/steering/` were not blocked, and the Kiro IDE log shows no hook running.** The hook is not a working guard at present. v20 rebuilt it (documented matcher tags, a log line per call as proof) and it is not tested live yet.
-- Frame rate (2026-11-22, v10): 60 fps, the display's cap, in the foyer, library, ballroom and cellar on a
-  MacBook Air M1 in Chrome (1280 × 573 at pixel ratio 2, dev server). 300 frames in 5 s per room,
-  p95 frame time at most 17.6 ms, worst frame 17.8 ms. Measured by the Kiro CLI through the Chrome
-  DevTools MCP; raw results in [docs/evidence/kiro-cli-mcp-fps.txt](docs/evidence/kiro-cli-mcp-fps.txt).
-  Not yet measured: the production build, other machines, and the game once ghosts and sound are in.
-
-## Honest limits
-
-- Walking changes the room in the game state, but time does not run yet: sanity and the ghost are
-  not ticked until task 8, and items cannot be picked up until tasks 8 and 9.
-- Light levels were set from calculation and one headless screenshot, and the first version was far too
-  dark on the owner's screen, so expect further tuning. The look has not been judged on a real display by the
-  agent that built it; the owner should look at it (`./run.sh`, then open the address).
-- No sound, HUD or notes yet.
-- Browser support is tested only in the development browser so far.
-- All game content is original. No third-party art or audio is used.
-- v26: after the front door you enter the dark hall (phase 2, no ghost yet). `E` or a ray click reads the old notebook. Code: `src/game/hall.ts`, `src/render/hall*.ts`.
+## Numbers we measured (current build, v40)
+- `npm test`: 198 tests in 16 files, all passing (re-run 2026-11-26 for v40). The game-rule tests are in `src/game/*.test.ts`; the art-anchor tests run against the real `public/art/manifest.json`.
+- `npm run check:submission` (`tools/submission-check.mjs`): 25 pass, 3 warn, 0 fail on v40. The three warnings are the placeholders for the demo video and the optional posts.
+- Art: 58 SVG files in `public/art/`, all made by `tools/art/*.py`; `bash tools/art/build.sh` rebuilds them byte for byte (checked again in v36).
+- Frame rate, production build, outside on the lane (v22, Kiro CLI through the Chrome DevTools MCP, MacBook Air M1): 58.7, 60.0, 53.9 and 59.9 fps at four places, p95 17.3 to 17.7 ms ([evidence](docs/evidence/kiro-cli-mcp-fps-phase1.txt)). **Not measured:** the hall with ghosts.
+- Browsers: checked in Chrome only (desktop, keyboard and mouse).

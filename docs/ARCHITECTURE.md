@@ -1,6 +1,6 @@
 # Architecture
 
-Status: matches the code as of v32 (2026-11-25) for the modules in the table; later sections describe the v24 interior game. Parts that are not built are marked **Planned**.
+Status: the module table in section 0 matches the code as of v40 (2026-11-26); sections 1 to 8 describe the v24 interior game, which is kept in the repository but not loaded (`src/main-interior.ts`). Parts that are not built are marked **Planned**.
 
 **Note (v11):** the spec was rewritten for the approved new design (see
 [design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built
@@ -29,7 +29,7 @@ tested but not loaded; its entry is `src/main-interior.ts`.
 | `src/render/controls.ts`, `scene.ts` | Pointer-lock look and WASD (speed option), renderer; reused from the interior game |
 | `src/audio/engine.ts`, `captions.ts` | Web Audio: gesture start, master volume and mute, limiter, wind, tone, insects, the cues (pontianak cry, laugh, tongue sounds, lunge, electric crackle; v32: drop, pounce, chandelier weight, rope, struggle, escape, flashlight dying, a breath behind you, and `silence()` before an attack), reverb; the caption for each cue, inverted cry captions |
 | `src/render/hands.ts` | 3D hands in camera space (v23): right hand with the flashlight (spot light from the lens, three power levels v27), left hand with the tracker (live canvas screen); drawn on layer 1 in a second pass |
-| `src/ui/phase1.ts`, `help.ts`, `prompt.ts` | Title on the manor backdrop, pause and end card; help panel; prompt and caption line |
+| `src/ui/phase1.ts`, `help.ts`, `prompt.ts` | Title on the manor backdrop; the pause menu (v37: Resume, Restart, Quit to title); the phase 1 end card; help panel; prompt and caption line |
 | `src/main.ts` | Frame loop: controls, `stepOutside`, `stepHall`, `stepPontianak`, beats to sound, captions, effects, the end of the walk and the hall game state |
 Limits: only a stereo pan places sounds (no true 3D panner, no muffling, R19.5 and R19.6 are not met); no battery or sanity in phase 1; the gravestone and tree shapes are simple; pontianak sounds and motion checked by the agent through screenshots and logic tests only.
 ## 1. Overview

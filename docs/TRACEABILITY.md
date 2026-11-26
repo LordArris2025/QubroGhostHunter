@@ -1,7 +1,7 @@
 # Traceability: requirement to code and tests
 
 Each requirement in `.kiro/specs/qubro-ghost-hunter/requirements.md` is mapped to the module that
-implements it and to how it is checked. Status as of v36 (2026-11-26; v36 moved R14 forward: the orang minyak in the hall, plus levels and life; v34 moved R7, R10 and R16 forward in the hall: the toyol, bottle or dust, the score. v32 moved R9 forward: several pontianak, the rope. Earlier: v24, 2026-11-22; requirements not changed in v17 to v22, a phase note was added in v22). v21 (task 9) moved R3.3, R4.2, R4.6, R17.3, R17.6 and R21.5 forward. v19 (task 8) moved R1.1, R1.4 to R1.7, R5 and R6.1 forward. v16 (task 7) moved R3.1, R3.5, R4.1 and R6.1 to R6.4 forward. Update it with every task.
+implements it and to how it is checked. Status as of v40 (2026-11-26; v40 corrected R20 (partly built, not planned); v36 moved R14 forward: the orang minyak in the hall, plus levels and life; v34 moved R7, R10 and R16 forward in the hall: the toyol, bottle or dust, the score. v32 moved R9 forward: several pontianak, the rope. Earlier: v24, 2026-11-22; requirements not changed in v17 to v22, a phase note was added in v22). v21 (task 9) moved R3.3, R4.2, R4.6, R17.3, R17.6 and R21.5 forward. v19 (task 8) moved R1.1, R1.4 to R1.7, R5 and R6.1 forward. v16 (task 7) moved R3.1, R3.5, R4.1 and R6.1 to R6.4 forward. Update it with every task.
 
 v11 rewrote the requirements for the approved new design (R1 to R23; the old R1 to R10 are
 replaced). Code built before the redesign is mapped to the new numbers where it still applies.
@@ -49,7 +49,7 @@ How it is checked: **Test** = automated test (Vitest, property-based tests use f
 | R18.3 to R18.6 Ghost sprites from `public/art/`, red eyes, bathroom, gothic props | `render/sprites.ts`, `render/manor.ts` | | Planned (tasks 10b, 17, 28). The art itself is done (v8) |
 | R18.7 Reduced motion and low flash | `render/lights.ts` (flicker reduced) | Eye | Partly: low-flash switch planned (task 20) |
 | R19 Audio | `src/audio/engine.ts`, `captions.ts` | No unit test (Web Audio); headless run without console errors | Partly (v22–v30): R19.1 to R19.3 and R19.8 done; R19.4 two reverbs (open foyer, hall); R19.5 stereo pan only; R19.6, R19.7 not met yet. v30 adds pontianak cry (inverted, quiet near, loud far), laugh, tongue hiss, lunge shriek, electric crackle, capture. Not heard by the agent |
-| R20 Settings and accessibility | `src/ui/menus.ts` | | Planned (task 20) |
+| R20 Settings and accessibility | Reduced motion from `prefers-reduced-motion` (`src/main.ts`, `render/*`), low-flash `L`, mute `M`, the pause menu (`src/ui/phase1.ts`, v37), the slow hurt edge (`src/ui/life.ts`). Volume and quality settings: not built | Eye (headless screenshots, MCP clicks in `docs/evidence/v37/`) | Partly built (v37); a settings menu is planned |
 | R21 Respect rules | Steering `product.md`; design section 10; art in `tools/art/` | Eye: the art was reviewed by the owner (v8); a defect that read as a cross was removed | Art: done. Notes (v21): done, with a test for "in folklore", labelled inventions and banned words. Other game text and video: planned (tasks 28, 30) |
 | R22.1 Static build under `/QubroGhostHunter/` | `vite.config.ts`, `.github/workflows/deploy.yml` | Build in CI | Done. Live site waits for the repo to be public and Pages enabled |
 | R22.2 README, CREDITS, LICENSE | Root files | Script: `check:submission` | Done |
