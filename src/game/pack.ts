@@ -112,17 +112,18 @@ export interface RoleSpec {
 /** v36: life lost when the chandelier one's lunge reaches you (it used to end the run). */
 export const LUNGE_DAMAGE = 35;
 /**
- * v44 (owner: "let me look round the house for 10 to 12 seconds, then she appears"): no ghost wakes in
- * the first FIRST_WAKE_MIN seconds of the hall, at any level. The ceiling one, the first, wakes 10 to 12 s
- * in. For the ghosts that hunt from the start, a level's `wake` factor shortens only the part of the
- * window after FIRST_WAKE_MIN, so level 3 still wakes them sooner, but never inside those seconds.
+ * v45 (owner: "10 to 12 s is still too soon; delay them about 30 s, so I can show the frightening house";
+ * v44 had 10 s): no ghost wakes in the first FIRST_WAKE_MIN seconds of the hall, at any level. The ceiling
+ * one, the first, wakes 30 to 32 s in. For the ghosts that hunt from the start, a level's `wake` factor
+ * shortens only the part of the window after FIRST_WAKE_MIN, so level 3 still wakes them sooner, but
+ * never inside those seconds.
  */
-export const FIRST_WAKE_MIN = 10;
+export const FIRST_WAKE_MIN = 30;
 export const PACK: readonly RoleSpec[] = [
-  { role: 'ceiling', kind: 'pontianak', inPlay: true, level: 1, afterKind: null, afterCount: 0, wakeMin: 10, wakeMax: 12, speed: 2.4, attackSpeed: 0, windup: 1.8, reach: 1.7, damage: 14, repelPower: 2, lungeDamage: 0, frailty: 1, fear: 1 },
-  { role: 'chandelier', kind: 'pontianak', inPlay: true, level: 1, afterKind: null, afterCount: 0, wakeMin: 14, wakeMax: 20, speed: 3.2, attackSpeed: 4.2, windup: 1.6, reach: 4.2, damage: 18, repelPower: 3, lungeDamage: LUNGE_DAMAGE, frailty: 1, fear: 1 },
+  { role: 'ceiling', kind: 'pontianak', inPlay: true, level: 1, afterKind: null, afterCount: 0, wakeMin: 30, wakeMax: 32, speed: 2.4, attackSpeed: 0, windup: 1.8, reach: 1.7, damage: 14, repelPower: 2, lungeDamage: 0, frailty: 1, fear: 1 },
+  { role: 'chandelier', kind: 'pontianak', inPlay: true, level: 1, afterKind: null, afterCount: 0, wakeMin: 34, wakeMax: 40, speed: 3.2, attackSpeed: 4.2, windup: 1.6, reach: 4.2, damage: 18, repelPower: 3, lungeDamage: LUNGE_DAMAGE, frailty: 1, fear: 1 },
   // v36: back from level 2 (owner).
-  { role: 'floor', kind: 'pontianak', inPlay: true, level: 2, afterKind: null, afterCount: 0, wakeMin: 18, wakeMax: 28, speed: 1.5, attackSpeed: 5, windup: 1.2, reach: 1.1, damage: 16, repelPower: 2, lungeDamage: 0, frailty: 1, fear: 1 },
+  { role: 'floor', kind: 'pontianak', inPlay: true, level: 2, afterKind: null, afterCount: 0, wakeMin: 38, wakeMax: 48, speed: 1.5, attackSpeed: 5, windup: 1.2, reach: 1.1, damage: 16, repelPower: 2, lungeDamage: 0, frailty: 1, fear: 1 },
   { role: 'toyolA', kind: 'toyol', inPlay: true, level: 1, afterKind: 'pontianak', afterCount: 2, wakeMin: 1.5, wakeMax: 3, speed: 3.4, attackSpeed: 0, windup: 0.8, reach: 1.6, damage: 8, repelPower: 2, lungeDamage: 0, frailty: 1.8, fear: 0.5 },
   { role: 'toyolB', kind: 'toyol', inPlay: true, level: 1, afterKind: 'pontianak', afterCount: 2, wakeMin: 4, wakeMax: 6.5, speed: 3.0, attackSpeed: 0, windup: 0.8, reach: 1.6, damage: 8, repelPower: 2, lungeDamage: 0, frailty: 1.8, fear: 0.5 },
   // v36: the orang minyak, from level 2, after one toyol (owner). fear 0.5: a level 3 no-soft-lock property found it drained all sanity at 0.8.

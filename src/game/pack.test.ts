@@ -106,7 +106,7 @@ describe('the table of roles', () => {
   });
   it('after waking: the ceiling one is on the ceiling, the chandelier one perches, the floor one is low', () => {
     const lit: Role[] = [];
-    const r = run(createPack(3, V32), 32, () => ({ ...DARK, power: 1, lit }));
+    const r = run(createPack(3, V32), 52, () => ({ ...DARK, power: 1, lit })); // v45: the windows start 20 s later
     const s = r.s;
     expect(has(r.events, 'wake', 'ceiling') && has(r.events, 'wake', 'chandelier') && has(r.events, 'wake', 'floor')).toBe(true);
     const c = memberOf(s, 'ceiling');
@@ -256,7 +256,7 @@ describe('the electric rope', () => {
 
 describe('scenes of fear', () => {
   it('the light dies, and when it comes back she is right in front', () => {
-    const s0 = run(createPack(8), 30, () => ({ ...DARK, power: 1 })).s;
+    const s0 = run(createPack(8), 50, () => ({ ...DARK, power: 1 })).s; // v45: the windows start 20 s later
     const ready = s0.members.find((m) => m.phase === 'roam' || m.phase === 'perch' || m.phase === 'hide');
     if (!ready) throw new Error('none ready');
     const s: PackState = { ...s0, attacker: null, pending: ready.role, scene: 'flicker', nextAttackAt: s0.time + 0.01, members: s0.members.map((m) => (m.role === ready.role ? m : { ...m, phase: 'retreat' as const, phaseTime: 0 })) };
@@ -668,8 +668,9 @@ describe('v36: levels 1 to 3', () => {
       }),
       { numRuns: 30 },
     );
-    const dark2 = sanityRate(run(createPack(1, undefined, 2), 30, () => DARK).s, { player: { x: 6, z: -1 }, power: 0 });
-    const dark3 = sanityRate(run(createPack(1, undefined, 3), 30, () => DARK).s, { player: { x: 6, z: -1 }, power: 0 });
+    // v45: 50 s, not 30, because the wake windows start 20 s later.
+    const dark2 = sanityRate(run(createPack(1, undefined, 2), 50, () => DARK).s, { player: { x: 6, z: -1 }, power: 0 });
+    const dark3 = sanityRate(run(createPack(1, undefined, 3), 50, () => DARK).s, { player: { x: 6, z: -1 }, power: 0 });
     expect(dark3).toBeLessThan(dark2);
     expect(LEVELS.map((l) => l.level)).toEqual([1, 2, 3]);
   });
@@ -852,15 +853,15 @@ describe('v36: life', () => {
 });
 
 // ---------------------------------------------------------------------------------------- v44
-describe('v44: time to look round the hall before the first ghost', () => {
-  it(`no ghost wakes in the first ${FIRST_WAKE_MIN} s and the first wakes by 12 s, at every level, for any seed`, () => {
+describe('v44, v45: time to look round the hall before the first ghost', () => {
+  it(`no ghost wakes in the first ${FIRST_WAKE_MIN} s and the first wakes within 2 s after that, at every level, for any seed`, () => {
     for (const p of PACK) if (p.afterKind === null) expect(p.wakeMin).toBeGreaterThanOrEqual(FIRST_WAKE_MIN);
     fc.assert(
       fc.property(fc.integer(), fc.constantFrom(...LEVEL_IDS), (seed, level) => {
         const s = createPack(seed, undefined, level);
         const first = Math.min(...s.members.map((m) => m.wakeAt));
         expect(first).toBeGreaterThanOrEqual(FIRST_WAKE_MIN);
-        expect(first).toBeLessThanOrEqual(12);
+        expect(first).toBeLessThanOrEqual(FIRST_WAKE_MIN + 2);
         // Before then nothing moves, nothing goes quiet for an attack and nothing strikes.
         const r = run(s, FIRST_WAKE_MIN - 0.1, () => DARK);
         expect(r.s.members.every((m) => m.phase === 'asleep')).toBe(true);

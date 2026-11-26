@@ -41,7 +41,7 @@ const DEFAULT_VOLUME = 0.8;
 /** v44: how long the far dog's howl lasts, so the walk can let it finish before the dog stops. */
 export const DOG_HOWL_SECONDS = 4.4;
 /** v44: the bark and the howl at about the owl's loudness (the old bark was a faint blip). */
-const BARK_PEAK = 0.22;
+const BARK_PEAK = 0.12;
 const HOWL_PEAK = 0.12;
 /** The levels the wind and insect beds return to after a silence (v32). */
 let bedWind = 1;
@@ -136,64 +136,65 @@ export function createAudioEngine(): AudioEngine {
   }
 
   /**
-   * v44 (owner: "the caption says a dog barks, but no bark can be heard"): a kampung dog barking across
-   * the fields. A short rough "wuf": the pitch jumps up and falls, two vowel-like bands give it a throat,
-   * a puff of breath noise gives it bite, and distance dulls the top. The old bark (a low sweep filtered
-   * away from its own pitch) was a faint blip about a quarter as loud as the owl.
+   * v45 (owner: "a dog goes woof woof ... woof"): a deep, rough "woof" from a big kampung dog. A low voice
+   * jumps up and drops in pitch while a resonant filter opens and shuts like a mouth (w-oo-f), a little
+   * rasp of breath goes through the same mouth, and a short breathy "f" closes it. Distance dulls the top.
+   * (v44's bark was pitched about twice as high and sounded like a yap; v43's was too faint to hear.)
    */
   function bark(t0: number, pitch: number): void {
     const c = ctx as AudioContext;
-    const len = 0.22;
+    const len = 0.24;
     const o = c.createOscillator();
     o.type = 'sawtooth';
-    o.frequency.setValueAtTime(pitch * 0.75, t0);
-    o.frequency.linearRampToValueAtTime(pitch * 1.12, t0 + 0.035);
-    o.frequency.exponentialRampToValueAtTime(pitch * 0.6, t0 + len);
-    const throat = c.createBiquadFilter();
-    throat.type = 'bandpass';
-    throat.frequency.value = 650;
-    throat.Q.value = 1.6;
+    o.frequency.setValueAtTime(pitch * 0.85, t0);
+    o.frequency.linearRampToValueAtTime(pitch * 1.15, t0 + 0.04);
+    o.frequency.exponentialRampToValueAtTime(pitch * 0.7, t0 + len);
+    const rasp = noiseSource();
+    const raspGain = c.createGain();
+    raspGain.gain.value = 0.15;
     const mouth = c.createBiquadFilter();
-    mouth.type = 'bandpass';
-    mouth.frequency.value = 1350;
-    mouth.Q.value = 2.5;
-    const mouthGain = c.createGain();
-    mouthGain.gain.value = 0.7;
-    const breath = noiseSource();
-    const breathBand = c.createBiquadFilter();
-    breathBand.type = 'bandpass';
-    breathBand.frequency.value = 1000;
-    breathBand.Q.value = 0.8;
-    const breathGain = c.createGain();
-    breathGain.gain.value = 0.25;
+    mouth.type = 'lowpass';
+    mouth.Q.value = 4;
+    mouth.frequency.setValueAtTime(320, t0);
+    mouth.frequency.linearRampToValueAtTime(950, t0 + 0.04);
+    mouth.frequency.exponentialRampToValueAtTime(380, t0 + len);
     const far = c.createBiquadFilter();
     far.type = 'lowpass';
-    far.frequency.value = 2300;
-    const g = envelope(t0, 0.008, 0.06, 0.15, BARK_PEAK);
-    o.connect(throat);
+    far.frequency.value = 2000;
+    const g = envelope(t0, 0.01, 0.07, 0.16, BARK_PEAK);
     o.connect(mouth);
-    mouth.connect(mouthGain);
-    throat.connect(far);
-    mouthGain.connect(far);
-    breath.connect(breathBand);
-    breathBand.connect(breathGain);
-    breathGain.connect(far);
+    rasp.connect(raspGain);
+    raspGain.connect(mouth);
+    mouth.connect(far);
     far.connect(g);
     out(g, -0.7, 0.6, dogBus);
+    // The breathy "f" as the mouth shuts.
+    const f = noiseSource();
+    const fBand = c.createBiquadFilter();
+    fBand.type = 'bandpass';
+    fBand.frequency.value = 1700;
+    fBand.Q.value = 1.2;
+    const fg = envelope(t0 + len - 0.08, 0.01, 0.02, 0.07, BARK_PEAK * 0.15);
+    f.connect(fBand);
+    fBand.connect(fg);
+    out(fg, -0.7, 0.3, dogBus);
     o.start(t0);
     o.stop(t0 + len + 0.05);
-    breath.start(t0, rng.next() * 2);
-    breath.stop(t0 + len + 0.05);
+    rasp.start(t0, rng.next() * 2);
+    rasp.stop(t0 + len + 0.05);
+    f.start(t0 + len - 0.08, rng.next() * 2);
+    f.stop(t0 + len + 0.05);
   }
 
-  /** Two to four barks, then again every 3 to 5 s, until the dog howls or stops. */
+  /** "Woof woof ... woof" (owner, v45), then again every 3.5 to 5.5 s, until the dog howls or stops. */
   function barkGroup(): void {
     if (!ctx || dogStopped) return;
     const t = now() + 0.05;
-    const n = 2 + Math.floor(rng.next() * 3);
-    const pitch = 380 + rng.next() * 90;
-    for (let i = 0; i < n; i++) bark(t + i * (0.32 + rng.next() * 0.14), pitch * (0.95 + rng.next() * 0.1));
-    dogTimer = window.setTimeout(barkGroup, 3000 + rng.next() * 2200);
+    const pitch = 200 + rng.next() * 40;
+    bark(t, pitch);
+    bark(t + 0.34 + rng.next() * 0.06, pitch * 0.97);
+    bark(t + 1.25 + rng.next() * 0.25, pitch * 0.92);
+    dogTimer = window.setTimeout(barkGroup, 3500 + rng.next() * 2000);
   }
 
   /**

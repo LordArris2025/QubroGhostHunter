@@ -487,3 +487,10 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Checked:** typecheck, lint, 202 tests, build, `check:submission`. **Not verified:** the bark and the howl by ear (the agent cannot listen), and a full run with a real mouse.
 - **Hooks:** protect-steering ran on every call. test-game-logic-on-save: `src/game/pack.ts` and `pack.test.ts` were edited, but whether it started a run was not checked. post-task-checks and post-task-docs were not triggered.
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push. The zip was made before the owner listened, because he asked for speed; a change after listening becomes v45.
+## v45: 30 s to look round the hall; the dog goes "woof woof ... woof"
+- **Asked:** after listening to v44, the owner found that 10 to 12 s is still too soon for the ghosts ("delay about 30 s, I have no time to show the frightening house"), and that the bark does not sound like "woof woof ... woof". He asked for speed.
+- **Files:** `src/game/pack.ts` (`FIRST_WAKE_MIN` 30, the ceiling, chandelier and floor windows), `pack.test.ts` (the property test's numbers; three scene tests run 20 s longer), `src/audio/engine.ts` (the new bark and its rhythm), `src/main.ts` (a comment); CHANGELOG, README, JUDGES, COMPLIANCE, `docs/` (DEVPOST_SUBMISSION, USER_GUIDE, ARCHITECTURE, TRACEABILITY, KIRO_USAGE), this log, `package.json` (45.0.0).
+- **Found:** three tests failed at first, because they ran a fixed 30 or 32 s to get every ghost awake. They were lengthened by the same 20 s that the windows moved. Nothing in what they check was changed.
+- **Checked:** typecheck, lint, 202 tests, build, `check:submission`. **Not verified:** the bark by ear (the owner listens).
+- **Hooks:** protect-steering ran on every call. test-game-logic-on-save: `src/game/pack.ts` and `pack.test.ts` were edited, but whether it started a run was not checked. post-task-checks and post-task-docs were not triggered.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.

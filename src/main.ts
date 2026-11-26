@@ -719,7 +719,7 @@ function hallFrame(dt: number): void {
   const live = playing && !hallOver;
   if (live) {
     hallState = stepHall(hallState, dt);
-    // v44: the ghosts' clock starts once the hall has faded in from black, so the 10 to 12 s before the
+    // v44: the ghosts' clock starts once the hall has faded in from black, so the 30 s (v45) before the
     // first one wakes (FIRST_WAKE_MIN in game/pack.ts) are all time you can see.
     if (hallFade <= 0) pontianakFrame(dt, p);
     const moved = Math.hypot(p.x - hallLastX, p.z - hallLastZ);
