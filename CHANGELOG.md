@@ -4,6 +4,10 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v38 (2026-11-26, the night wind is a soft, faraway breeze)
+- **Owner's note:** the wind outside sounded like waves on a beach. Cause: filtered noise whose level and pitch rose and fell evenly every 7.7 s. **Now (owner: "angin sepoi-sepoi, sayup"):** gusts at random times and lengths with calm gaps of 2.5 to 9.5 s (swell 1.6 to 4 s, a short hold, fade 2 to 6 s), about 7 times quieter between gusts and half as loud at their peak, a thinner breathy band near 600 Hz plus a faint sigh near 1500 Hz, the top rolled off so it sounds far away, and a faint leaf rustle only in strong gusts. The room tone no longer goes through the gusts (same level as before). Insects and the hall's muffled wind are unchanged.
+- Files: `src/audio/engine.ts` only. The owner listened and approved it before the zip.
+- Tests: 198 in 16 files; typecheck, lint, build pass.
 ## v37 (2026-11-26, a pause menu with Resume, Restart and Quit to title)
 - **Owner's request:** there was no way to leave the game. `Esc` (releasing the mouse) now opens a pause menu with three buttons: **Resume**, **Restart** (in the hall: the level menu again; outside: the walk from the lane again) and **Quit to title** (a fresh load of the page, so every sound and timer stops). The end card (won or lost) also has **Quit to title** next to "Try the hall again". A browser page cannot close its own tab, so "quit" means back to the title. Clicking elsewhere no longer resumes; use Resume.
 - Files: `src/ui/phase1.ts` (pause menu, handlers), `src/main.ts` (wiring, end card button). No change in `src/game/`.

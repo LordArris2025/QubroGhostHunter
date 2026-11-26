@@ -197,32 +197,64 @@ export function createAudioEngine(): AudioEngine {
     dogBus.gain.value = 1;
     dogBus.connect(master);
 
-    // Wind: filtered noise whose level and pitch drift slowly.
+    // Wind (v38, owner: "angin sepoi-sepoi, sayup"): a soft, faraway night breeze. Two thin bands of
+    // filtered noise (a breathy "hoo" and a faint high sigh through the trees), quiet, with gusts at random
+    // times and lengths and long calm gaps, never a steady rise and fall (v37's even 7.7 s swell sounded
+    // like waves on a beach).
     const windSrc = noiseSource();
     const windBand = c.createBiquadFilter();
     windBand.type = 'bandpass';
-    windBand.frequency.value = 380;
-    windBand.Q.value = 0.7;
+    windBand.frequency.value = 620;
+    windBand.Q.value = 1.6;
+    const sighBand = c.createBiquadFilter();
+    sighBand.type = 'bandpass';
+    sighBand.frequency.value = 1500;
+    sighBand.Q.value = 5;
+    const sighGain = c.createGain();
+    sighGain.gain.value = 0.35;
+    // Far away: the top end rolled off.
+    const far = c.createBiquadFilter();
+    far.type = 'lowpass';
+    far.frequency.value = 2400;
     wind = c.createGain();
-    wind.gain.value = 0.09;
+    wind.gain.value = 0.012;
     windBus = c.createGain();
     windBus.gain.value = 0;
-    const lfo = c.createOscillator();
-    lfo.frequency.value = 0.13;
-    const lfoDepth = c.createGain();
-    lfoDepth.gain.value = 0.035;
-    lfo.connect(lfoDepth);
-    lfoDepth.connect(wind.gain);
-    const lfoPitch = c.createGain();
-    lfoPitch.gain.value = 120;
-    lfo.connect(lfoPitch);
-    lfoPitch.connect(windBand.frequency);
     windSrc.connect(windBand);
-    windBand.connect(wind);
+    windSrc.connect(sighBand);
+    sighBand.connect(sighGain);
+    windBand.connect(far);
+    sighGain.connect(far);
+    far.connect(wind);
     wind.connect(windBus);
     windBus.connect(master);
     windSrc.start();
-    lfo.start();
+    // Gusts: each one swells in, holds a little, sighs away; the pitch lifts slightly with its strength.
+    const gusts = (from: number): number => {
+      let t = from;
+      while (t < from + 40) {
+        const calm = 2.5 + rng.next() * 7;
+        const rise = 1.6 + rng.next() * 2.4;
+        const hold = 0.4 + rng.next() * 1.8;
+        const fall = 2.2 + rng.next() * 3.5;
+        const peak = 0.03 + rng.next() * 0.035;
+        const g = wind.gain;
+        const at = t + calm;
+        g.setTargetAtTime(0.012, t, 1.2);
+        g.setTargetAtTime(peak, at, rise / 3);
+        g.setTargetAtTime(0.01, at + rise + hold, fall / 3);
+        windBand.frequency.setTargetAtTime(560 + peak * 3000, at, rise / 3);
+        windBand.frequency.setTargetAtTime(560, at + rise + hold, fall / 3);
+        // A strong gust stirs the leaves a little, far off.
+        if (peak > 0.05) burst(at + rise * 0.7, hold + 1.2, 2500, 6500, 0.004, (rng.next() - 0.5) * 1.4, 0.4);
+        t = at + rise + hold + fall;
+      }
+      return t;
+    };
+    let gustEnd = gusts(c.currentTime + 2);
+    window.setInterval(() => {
+      if (c.currentTime > gustEnd - 15) gustEnd = gusts(gustEnd);
+    }, 5000);
 
     // A low room tone under everything.
     const toneSrc = noiseSource();
@@ -230,10 +262,10 @@ export function createAudioEngine(): AudioEngine {
     toneLow.type = 'lowpass';
     toneLow.frequency.value = 90;
     const toneGain = c.createGain();
-    toneGain.gain.value = 0.11;
+    toneGain.gain.value = 0.01; // v38: was 0.11 through the wind gain of 0.09
     toneSrc.connect(toneLow);
     toneLow.connect(toneGain);
-    toneGain.connect(wind);
+    toneGain.connect(windBus); // not through the gusts: the room tone stays steady
     toneSrc.start();
 
     // Night insects: high noise pulsed at about 6 Hz, in slow waves.

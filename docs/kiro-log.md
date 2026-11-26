@@ -431,3 +431,10 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Hooks:** protect-steering ran on every call. test-game-logic-on-save, post-task-checks, post-task-docs: not triggered (no `src/game/` save, no task from the task list).
 - **Checked:** typecheck, lint, 198 tests, build; Chrome DevTools MCP clicks on the built game; a headless screenshot. **Not checked:** the end card's Quit in a real run, Resume with a real mouse.
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v38: the night wind as a soft, faraway breeze
+- **Asked:** "the start sounds like a beach: is that the wind?" The agent explained the v37 wind (noise with an even 7.7 s swell) and proposed random gusts; the owner: "angin sepoi-sepoi, sayup".
+- **Files:** `src/audio/engine.ts`, CHANGELOG, this log, `package.json` (38.0.0).
+- **What was hard:** the agent cannot hear; the change was made from the synthesis numbers and the owner judged it by ear ("lulus") before the zip.
+- **Hooks:** protect-steering ran on every call. The other three: not triggered.
+- **Checked:** typecheck, lint, 198 tests, build; the owner listened with `./run.sh`.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
