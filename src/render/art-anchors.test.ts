@@ -71,4 +71,16 @@ describe('art anchors from the manifest', () => {
     expect(eyesUp).toBeGreaterThan(0.6);
     expect(eyesUp).toBeLessThan(0.75);
   });
+  it('v36: the orang minyak has jointed limbs: arms up the wall, legs splayed down, no rag', () => {
+    const a = findAnchors(manifest, 'orang-minyak.svg');
+    if (!a?.shoulders || !a.elbows || !a.wrists || !a.hips || !a.knees) throw new Error('no orang minyak joints');
+    expect(a.frontFile).toBe('orang-minyak-front.svg');
+    expect(a.ragFile).toBeUndefined();
+    for (const i of [0, 1] as const) {
+      expect(a.wrists[i][1]).toBeLessThan(a.shoulders[i][1]); // the hands reach up the wall
+      expect(a.shoulders[i][1]).toBeLessThan(a.hips[i][1]);
+      expect(a.hips[i][1]).toBeLessThan(a.feet[1]);
+    }
+    expect(a.shoulders[0][0]).toBeLessThan(a.shoulders[1][0]);
+  });
 });

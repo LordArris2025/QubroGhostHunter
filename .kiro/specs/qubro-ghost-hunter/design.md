@@ -443,3 +443,10 @@ the same one attack slot.
 - **Art:** `tools/art/toyol.py` draws the approved portrait look in 14 layers (manifest rev7 anchors);
   `render/toyol.ts` turns the hips, knees, shoulders, elbows and wrists; at rest every angle is 0.
 - **Tests:** the "v34" blocks in `pack.test.ts` (no soft lock for a light-only and a rope-only player).
+## v36: levels, the orang minyak, life
+Owner's decisions (v36, in the chat). Logic in `src/game/pack.ts`, same table, same one attack slot.
+- **Levels (`LEVELS`):** 1 Trainee (ceiling, chandelier, two toyol); 2 Hunter (adds the floor pontianak and two orang minyak); 3 Skilled (level 2 with speed ×1.2, wake windows ×0.6, sanity drain ×1.35). A row hunts from its `level`.
+- **Order (`afterKind`, `afterCount`):** toyol wake once two pontianak are caught; orang minyak once one toyol is caught. The rest keep hunting. Wake windows count from that moment.
+- **Orang minyak (`oilA`, `oilB`):** speed 2.0–2.2 m/s on the side walls (x = ±`OIL_WALL_X`) or flat on the floor (`OIL_FLOOR_Y`), never through the air (`oilWaypoint`); perches on the wall 1.5–3.5 s; attack: comes down 2.8 m in front of the player, winds up 1.3 s (power 2 drives it back), slides at 4.4–4.6 m/s for up to 1.8 s, grabs for 22 life. Frailty 1, fear 0.5 (0.8 failed the level 3 no-soft-lock property). No cry.
+- **Life:** `LIFE_MAX` 100. A strike takes its `damage` (the chandelier lunge `LUNGE_DAMAGE` 35, no longer the end of the run), the biggest hit in a step only; then `HURT_SECONDS` 3 with no further loss. +`LIFE_REGEN` 1.5/s with the light on, none near, and not within 3 s of a hit. Lose: `lostBy` 'life' or 'sanity'.
+- **Tests:** the "v36" blocks in `pack.test.ts`: per level no soft lock and the fairness and life properties.

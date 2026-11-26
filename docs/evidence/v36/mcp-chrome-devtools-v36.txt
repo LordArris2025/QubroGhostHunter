@@ -1,0 +1,24 @@
+Chrome DevTools MCP, v36 (2026-11-25/26, times +08), Kiro IDE agent. Server: chrome-devtools (.kiro/settings/mcp.json).
+Target: `vite preview` of the production build (npm run build), http://localhost:4390/QubroGhostHunter/ (not `npm run dev`).
+Calls in order, with the results as returned to the agent.
+
+1. new_page  url=?hall=1&auto=1&light=1&power=2&level=2&show=oil&clean=1
+   -> page 6 "Qubro Ghost Hunter"
+2. evaluate_script (wait 3 s; list inset box-shadow overlays; list resource entries for "orang" or "manifest")
+   -> the hurt overlay (the soft red edge) has opacity "0" (nobody was hurt)
+   -> manifest.json 200 (x3), orang-minyak.svg 200, orang-minyak-eyes.svg 200, orang-minyak-front.svg 200,
+      orang-minyak-arm-left-upper.svg 200, orang-minyak-arm-left-lower.svg 200, orang-minyak-arm-right-upper.svg 200,
+      orang-minyak-arm-right-lower.svg 200, orang-minyak-hand-right.svg 200, orang-minyak-hand-left.svg 200,
+      orang-minyak-leg-left-upper.svg 200, orang-minyak-leg-left-lower.svg 200, orang-minyak-leg-right-upper.svg 200,
+      orang-minyak-leg-right-lower.svg 200   (all 13 orang minyak files and the manifest)
+3. evaluate_script: navigate to ?...&level=2&clean=1&show=oil-rest&x=-4&yaw=-80
+4. evaluate_script (wait 2.5 s; list every overlay under #app with opacity, display, background, shadow)
+   -> the life box display:none (clean mode), the hurt edge opacity 0, the level menu display:none
+5. take_screenshot (inline, page 6)  -> the hall in the real browser; no red edge
+6. new_page  url=?hall=1&auto=1&light=1&power=2&level=2&clean=1&show=toyol-rest  -> page 7
+7. take_screenshot (inline, page 7)  -> the toyol at rest; no red edge
+Why steps 3 to 7: headless Chrome screenshots of v36 in clean mode showed a faint red tint at the edges.
+The MCP checks show the hurt overlay is off and the real-GPU browser shows no tint; the v35 build in the same
+headless Chrome shows none either. Cause not found; recorded as an open item, not as fixed.
+Saving screenshots with filePath was not tried this time (refused in v31, v32, v34); the PNG files in this
+folder are from headless Chrome at the same URLs (without clean=1, so the hands and the HUD show).

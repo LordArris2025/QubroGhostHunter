@@ -1,6 +1,6 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Group, Points, PointsMaterial, Vector3 } from 'three';
 /**
- * v34: "Turn to Dust". When bright light is held on a weak ghost it turns to fine, softly glowing dust
+ * v34: "Turn to Dust" (render only; the rule lives in src/game/pack.ts). When bright light is held on a weak ghost it turns to fine, softly glowing dust
  * that the draught blows away into the fog. No gore: only pale motes (fog and kemboja white), fading.
  * Low-flash: dimmer motes. Reduced motion: fewer motes, slower drift.
  */

@@ -9,7 +9,8 @@ export interface HelpPanel {
 }
 
 const LINES: ReadonlyArray<readonly [string, string]> = [
-  ['Goal', 'Walk up the lane to the front door and go in. In the hall two pontianak wake: one on the ceiling, one on the chandelier. When both are caught, two toyol come out from behind the sheeted furniture. Catch every ghost to win. If your sanity reaches 0, or the one from the chandelier reaches you, you lose.'],
+  ['Goal', 'Walk up the lane to the front door and go in, then choose a level. In the hall the pontianak wake (level 1: one on the ceiling, one on the chandelier; level 2 and 3: one on the floor too). When two pontianak are caught, two toyol come out from behind the sheeted furniture (any pontianak left keeps hunting); at level 2 and 3, as soon as one toyol is caught, two orang minyak slide down the walls. Catch every ghost to win.'],
+  ['Life', 'The bar under the top line is your life. Strikes take some of it (never all at once), then for 3 s nothing can hurt you. It comes back slowly with the light on and nothing near. You lose when your life or your sanity reaches 0.'],
   ['Catch', 'The same for every ghost: keep your light on it until it is weak. Then throw the electric rope (Q) and keep the beam on it until it is pulled into a bottle (100 points), or hold power 3 on it until it turns to dust (50 points).'],
   ['G', 'Set down sweets in front of you. In folklore the toyol loves sweets: one runs to them and stops to eat, and while it eats the light weakens it fast.'],
   ['Toyol', 'Small, fast, yellow eyes. It does not hurt you; it plays tricks from behind: it steals battery, flicks your flashlight off for a moment, pulls at your legs, giggles at your back. Your light always comes back. (The tricks are our own invention.)'],

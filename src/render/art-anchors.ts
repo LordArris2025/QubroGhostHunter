@@ -66,7 +66,8 @@ export function findAnchors(manifest: unknown, file: string): SpriteAnchors | nu
   const arms = sh && el && typeof e.frontFile === 'string' ? { shoulders: sh, elbows: el, frontFile: e.frontFile } : {};
   const hp = pairs(e.hips);
   const kn = pairs(e.knees);
-  const legs = hp && kn && typeof e.ragFile === 'string' ? { hips: hp, knees: kn, ragFile: e.ragFile } : {};
+  // v36: the rag is optional (the orang minyak has none).
+  const legs = hp && kn ? { hips: hp, knees: kn, ...(typeof e.ragFile === 'string' ? { ragFile: e.ragFile } : {}) } : {};
   return { viewBox, eyeCenter, feet, worldHeightMeters, ...mouth, ...hands, ...arms, ...legs };
 }
 export function layoutFromAnchors(a: SpriteAnchors): SpriteLayout {

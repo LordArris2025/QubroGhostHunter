@@ -1,6 +1,6 @@
 # User guide
 
-For judges and players. Status: describes the build as of v34 (2026-11-25). v22 is phase 1: the walk outside the manor. v26–v29 is phase 2a: the dark hall with furniture, portraits, chandelier and spiders. v30 adds the first ghost: the pontianak attacks in the hall. v32: several pontianak hunt the hall at once, and the electric rope captures them. v34: two pontianak for now, then two toyol; every ghost is caught in a bottle or turned to dust. The interior game of v19 to v21 is not loaded; its notes at the end of this page are history. Features that are not built yet are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
+For judges and players. Status: describes the build as of v36 (2026-11-26). v36: a level menu comes after the front door. Level 1 is two pontianak, then two toyol. Level 2 brings back the floor pontianak and adds two orang minyak (in folklore an oily man who slips out of every grip; our invention: it crawls over the walls like a spider and slides over the boards to grab you). Level 3 is level 2, faster, with sanity draining faster. The next ghosts come early: the toyol after any two pontianak, the orang minyak after one toyol. You now have life (a bar on the phone HUD) apart from sanity: strikes take part of it, never all at once, with a soft red edge and "[you are hurt]"; it comes back slowly in the light. You lose when life or sanity reaches 0. v22 is phase 1: the walk outside the manor. v26–v29 is phase 2a: the dark hall with furniture, portraits, chandelier and spiders. v30 adds the first ghost: the pontianak attacks in the hall. v32: several pontianak hunt the hall at once, and the electric rope captures them. v34: two pontianak for now, then two toyol; every ghost is caught in a bottle or turned to dust. The interior game of v19 to v21 is not loaded; its notes at the end of this page are history. Features that are not built yet are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
 1. Open the live game from [JUDGES.md](../JUDGES.md) in desktop Chrome, Edge or Firefox. No login, no install. Put on headphones.
@@ -17,6 +17,7 @@ For judges and players. Status: describes the build as of v34 (2026-11-25). v22 
 | `F` | Flashlight on or off (right hand) |
 | `1 2 3` | Flashlight power: 1 lamp, 2 brighter and wider, 3 bright light. 2 stops a lunge at you; 3 also drives her back from the tongue. |
 | `Q` | Electric rope (or right click): thrown from the flashlight, it ties a weak ghost in the beam. Keep the beam on her about 2.5 s while she struggles and she is pulled into a bottle; lose the beam for half a second and she tears free. A strong ghost shrugs it off |
+| `1` `2` `3` in the level menu | Choose level 1, 2 or 3 before the hall (v36); a click works too |
 | `G` | Set down sweets in front of you (v34): a toyol runs to them and stops to eat; while it eats, the light weakens it fast. One handful at a time |
 | `R` | Ray pointer on or off (from the flashlight tip); aim it at the glowing ? sign and click for help |
 | `H` | Help |
@@ -52,6 +53,8 @@ Two phases:
 | `?power=1..3` | Set flashlight power |
 | `?wake=N` | Pontianak wakes after N seconds |
 | `?show=1` | Pontianak hangs still in front of you, 4 m away (screenshots) |
+| `?level=1..3` | Skip the level menu (v36) |
+| `?oil=1` | Start with the pontianak and toyol caught: the orang minyak come in (level 2 or 3) |
 | `?toyol=1` | Start with both pontianak already caught: the toyol come in at once (v34) |
 | `?show=toyol` | A toyol posed still in front of you: also `toyol-rest`, `toyol-eat`, `toyol-lasso`, `toyol-dust` (screenshots) |
 | `?auto=1` | The hall runs without a captured mouse (headless checks) |

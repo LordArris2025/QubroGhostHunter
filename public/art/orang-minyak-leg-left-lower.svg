@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1536" width="1024" height="1536"><defs>
+  <filter id="blur2"><feGaussianBlur stdDeviation="2"/></filter>
+  <filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="blur8" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="blur14" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="blur30" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30"/></filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .14" result="ga"/>
+    <feComposite in="ga" in2="SourceGraphic" operator="in" result="gi"/>
+    <feBlend in="gi" in2="SourceGraphic" mode="overlay"/>
+  </filter>
+  <filter id="cloth" x="-6%" y="-3%" width="112%" height="106%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.008 0.03" numOctaves="3" seed="7" result="warp"/>
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.7 0.28" numOctaves="2" seed="2" result="weave"/>
+    <feColorMatrix in="weave" type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.22  0 0 0 0 0.27  .55 0 0 0 -.27" result="wa"/>
+    <feComposite in="wa" in2="d" operator="in" result="wv"/>
+    <feMerge><feMergeNode in="d"/><feMergeNode in="wv"/></feMerge>
+  </filter>
+  <filter id="hairWave" x="-10%" y="-3%" width="120%" height="106%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.0022 0.009" numOctaves="2" seed="5" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="mist" x="-30%" y="-40%" width="160%" height="180%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.01 0.028" numOctaves="3" seed="9" result="s"/>
+    <feDisplacementMap in="SourceGraphic" in2="s" scale="55" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="8"/>
+  </filter>
+
+  <linearGradient id="oil" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#1a1f2c"/><stop offset=".45" stop-color="#05060a"/><stop offset="1" stop-color="#010103"/>
+  </linearGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#cfe0ff" stop-opacity="0"/><stop offset=".5" stop-color="#eaf2ff" stop-opacity=".9"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="rags" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1c1a18"/><stop offset="1" stop-color="#0a0908"/>
+  </linearGradient>
+  <radialGradient id="shadowO" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <filter id="gloss" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs><g filter="url(#grain)"><circle cx="222" cy="900" r="38.4" fill="#05060a"/><path d="M183.8,888.1 C164.2,911.9 151.4,988 142.5,1054.7 C133.5,1121.4 124.8,1248.6 130.1,1288.1 C135.3,1327.6 162,1329 173.9,1291.9 C185.8,1254.8 187.2,1128.6 201.5,1065.3 C215.9,1002 263.1,941.5 260.2,911.9 C257.2,882.4 203.4,864.3 183.8,888.1Z" fill="url(#oil)" filter="url(#gloss)"/><path d="M193.6,942.3 L178.2,995.8" stroke="#ffffff" stroke-opacity=".75" stroke-width="2.3" stroke-linecap="round" filter="url(#blur2)"/><circle cx="185.9" cy="969.1" r="3.6" fill="#ffffff" opacity=".9"/><path d="M155.5,1134.4 L147.3,1245.7" stroke="#ffffff" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round" filter="url(#blur2)"/><circle cx="151.4" cy="1190" r="4" fill="#ffffff" opacity=".9"/><path d="M208,892 C200.2,919 172.1,988.4 161.5,1054 C150.9,1119.6 147.2,1247 144.3,1285.6" stroke="#9fb8e6" stroke-opacity=".25" stroke-width="14" fill="none" stroke-linecap="round" filter="url(#blur8)"/><path d="M152,1290 C154.4,1298.3 164.5,1327.4 166.3,1340 C168.2,1352.6 163.7,1361.5 163.2,1365.8" stroke="url(#oil)" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M166.3,1340 L163.2,1365.8" stroke="#bcd0f0" stroke-opacity=".5" stroke-width="2"/><path d="M152,1290 C152,1301.7 153.7,1344.3 152,1360 C150.3,1375.7 143.6,1380 141.9,1383.9" stroke="url(#oil)" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M152,1360 L141.9,1383.9" stroke="#bcd0f0" stroke-opacity=".5" stroke-width="2"/><path d="M152,1290 C148.5,1302.2 137.3,1347.5 131.1,1363.1 C124.8,1378.6 117.4,1379.9 114.7,1383.3" stroke="url(#oil)" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M131.1,1363.1 L114.7,1383.3" stroke="#bcd0f0" stroke-opacity=".5" stroke-width="2"/><path d="M152,1290 C146,1299.6 125.5,1335.6 116,1347.7 C106.4,1359.8 98.2,1360.1 94.7,1362.6" stroke="url(#oil)" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M116,1347.7 L94.7,1362.6" stroke="#bcd0f0" stroke-opacity=".5" stroke-width="2"/><path d="M152,1290 C145.8,1295.6 125.1,1316.5 114.8,1323.5 C104.6,1330.4 94.4,1330.5 90.3,1332" stroke="url(#oil)" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M114.8,1323.5 L90.3,1332" stroke="#bcd0f0" stroke-opacity=".5" stroke-width="2"/></g></svg>

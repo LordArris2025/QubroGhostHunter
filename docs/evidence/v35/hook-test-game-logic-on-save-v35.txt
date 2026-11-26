@@ -1,0 +1,28 @@
+Hook test-game-logic-on-save (PostFileSave, matcher src/game/.*\.ts$, action `npm test --silent`)
+Second live check, v35 session, 2026-11-25 (times +08), Kiro IDE agent (Claude Opus 5.5).
+Same method as v33 (docs/evidence/v33/hook-test-game-logic-on-save-v33.txt).
+
+Method: one comment-only edit in src/game/ and one control edit outside it, both with the agent's
+str_replace tool. The agent ran no test command in this session before or between them. Edit times
+come from the guard log ($TMPDIR/qubro-protect-steering.log, one line per tool call; excerpt in
+guard-log-excerpt-v35.txt). Run times come from Vitest's own record,
+node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json (`lastRun` per test file, ms).
+
+Vitest record BEFORE the edits (read at 22:21, grouped by lastRun):
+  22:13:32.328  16 files, all passed   (file mtime 22:13:34; an earlier run, before this session's edits)
+  21:57:54.208   1 file
+  14:06:53.733   1 file (stale entry)
+
+| Edit | File | Guard log time | Vitest lastRun after it | Result |
+|---|---|---|---|---|
+| 1 | src/game/rng.ts (header comment) | 22:22:26 str_replace | 22:22:26.978, 16 files, all passed (results.json written 22:22:29) | full run started under 1 s after the save, not by the agent |
+| control | src/render/dust.ts (header comment) | 22:23:13 str_replace | unchanged (22:22:26.978), checked 22:23:23 | no run, as expected: outside the matcher |
+
+Other runners ruled out: `ps` shows no Vitest process and no Vite process for this project (the only
+Vite process belongs to another project, siaga-hybrid-ai, port 5173). No Vitest editor extension.
+
+What this shows (again, after v33): in the Kiro IDE, saving a file in src/game/ makes the hook run
+the whole test suite, and saving outside src/game/ does not.
+What it does not show: the hook's own output (the agent cannot see it) or how a failing run is
+reported. A failing run was not tried.
+The two comment edits are kept (rng.ts, dust.ts).

@@ -1,7 +1,7 @@
 # Traceability: requirement to code and tests
 
 Each requirement in `.kiro/specs/qubro-ghost-hunter/requirements.md` is mapped to the module that
-implements it and to how it is checked. Status as of v34 (2026-11-25; v34 moved R7, R10 and R16 forward in the hall: the toyol, bottle or dust, the score. v32 moved R9 forward: several pontianak, the rope. Earlier: v24, 2026-11-22; requirements not changed in v17 to v22, a phase note was added in v22). v21 (task 9) moved R3.3, R4.2, R4.6, R17.3, R17.6 and R21.5 forward. v19 (task 8) moved R1.1, R1.4 to R1.7, R5 and R6.1 forward. v16 (task 7) moved R3.1, R3.5, R4.1 and R6.1 to R6.4 forward. Update it with every task.
+implements it and to how it is checked. Status as of v36 (2026-11-26; v36 moved R14 forward: the orang minyak in the hall, plus levels and life; v34 moved R7, R10 and R16 forward in the hall: the toyol, bottle or dust, the score. v32 moved R9 forward: several pontianak, the rope. Earlier: v24, 2026-11-22; requirements not changed in v17 to v22, a phase note was added in v22). v21 (task 9) moved R3.3, R4.2, R4.6, R17.3, R17.6 and R21.5 forward. v19 (task 8) moved R1.1, R1.4 to R1.7, R5 and R6.1 forward. v16 (task 7) moved R3.1, R3.5, R4.1 and R6.1 to R6.4 forward. Update it with every task.
 
 v11 rewrote the requirements for the approved new design (R1 to R23; the old R1 to R10 are
 replaced). Code built before the redesign is mapped to the new numbers where it still applies.
@@ -40,7 +40,7 @@ How it is checked: **Test** = automated test (Vitest, property-based tests use f
 | R11 Penanggal | `ghosts.ts`, `render/sprites.ts` | | Planned (tasks 18, 21) |
 | R12 Hantu air | `hazards.ts`, `render/manor.ts` | | Planned (task 17) |
 | R13 Jiangshi (tier 3) | `ghosts.ts` | | Planned (task 23), first to cut |
-| R14 Orang minyak (tier 3) | `ghosts.ts` | | Planned (task 24), first to cut |
+| R14 Orang minyak | v36: in the hall at level 2 and 3, not the library (owner). `src/game/pack.ts`, `render/orang-minyak.ts`, art `tools/art/orang_minyak.py` | Test (`pack.test.ts` v36 blocks incl. properties); Eye (`docs/evidence/v36/`) | Built in the hall (v36) |
 | R15 Hand mirror | `game.ts` | | Planned (task 22), cut candidate |
 | R16 Score, bonuses, maximum, rank | v34: points only (`PackState.score`: 100 per bottle, 50 per dust), shown on the top line and the end card. Bonuses, maximum, rank: `score.ts` | Test (score after a bottle and after dust) | Partly built (v34) |
 | R17 Phone HUD, notes, Field Guide, visual sound cues | `src/ui/notes.ts`, `src/ui/prompt.ts` | Notes: `notes.test.ts`; prompt: eye and a scripted headless run | Partly (v21): R17.3 plain paper overlay (not the final style), R17.6 prompt line. Planned: HUD, Field Guide, cues (task 19) |

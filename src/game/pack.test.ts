@@ -10,7 +10,18 @@ import {
   DUST_SECONDS,
   EAT_SECONDS,
   EAT_WEAKEN,
+  allDone,
+  HURT_SECONDS,
   kindOf,
+  LEVELS,
+  levelSpec,
+  LIFE_MAX,
+  LIFE_REGEN,
+  LUNGE_DAMAGE,
+  OIL_FLOOR_Y,
+  onWall,
+  rolesFor,
+  type Level,
   lightWorks,
   placeSweets,
   pontianakDone,
@@ -36,7 +47,6 @@ import {
   SLIP_SECONDS,
   stepPack,
   throwLasso,
-  TOYOL_AFTER,
   type Member,
   type PackEvent,
   type PackInput,
@@ -69,11 +79,11 @@ function withMember(s: PackState, role: Role, patch: Partial<Member>): PackState
 }
 
 describe('the table of roles', () => {
-  it('has the five rows; v34: the floor one is out of play, two toyol come in after two pontianak', () => {
-    expect(PACK.map((p) => p.role)).toEqual(['ceiling', 'chandelier', 'floor', 'toyolA', 'toyolB']);
+  it('has the seven rows; level 1 (v34): two pontianak, then two toyol; the orang minyak come after the toyol', () => {
+    expect(PACK.map((p) => p.role)).toEqual(['ceiling', 'chandelier', 'floor', 'toyolA', 'toyolB', 'oilA', 'oilB']);
     expect(IN_PLAY.map((p) => p.role)).toEqual(['ceiling', 'chandelier', 'toyolA', 'toyolB']);
-    expect(PACK.filter((p) => p.kind === 'toyol').every((p) => p.after === TOYOL_AFTER)).toBe(true);
-    expect(TOYOL_AFTER).toBe(2);
+    expect(PACK.filter((p) => p.kind === 'toyol').every((p) => p.afterKind === 'pontianak' && p.afterCount === 2)).toBe(true);
+    expect(PACK.filter((p) => p.kind === 'orangMinyak').every((p) => p.afterKind === 'toyol' && p.afterCount === 1)).toBe(true);
     for (const p of PACK) {
       expect(p.wakeMin).toBeLessThan(p.wakeMax);
       expect(p.speed).toBeGreaterThan(0);
@@ -87,7 +97,7 @@ describe('the table of roles', () => {
           const spec = PACK.find((p) => p.role === m.role);
           expect(m.wakeIn).toBeGreaterThanOrEqual(spec?.wakeMin ?? 0);
           expect(m.wakeIn).toBeLessThanOrEqual(spec?.wakeMax ?? 0);
-          expect(m.wakeAt).toBe(spec?.after ? Number.POSITIVE_INFINITY : m.wakeIn);
+          expect(m.wakeAt).toBe(spec?.afterKind ? Number.POSITIVE_INFINITY : m.wakeIn);
         }
       }),
       { numRuns: 50 },
@@ -357,15 +367,10 @@ describe('no soft lock', () => {
 });
 
 // ---------------------------------------------------------------------------------------- v34
-/** Both pontianak caught, the clock at `t`: the start of the toyol's part of the run. */
+/** Every pontianak caught, the clock at 40 s: the start of the toyol's part of the run. */
 function afterPontianak(seed: number, roles: readonly Role[] = IN_PLAY.map((p) => p.role)): PackState {
   const s = createPack(seed, roles);
-  let n = 0;
-  return {
-    ...s,
-    time: 40,
-    members: s.members.map((m) => (kindOf(m.role) === 'pontianak' && n++ < TOYOL_AFTER ? { ...m, phase: 'captured' as const } : m)),
-  };
+  return { ...s, time: 40, members: s.members.map((m) => (kindOf(m.role) === 'pontianak' ? { ...m, phase: 'captured' as const } : m)) };
 }
 const TOYOLS: Role[] = ['toyolA', 'toyolB'];
 
@@ -454,7 +459,7 @@ describe('v34: the toyol attack by tricks, never by force', () => {
       if (!t) continue;
       seen.add(t.type);
       expect(s.outcome).toBe('playing');
-      expect(has(events, 'caught')).toBe(false);
+      expect(s.life).toBeGreaterThan(0);
       expect(s.sanity).toBeLessThan(before.sanity);
       if (t.type === 'steal') expect(s.battery).toBeLessThanOrEqual(before.battery - STEAL_AMOUNT + 1);
       if (t.type === 'lightOut') {
@@ -496,7 +501,7 @@ describe('v34: the toyol attack by tricks, never by force', () => {
           { minLength: 1, maxLength: 60 },
         ),
         (seed, inputs) => {
-          // All five rows: the floor one still hunts while the toyol are in, so the shared slot is tested.
+          // Every row (v36: the orang minyak too, once the toyol are caught), so the shared slot is tested.
           let s = afterPontianak(seed, ALL);
           let dark = 0;
           for (let i = 0; i < 2400 && s.outcome === 'playing'; i++) {
@@ -626,5 +631,221 @@ describe('v34: no soft lock with the toyol', () => {
       }),
       { numRuns: 25 },
     );
+  });
+});
+
+// ---------------------------------------------------------------------------------------- v36
+const LEVEL_IDS: readonly Level[] = [1, 2, 3];
+const OILS: Role[] = ['oilA', 'oilB'];
+/** Every pontianak and toyol caught: the start of the orang minyak's part of a level 2 run. */
+function afterToyol(seed: number, level: Level = 2): PackState {
+  const s = createPack(seed, undefined, level);
+  return { ...s, time: 80, members: s.members.map((m) => (kindOf(m.role) === 'orangMinyak' ? m : { ...m, phase: 'captured' as const })) };
+}
+/** The biggest strike in the table: no single one may take a full life. */
+const MAX_HIT = Math.max(...PACK.map((p) => Math.max(p.damage, p.lungeDamage)));
+
+describe('v36: levels 1 to 3', () => {
+  it('level 1 is v34; level 2 brings back the floor pontianak and adds two orang minyak; level 3 hunts the same rows', () => {
+    expect(rolesFor(1)).toEqual(['ceiling', 'chandelier', 'toyolA', 'toyolB']);
+    expect(rolesFor(2)).toEqual(['ceiling', 'chandelier', 'floor', 'toyolA', 'toyolB', 'oilA', 'oilB']);
+    expect(rolesFor(3)).toEqual(rolesFor(2));
+    expect(createPack(1).members.map((m) => m.role)).toEqual(rolesFor(1));
+    expect(createPack(1, undefined, 2).level).toBe(2);
+  });
+  it('level 3 is faster, wakes sooner and drains sanity faster', () => {
+    const l2 = levelSpec(2);
+    const l3 = levelSpec(3);
+    expect(l3.speed).toBeGreaterThan(l2.speed);
+    expect(l3.wake).toBeLessThan(l2.wake);
+    expect(l3.drain).toBeGreaterThan(l2.drain);
+    fc.assert(
+      fc.property(fc.integer(), (seed) => {
+        const a = createPack(seed, undefined, 2);
+        const b = createPack(seed, undefined, 3);
+        a.members.forEach((m, i) => expect(b.members[i]?.wakeIn ?? 0).toBeLessThan(m.wakeIn));
+      }),
+      { numRuns: 30 },
+    );
+    const dark2 = sanityRate(run(createPack(1, undefined, 2), 30, () => DARK).s, { player: { x: 6, z: -1 }, power: 0 });
+    const dark3 = sanityRate(run(createPack(1, undefined, 3), 30, () => DARK).s, { player: { x: 6, z: -1 }, power: 0 });
+    expect(dark3).toBeLessThan(dark2);
+    expect(LEVELS.map((l) => l.level)).toEqual([1, 2, 3]);
+  });
+  for (const level of LEVEL_IDS) {
+    it(`level ${level}: for any seed and inputs, never two attackers, attacks apart, life in range and no strike takes it all`, () => {
+      fc.assert(
+        fc.property(
+          fc.integer(),
+          fc.array(
+            fc.record({
+              x: fc.double({ min: -6.5, max: 6.5, noNaN: true }),
+              z: fc.double({ min: -13.5, max: -0.5, noNaN: true }),
+              power: fc.constantFrom(0, 1, 2, 3),
+              lit: fc.subarray(ALL as Role[]),
+            }),
+            { minLength: 1, maxLength: 60 },
+          ),
+          fc.boolean(),
+          (seed, inputs, late) => {
+            // Half the runs start with the pontianak and the toyol caught, so the orang minyak hunt too.
+            let s = late && level > 1 ? afterToyol(seed, level) : createPack(seed, undefined, level);
+            let lastHurt = -1e9;
+            for (let i = 0; i < 2400 && s.outcome === 'playing'; i++) {
+              const st = inputs[Math.floor(i / 40) % inputs.length];
+              if (!st) break;
+              const before = s.life;
+              s = { ...stepPack(s, DT, { player: { x: st.x, z: st.z }, facing: NORTH, power: st.power as 0 | 1 | 2 | 3, lit: st.lit }).state };
+              expect(attackersNow(s)).toBeLessThanOrEqual(1);
+              expect(s.life).toBeGreaterThanOrEqual(0);
+              expect(s.life).toBeLessThanOrEqual(LIFE_MAX);
+              if (s.life < before - 1e-9) {
+                expect(before - s.life).toBeLessThanOrEqual(MAX_HIT);
+                expect(s.time - lastHurt).toBeGreaterThanOrEqual(HURT_SECONDS - 1e-9);
+                lastHurt = s.time;
+              }
+              s = { ...s, sanity: Math.max(s.sanity, 30) };
+            }
+            for (let i = 1; i < s.attackStarts.length; i++) {
+              expect((s.attackStarts[i] ?? 0) - (s.attackStarts[i - 1] ?? 0)).toBeGreaterThanOrEqual(ATTACK_GAP_MIN);
+            }
+          },
+        ),
+        { numRuns: 15 },
+      );
+    });
+    it(`level ${level}: no soft lock, a simple player catches every ghost for any seed`, () => {
+      fc.assert(
+        fc.property(fc.integer(), (seed) => {
+          let s = createPack(seed, undefined, level);
+          let me: Point = HALL_START;
+          for (let i = 0; i < 30000 && s.outcome === 'playing'; i++) {
+            const p = simplePlayer(s, me);
+            me = p.me;
+            if (p.throwNow) s = throwLasso(s, p.input).state;
+            s = stepPack(s, DT, p.input).state;
+          }
+          expect(s.outcome).toBe('won');
+          expect(s.members.length).toBe(rolesFor(level).length);
+        }),
+        { numRuns: 12 },
+      );
+    });
+  }
+});
+
+describe('v36: the orang minyak', () => {
+  it('owner, v36: the toyol come after two pontianak (the third still hunts), the orang minyak after one toyol', () => {
+    let s = createPack(5, undefined, 2);
+    let n = 0;
+    s = { ...s, members: s.members.map((m) => (kindOf(m.role) === 'pontianak' && n++ < 2 ? { ...m, phase: 'captured' as const } : m)) };
+    const r = run(s, 8, () => ({ ...DARK, power: 1 }));
+    expect(has(r.events, 'wake', 'toyolA')).toBe(true);
+    expect(memberOf(r.s, 'oilA').phase).toBe('asleep');
+    const one = { ...r.s, sanity: MAX_SANITY, members: r.s.members.map((m) => (m.role === 'toyolA' ? { ...m, phase: 'captured' as const } : m)) };
+    const r2 = run(one, 10, () => ({ ...DARK, power: 1 }));
+    expect(has(r2.events, 'wake', 'oilA')).toBe(true);
+  });
+  it('both sleep while no toyol is caught, then wake inside their windows', () => {
+    fc.assert(
+      fc.property(fc.integer(), (seed) => {
+        let s = createPack(seed, undefined, 2);
+        s = { ...s, members: s.members.map((m) => (kindOf(m.role) === 'pontianak' ? { ...m, phase: 'captured' as const } : m)) };
+        for (let i = 0; i < 600; i++) {
+          s = { ...stepPack(s, DT, { ...DARK, power: 1 }).state, sanity: MAX_SANITY, life: LIFE_MAX };
+          for (const r of OILS) expect(memberOf(s, r).phase).toBe('asleep');
+        }
+        const s0 = afterToyol(seed);
+        expect(allDone(s0.members, 'toyol')).toBe(true);
+        const r = run(s0, 10, () => ({ ...DARK, power: 1 }));
+        for (const role of OILS) {
+          const spec = specOf(role);
+          expect(memberOf(r.s, role).wakeAt - s0.time).toBeGreaterThanOrEqual(spec.wakeMin - DT);
+          expect(memberOf(r.s, role).wakeAt - s0.time).toBeLessThanOrEqual(spec.wakeMax + DT);
+          expect(has(r.events, 'wake', role)).toBe(true);
+        }
+      }),
+      { numRuns: 10 },
+    );
+  });
+  it('it clings to the side walls or lies flat on the boards, and never cuts through the air', () => {
+    fc.assert(
+      fc.property(fc.integer(), (seed) => {
+        let s = afterToyol(seed);
+        let onWalls = 0;
+        for (let i = 0; i < 2400; i++) {
+          s = { ...stepPack(s, DT, { ...DARK, power: 1 }).state, sanity: MAX_SANITY, life: LIFE_MAX };
+          for (const role of OILS) {
+            const m = memberOf(s, role);
+            if (m.phase === 'asleep') continue;
+            expect(onWall(m.pos) || Math.abs(m.pos.y - OIL_FLOOR_Y) < 1e-6).toBe(true);
+            if (onWall(m.pos)) onWalls++;
+          }
+        }
+        expect(onWalls).toBeGreaterThan(0);
+      }),
+      { numRuns: 10 },
+    );
+  });
+  it('it slides over the boards at you and grabs: it takes life, not the run; power 2 drives it back', () => {
+    const at = { x: 0, y: OIL_FLOOR_Y, z: HALL_START.z - 2.8 };
+    const s = { ...withMember(afterToyol(3), 'oilA', { phase: 'windup', phaseTime: 0, pos: at, target: at, wakeAt: 0 }), attacker: 'oilA' as Role };
+    const r = run(s, 3, () => ({ ...DARK, power: 1 }));
+    expect(has(r.events, 'attack', 'oilA')).toBe(true);
+    expect(has(r.events, 'hurt')).toBe(true);
+    expect(r.s.life).toBe(LIFE_MAX - specOf('oilA').damage);
+    expect(r.s.outcome).toBe('playing');
+    const back = run(s, 0.3, () => ({ player: HALL_START, facing: NORTH, power: 2, lit: ['oilA'] }));
+    expect(has(back.events, 'repelled', 'oilA')).toBe(true);
+  });
+  it('it is caught the same way: weak, then the rope into a bottle (100) or power 3 to dust (50)', () => {
+    const at = { x: 0, y: OIL_FLOOR_Y, z: -4 };
+    const weak = () => ({ ...withMember(afterToyol(2), 'oilA', { phase: 'weak', phaseTime: 0, pos: at, target: at, weakness: 1, wakeAt: 0 }), flickerUntil: 0 });
+    const beam: PackInput = { player: HALL_START, facing: NORTH, power: 2, lit: ['oilA'] };
+    const bottle = run(throwLasso(weak(), beam).state, BIND_SECONDS + 0.2, () => beam);
+    expect(memberOf(bottle.s, 'oilA').phase).toBe('captured');
+    expect(bottle.s.score).toBe(CAPTURE_POINTS);
+    const dust = run(weak(), DUST_SECONDS + 0.1, () => ({ ...beam, power: 3 }));
+    expect(memberOf(dust.s, 'oilA').phase).toBe('dust');
+    expect(dust.s.score).toBe(DUST_POINTS);
+  });
+});
+
+describe('v36: life', () => {
+  const lungeAt = (life: number): PackState => {
+    const at = { x: HALL_START.x, y: EYE_LEVEL, z: HALL_START.z - 1.2 };
+    return { ...withMember(createPack(1), 'chandelier', { phase: 'attack', phaseTime: 0, pos: at, target: at, wakeAt: 0, strikes: 2 }), attacker: 'chandelier', life };
+  };
+  const EYE_LEVEL = 1.6;
+  it('no single strike in the table can take a full life', () => {
+    expect(MAX_HIT).toBeLessThan(LIFE_MAX);
+    expect(LUNGE_DAMAGE).toBe(35);
+  });
+  it('the chandelier lunge no longer ends the run: it takes LUNGE_DAMAGE life', () => {
+    const r = run(lungeAt(LIFE_MAX), 1, () => ({ ...DARK, power: 1 }));
+    expect(has(r.events, 'hit', 'chandelier')).toBe(true);
+    expect(r.s.outcome).toBe('playing');
+    expect(r.s.life).toBe(LIFE_MAX - LUNGE_DAMAGE);
+    expect(r.s.hurtUntil).toBeCloseTo(r.s.time - (r.s.time - r.s.hurtUntil), 6);
+  });
+  it(`after a strike, ${HURT_SECONDS} s in which nothing can hurt you again`, () => {
+    const hit = run(lungeAt(LIFE_MAX), 1, () => DARK).s;
+    const again = run({ ...lungeAt(hit.life), time: hit.time, hurtUntil: hit.hurtUntil }, 1, () => DARK).s;
+    expect(again.life).toBe(hit.life);
+    const later = run({ ...lungeAt(hit.life), time: hit.hurtUntil + 0.01, hurtUntil: hit.hurtUntil }, 1, () => DARK).s;
+    expect(later.life).toBe(hit.life - LUNGE_DAMAGE);
+  });
+  it('lose only when life or sanity reaches 0', () => {
+    const r = run(lungeAt(LUNGE_DAMAGE - 1), 1, () => DARK);
+    expect(r.s.outcome).toBe('lost');
+    expect(r.s.lostBy).toBe('life');
+    expect(has(r.events, 'lifeOut')).toBe(true);
+  });
+  it('life comes back slowly with the light on and nothing near, not in the dark', () => {
+    const base = withMember(run(createPack(1), 1, () => DARK).s, 'ceiling', { phase: 'perch', pos: { x: 6, y: CEILING_Y, z: -13 }, wakeAt: 0, stay: 99 });
+    const s = { ...base, life: 50, hurtUntil: 0 };
+    const lit = run(s, 4, () => ({ player: HALL_START, facing: NORTH, power: 1, lit: [] })).s;
+    expect(lit.life).toBeCloseTo(50 + 4 * LIFE_REGEN, 0);
+    expect(run(s, 4, () => DARK).s.life).toBe(50);
   });
 });

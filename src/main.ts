@@ -35,6 +35,10 @@ import {
   isDone,
   isSeen,
   kindOf,
+  LIFE_MAX,
+  OIL_FLOOR_Y,
+  OIL_WALL_X,
+  type Level,
   lightWorks,
   PACK,
   placeSweets,
@@ -60,6 +64,9 @@ import { createPontianak, type PontianakView } from './render/pontianak';
 import { createDust } from './render/dust';
 import { createSweets } from './render/sweets';
 import { createToyol } from './render/toyol';
+import { createOrangMinyak } from './render/orang-minyak';
+import { createLifeBar } from './ui/life';
+import { createLevelMenu } from './ui/levels';
 import { createHands, HAND_LAYER, TORCH_LEVELS } from './render/hands';
 import { createHall } from './render/hall';
 import { createOutside } from './render/outside';
@@ -80,6 +87,9 @@ import { createPromptLine } from './ui/prompt';
  * v34: the floor one is out of play for now; once two pontianak are caught, two toyol come in. G sets
  * down sweets that lure a toyol to eat. Every ghost is caught the same way: weaken it with the light,
  * then the rope into a bottle (100) or power 3 held on it until it turns to dust (50).
+ * v36: a level menu (1 to 3) before the hall; at level 2 and 3 the floor pontianak is back and two
+ * orang minyak come in after the toyol. The player has life (a bar on the HUD) apart from sanity:
+ * strikes take life, a soft red edge and "[you are hurt]" show it, and lose = life 0 or sanity 0.
  * The interior game of v19 to v21 is kept in `main-interior.ts` and is not loaded.
  *
  * Testing aids in the address (all optional):
@@ -89,7 +99,11 @@ import { createPromptLine } from './ui/prompt';
  *   ?hall=1     start inside the hall (phase 2), skipping the walk (?x= and ?z= place you in it)
  *   ?light=1    start with the flashlight on (?power=1..3 sets its power)
  *   ?wake=2     the first pontianak wakes after that many seconds in the hall (the other 2 s later)
- *   ?toyol=1    start with both pontianak in bottles: the toyol come in at once
+ *   ?toyol=1    start with every pontianak in a bottle: the toyol come in at once
+ *   ?oil=1      start with every pontianak and toyol caught: the orang minyak come in (level 2 or 3)
+ *   ?level=1..3 skip the level menu and play that level
+ *   ?show=oil|oil-rest|oil-wall|hurt   an orang minyak crawling on the boards, clinging still to
+ *               the left wall, crawling up it; or the life bar just after a strike
  *   ?show=ceiling|drop|chandelier|mouth|lasso   one pontianak is posed and held still (screenshots;
  *               the logic is frozen). ?show=1 is the old pose: one hangs weak in front of you
  *   ?show=toyol|toyol-rest|toyol-eat|toyol-lasso|toyol-dust   the same for a toyol (running, at rest,
@@ -119,7 +133,8 @@ const outsideFog = ctx.scene.fog;
 const hall = createHall(ctx.camera);
 ctx.scene.add(hall.group);
 const ROLES: readonly Role[] = PACK.map((p) => p.role);
-const ghosts = Object.fromEntries(ROLES.map((r) => [r, kindOf(r) === 'toyol' ? createToyol(r) : createPontianak(r)])) as Readonly<Record<Role, PontianakView>>;
+const viewOf = (r: Role): PontianakView => (kindOf(r) === 'toyol' ? createToyol(r) : kindOf(r) === 'orangMinyak' ? createOrangMinyak(r) : createPontianak(r));
+const ghosts = Object.fromEntries(ROLES.map((r) => [r, viewOf(r)])) as Readonly<Record<Role, PontianakView>>;
 for (const r of ROLES) hall.group.add(ghosts[r].group);
 const lasso = createLasso();
 hall.group.add(lasso.group);
@@ -131,6 +146,10 @@ const baseAmbient = ctx.scene.children.filter((c): c is AmbientLight => c instan
 
 const audio = createAudioEngine();
 const prompt = createPromptLine(app);
+const lifeBar = createLifeBar(app);
+const levelMenu = createLevelMenu(app);
+const paramLevel = [1, 2, 3].includes(Number(params.get('level'))) ? (Number(params.get('level')) as Level) : null;
+let level: Level = paramLevel ?? 1;
 const hands = createHands(ctx.camera);
 const stats = createStatsPanel(ctx.camera, ctx.renderer);
 let frameDt = 0;
@@ -215,9 +234,7 @@ function showEnd(won: boolean, why: string): void {
   again.style.cssText = 'font:16px system-ui,sans-serif;padding:10px 30px;color:#cfd8dc;background:#0b1424;border:1px solid #6f8fa8;border-radius:8px;cursor:pointer;';
   again.addEventListener('click', () => {
     endCard.style.display = 'none';
-    enterHall();
-    hallFade = 0;
-    controls.lock();
+    chooseLevel();
   });
   endCard.append(h, p, again);
   endCard.style.display = 'flex';
@@ -263,8 +280,25 @@ function place(): void {
   controls.setLook(Number(params.get('yaw')) || 0, Number(params.get('pitch')) || 0);
 }
 
+/** v36: the level menu before the hall (skipped with ?level=N), then the hall. */
+function chooseLevel(): void {
+  if (paramLevel) {
+    enterHall(paramLevel);
+    hallFade = params.get('hall') === '1' ? 0 : 1;
+    controls.lock();
+    return;
+  }
+  document.exitPointerLock();
+  levelMenu.show((l) => {
+    enterHall(l);
+    controls.lock();
+    refreshScreen();
+  });
+  refreshScreen();
+}
 /** Through the door: the outside goes away, the dark hall comes up out of black. */
-function enterHall(): void {
+function enterHall(chosen: Level = level): void {
+  level = chosen;
   mode = 'hall';
   hallState = createHallState();
   hallFade = 1;
@@ -272,12 +306,13 @@ function enterHall(): void {
   world.setPointerEnabled(false);
   hall.enter(ctx.scene);
   hall.setNotebookTaken(false);
-  pack = createPack(1 + Math.floor(Math.random() * 1e6));
+  pack = createPack(1 + Math.floor(Math.random() * 1e6), undefined, level);
   if (params.has('wake')) {
     const w = Math.max(0, Number(params.get('wake')) || 0);
     pack = { ...pack, members: pack.members.map((m, i) => (Number.isFinite(m.wakeAt) ? { ...m, wakeAt: w + 2 * i } : m)), nextAttackAt: w + 7 };
   }
   if (params.get('toyol') === '1') pack = { ...pack, members: pack.members.map((m) => (kindOf(m.role) === 'pontianak' ? { ...m, phase: 'captured' as const } : m)) };
+  if (params.get('oil') === '1') pack = { ...pack, members: pack.members.map((m) => (kindOf(m.role) !== 'orangMinyak' ? { ...m, phase: 'captured' as const } : m)) };
   frozen = false;
   if (params.has('show')) posePack(params.get('show') ?? '1');
   silentUntil = 0;
@@ -320,9 +355,14 @@ function posePack(show: string): void {
     'toyol-eat': { role: 'toyolA', patch: { phase: 'eat', pos: { x: 0, y: TOYOL_Y, z: z - 2 } } },
     'toyol-lasso': { role: 'toyolA', patch: { phase: 'bound', pos: { x: 0, y: 0.9, z: z - 2.6 }, bind: 0.45 } },
     'toyol-dust': { role: 'toyolA', patch: { phase: 'weak', pos: { x: 0, y: TOYOL_Y, z: z - 2.2 } } },
+    oil: { role: 'oilA', patch: { phase: 'roam', pos: { x: 0, y: OIL_FLOOR_Y, z: z - 2.6 } } },
+    'oil-rest': { role: 'oilA', patch: { phase: 'perch', pos: { x: -OIL_WALL_X, y: 1.9, z: z - 3.4 } } },
+    'oil-wall': { role: 'oilA', patch: { phase: 'roam', pos: { x: -OIL_WALL_X, y: 2.1, z: z - 3.4 } } },
+    hurt: { role: 'ceiling', patch: { phase: 'retreat', pos: { x: 0.3, y: CEILING_Y, z: z - 3 } } },
   };
   const p = pose[show] ?? pose['1'];
   if (!p) return;
+  if (show.startsWith('oil') && !pack.members.some((m) => m.role === 'oilA')) return; // level 2 or 3 only
   const at = p.patch.pos ?? PERCH;
   pack = {
     ...pack,
@@ -330,6 +370,12 @@ function posePack(show: string): void {
     nextAttackAt: 1e9,
   };
   frozen = true;
+  if (show === 'hurt')
+    window.setTimeout(() => {
+      pack = { ...pack, life: LIFE_MAX - 35 };
+      lifeBar.hurt(lowFlash);
+      cue('hurt');
+    }, 400);
   if (show === 'toyol-eat') pack = { ...pack, sweets: { x: 0, y: 0.05, z: z - 2 + 0.25 } };
   if (show === 'lasso' || show === 'toyol-lasso') window.setTimeout(() => lassoAt(p.role, true), 300);
   if (show === 'toyol-dust')
@@ -340,6 +386,7 @@ function posePack(show: string): void {
 }
 function leaveHall(): void {
   mode = 'outside';
+  lifeBar.setVisible(false);
   hall.group.visible = false;
   world.group.visible = true;
   ctx.scene.fog = outsideFog;
@@ -373,7 +420,7 @@ const screens = createPhase1Screens(app, { onStart: startRun, onRestart: startRu
 
 function wantedScreen(): Phase1Screen | null {
   if (!started) return 'title';
-  if (help.isOpen || note.isOpen) return null;
+  if (help.isOpen || note.isOpen || levelMenu.isOpen) return null;
   if (mode === 'hall') return !controls.isLocked && !clean && !autoplay && !hallOver ? 'paused' : null;
   if (!controls.isLocked && !walk.finished) return clean ? null : 'paused';
   return null;
@@ -529,8 +576,10 @@ window.addEventListener('keydown', (e) => {
 place();
 if (params.get('hall') === '1') {
   started = true;
-  enterHall();
-  hallFade = 0;
+  if (paramLevel) {
+    enterHall(paramLevel);
+    hallFade = 0;
+  } else chooseLevel();
   if (params.has('x')) ctx.camera.position.x = Number(params.get('x')) || 0;
   if (params.has('z')) ctx.camera.position.z = startZ;
   controls.setLook(Number(params.get('yaw')) || 0, Number(params.get('pitch')) || 0);
@@ -599,7 +648,10 @@ function frame(now: number): void {
       cue('doorShut');
     }
     if (endTime >= END_FADE_START) blackout.style.opacity = String(Math.min(1, (endTime - END_FADE_START) / END_FADE_LENGTH));
-    if (endTime >= END_FADE_START + END_FADE_LENGTH) enterHall();
+    if (endTime >= END_FADE_START + END_FADE_LENGTH) {
+      endTime = -1;
+      chooseLevel();
+    }
   } else {
     endSoundPlayed = false;
   }
@@ -656,6 +708,9 @@ function hallFrame(dt: number): void {
   if (hallFade > 0) hallFade = Math.max(0, hallFade - dt / 2.5);
   blackout.style.opacity = String(hallFade);
   hands.update(dt, walking, Math.max(hallSignal(hallState, p), packSignal(pack, p)));
+  lifeBar.setVisible(showHud);
+  lifeBar.set(pack.life, LIFE_MAX);
+  lifeBar.update(dt);
   ctx.camera.updateMatrixWorld();
   drawPack(dt, p);
   hall.setRayOrigin(hands.lensWorldPosition(lens));
@@ -708,7 +763,7 @@ function sanityText(): string {
       : ` · weakest ${Math.round(most * 100)}%`;
   const lure = toyolAbout(pack) && !pack.sweets ? ' · G: sweets' : '';
   const battery = pack.drained ? 'Battery FLAT' : `Battery ${Math.round(pack.battery)}%`;
-  return `Sanity ${Math.round(pack.sanity)} · ${battery} · Caught ${caught}/${pack.members.length} · Score ${pack.score}${tail}${lure} · H: help`;
+  return `Level ${pack.level} · Sanity ${Math.round(pack.sanity)} · ${battery} · Caught ${caught}/${pack.members.length} · Score ${pack.score}${tail}${lure} · H: help`;
 }
 /** Left, right, ahead or behind, for the captions of a sound from `at`. */
 function sideOf(at: { x: number; z: number }, p: { x: number; z: number }): string {
@@ -744,13 +799,17 @@ const WAKE_TEXT: Readonly<Record<Role, string>> = {
   floor: 'Something scrapes under the sheets. Watch the floor.',
   toyolA: 'Small yellow eyes behind the sheets. A toyol. It loves sweets (G).',
   toyolB: 'A second pair of yellow eyes. Another toyol.',
+  oilA: 'Something black and wet glistens on the wall. An orang minyak.',
+  oilB: 'A second one slides down the far wall, shining like oil.',
 };
 const HIT_TEXT: Readonly<Record<Role, string>> = {
-  ceiling: 'She drops in front of your face. Your sanity drops.',
-  chandelier: 'The tongue lashes across you. Your sanity drops.',
-  floor: 'She springs out of the dark at your legs. Your sanity drops.',
+  ceiling: 'She drops in front of your face and claws at you.',
+  chandelier: 'She reaches you. It hurts.',
+  floor: 'She springs out of the dark at your legs.',
   toyolA: 'Small hands pull at you from behind.',
   toyolB: 'Small hands pull at you from behind.',
+  oilA: 'Oily hands grab you and slip away.',
+  oilB: 'Oily hands grab you and slip away.',
 };
 function onPack(ev: PackEvent, p: { x: number; z: number }): void {
   const role = ev.role;
@@ -759,6 +818,7 @@ function onPack(ev: PackEvent, p: { x: number; z: number }): void {
       if (role === 'ceiling') cue('crawl');
       else if (role === 'chandelier') cue('perch');
       else if (role && kindOf(role) === 'toyol') cue('toyolWake');
+      else if (role && kindOf(role) === 'orangMinyak') cue('oilWake');
       else cue('spiders');
       if (role) prompt.say(WAKE_TEXT[role], 3500);
       nextCry = Math.min(nextCry, pack.time + 1.5);
@@ -783,7 +843,7 @@ function onPack(ev: PackEvent, p: { x: number; z: number }): void {
       else if (role === 'chandelier') cue('tongue');
       break;
     case 'attack':
-      cue(role === 'floor' ? 'pounce' : 'lunge');
+      cue(role === 'floor' ? 'pounce' : role && kindOf(role) === 'orangMinyak' ? 'oilSlide' : 'lunge');
       break;
     // ----- v34: the toyol's tricks, the sweets, the battery, the dust -----
     case 'steal':
@@ -857,8 +917,12 @@ function onPack(ev: PackEvent, p: { x: number; z: number }): void {
     case 'won':
       window.setTimeout(() => showEnd(true, `Every ghost in the hall is caught. Score ${pack.score}. Sealing the bottles with the iron nail comes in a later version.`), 2200);
       break;
-    case 'caught':
-      showEnd(false, 'She reached you. Next time, use power 2 or 3 when she rushes at you.');
+    case 'hurt':
+      lifeBar.hurt(lowFlash);
+      cue('hurt');
+      break;
+    case 'lifeOut':
+      showEnd(false, 'Your life is gone. Use power 2 or 3 when one rushes at you, and rest in the light when none is near.');
       break;
     case 'sanityOut':
       showEnd(false, 'Your sanity is gone. Keep the light on, and do not let them crowd round you.');
@@ -872,8 +936,11 @@ function announceLeft(): void {
   const left = pack.members.filter((m) => !isDone(m)).length;
   const asleep = pack.members.filter((m) => m.phase === 'asleep' && !Number.isFinite(m.wakeAt)).length;
   if (left === 0) return;
-  const toyolNext = pack.members.every((m) => kindOf(m.role) === 'toyol' || isDone(m));
-  const text = toyolNext && asleep > 0 ? 'Something small giggles behind the sheets...' : left === 1 ? 'One is still loose in the hall.' : `${left} are still loose in the hall.`;
+  const loose = pack.members.filter((m) => !isDone(m) && !(m.phase === 'asleep' && !Number.isFinite(m.wakeAt))).length;
+  const next = pack.members.find((m) => m.phase === 'asleep' && !isDone(m));
+  const coming = next && loose === 0 && asleep > 0 ? kindOf(next.role) : null;
+  const text =
+    coming === 'toyol' ? 'Something small giggles behind the sheets...' : coming === 'orangMinyak' ? 'Something wet slithers high on the wall...' : left === 1 ? 'One is still loose in the hall.' : `${left} are still loose in the hall.`;
   window.setTimeout(() => prompt.say(text, 3000), 1800);
 }
 /** The dust effect where a ghost was. */
@@ -895,7 +962,7 @@ function pontianakFrame(dt: number, p: { x: number; z: number }): void {
   const quiet = pack.time < silentUntil;
   // Now and then one of them cries or laughs, inverted: faint when near, loud when far.
   if (!quiet && pack.time >= nextCry) {
-    const voices = pack.members.filter((m) => isSeen(m) && m.phase !== 'bound' && m.phase !== 'weak');
+    const voices = pack.members.filter((m) => isSeen(m) && m.phase !== 'bound' && m.phase !== 'weak' && kindOf(m.role) !== 'orangMinyak');
     const who = voices[Math.floor(Math.random() * voices.length)];
     if (who) {
       nextCry = pack.time + 7 + Math.random() * 4;

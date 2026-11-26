@@ -43,6 +43,9 @@ export const CUE_IDS = [
   'dust',
   'batteryDead',
   'batteryBack',
+  'oilWake',
+  'oilSlide',
+  'hurt',
 ] as const;
 export type CueId = (typeof CUE_IDS)[number];
 
@@ -90,4 +93,7 @@ export const CAPTIONS: Readonly<Partial<Record<CueId, string>>> = {
   dust: '[a soft hiss, like sand blown away in the wind]',
   batteryDead: '[the flashlight dies: the battery is flat]',
   batteryBack: '[the flashlight flickers back on]',
+  oilWake: '[something wet and heavy slithers over the wall]',
+  oilSlide: '[a slick wet rush over the boards, towards you]',
+  hurt: '[you are hurt]',
 };

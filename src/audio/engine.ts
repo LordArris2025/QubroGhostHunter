@@ -636,6 +636,20 @@ export function createAudioEngine(): AudioEngine {
         case 'appear':
           burst(t, 1.1, 300, 1400, 0.025, (rng.next() - 0.5) * 0.4, 0.05);
           break;
+        // ----- v36: the orang minyak, being hurt -----
+        case 'oilWake':
+          // A wet, sticky slither and a slow drip. Quiet.
+          burst(t, 1.4, 120, 900, 0.035, (rng.next() - 0.5) * 0.6, 0.6);
+          for (let i = 0; i < 4; i++) burst(t + 0.4 + i * 0.35, 0.03, 1500, 4000, 0.015, 0, 0.5);
+          break;
+        case 'oilSlide':
+          burst(t, 0.9, 150, 1400, 0.05, 0, 0.3);
+          break;
+        case 'hurt':
+          // A dull, low thud and a heartbeat: felt more than heard (no loud jump scare).
+          tone('sine', 70, 45, t, 0.35).connect(envelope(t, 0.01, 0.1, 0.25, 0.05)).connect(master);
+          tone('sine', 65, 45, t + 0.45, 0.3).connect(envelope(t + 0.45, 0.01, 0.08, 0.2, 0.035)).connect(master);
+          break;
       }
     },
     pontianakCry(loudness, pan) {

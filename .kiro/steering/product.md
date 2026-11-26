@@ -37,13 +37,18 @@ sound, and the clash between the phone and the notes.
   down lure a toyol to stop and eat, so it is easy to light and catch. Pontianak and toyol count
   together: only one attacks at a time.
 - Tier 2 (planned): penanggal (ballroom), hantu air (bathroom, avoid only).
-- Tier 3 (only if time allows): jiangshi (cellar), orang minyak (library).
+- Two orang minyak enter the hall at level 2 and 3 as soon as one toyol is caught (owner's decision,
+  v36). In folklore an oily man who comes at night and slips out of every grip. Project inventions:
+  it clings and crawls over the walls like a spider, slides fast over the boards and grabs.
+- Tier 3 (only if time allows): jiangshi (cellar).
 - The pontianak's cry is inverted: quiet means near, loud means far.
 - One way to catch every ghost, the pontianak too (owner's decision, v34): weaken it with the light,
   then the electric rope pulls it into a bottle (100 points), or bright light held on it turns it to
   fine glowing dust blown into the fog (50 points, no gore). Dust is the project's own invention.
-- For now only two pontianak hunt (ceiling and chandelier); the floor one comes back with the levels.
-  Orang minyak (two) is planned for the hall after the toyol.
+- Levels (owner's decision, v36), chosen in a menu before the hall. Level 1: two pontianak (ceiling,
+  chandelier), then two toyol. Level 2: the floor pontianak is back, the toyol come after any two
+  pontianak are caught, then the orang minyak. Level 3: as level 2, faster, waking sooner, sanity
+  draining faster. The next ghosts come early (two pontianak, one toyol) so a run stays short.
 
 ## Gadgets
 
@@ -54,8 +59,10 @@ thorn branch, hand mirror. No weapons. The player is vulnerable, not powerful.
 
 - Win: every ghost in the hall is caught, in a bottle or turned to dust (sealing the bottles with
   the iron nail comes later).
-- Lose: sanity reaches 0 (it drains faster when more of them are near), or a pontianak catches
-  the player while hunting.
+- Life (owner's decision, v36): the player has life 0 to 100 on the phone HUD, apart from sanity.
+  Strikes take part of it (never all at once), then a few seconds without being hurt; it comes back
+  slowly with the light on and no ghost near. No strike ends the run by itself.
+- Lose: life reaches 0, or sanity reaches 0 (it drains faster when more of them are near).
 
 ## Respect rules (not negotiable)
 

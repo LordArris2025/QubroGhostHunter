@@ -103,34 +103,79 @@ def head():
     return "\n".join(out)
 
 
-def figure():
-    body = [f'<ellipse cx="{CX + 24}" cy="760" rx="420" ry="640" fill="url(#shadowO)" transform="translate(24,30)"/>']
-    for centre, widths in LIMBS:
-        body.append(f'<path d="{tube(centre, widths)}" fill="url(#oil)" filter="url(#gloss)"/>')
-    for centre, widths in LIMBS:
+# Which point of each limb is the joint: 0 = shoulder or hip, 2 = elbow or knee, 4 = wrist or ankle.
+ARMS = {"left": 0, "right": 1}
+LEGS = {"left": 2, "right": 3}
+HANDS = {0: (CX - 300, 196, -24, 18), 1: (CX + 360, 236, 30, 18), 2: (CX - 360, 1290, 196, 16), 3: (CX + 340, 1350, 160, 16)}
+
+
+def highlights():
+    """The wet highlights along every limb, per segment (drawn in the same order as before the layers)."""
+    out = {i: {0: [], 1: [], 2: [], 3: []} for i in range(4)}
+    for i, (centre, widths) in enumerate(LIMBS):
         lit = [(x - w * 0.35, y - w * 0.2) for (x, y), w in zip(centre, widths)]
         for k in range(len(lit) - 1):
             (x0, y0), (x1, y1) = lit[k], lit[k + 1]
             t0, t1 = R.uniform(0.1, 0.35), R.uniform(0.55, 0.9)
             a = (x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0)
             b = (x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1)
-            body.append(f'<path d="M{f(a[0])},{f(a[1])} L{f(b[0])},{f(b[1])}" stroke="#ffffff" stroke-opacity=".75" stroke-width="{f(R.uniform(2, 4))}" stroke-linecap="round" filter="url(#blur2)"/>')
+            out[i][k].append(f'<path d="M{f(a[0])},{f(a[1])} L{f(b[0])},{f(b[1])}" stroke="#ffffff" stroke-opacity=".75" stroke-width="{f(R.uniform(2, 4))}" stroke-linecap="round" filter="url(#blur2)"/>')
             mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-            body.append(f'<circle cx="{f(mx)}" cy="{f(my)}" r="{f(R.uniform(2.5, 4.5))}" fill="#ffffff" opacity=".9"/>')
-        body.append(f'<path d="{smooth(lit)}" stroke="#9fb8e6" stroke-opacity=".25" stroke-width="14" fill="none" stroke-linecap="round" filter="url(#blur8)"/>')
-    body.append(hand(CX - 300, 196, -24, 18))
-    body.append(hand(CX + 360, 236, 30, 18))
-    body.append(hand(CX - 360, 1290, 196, 16))
-    body.append(hand(CX + 340, 1350, 160, 16))
-    body.append(torso())
-    body.append(rags())
-    body.append(f'<path d="M{CX - 60},460 q-20,160 -10,360" stroke="url(#sheen)" stroke-width="10" fill="none" stroke-linecap="round" opacity=".8"/>')
-    body.append(f'<path d="M{CX + 50},470 q14,140 6,300" stroke="url(#sheen)" stroke-width="6" fill="none" stroke-linecap="round" opacity=".55"/>')
-    body.append(head())
-    body.append(drips())
+            out[i][k].append(f'<circle cx="{f(mx)}" cy="{f(my)}" r="{f(R.uniform(2.5, 4.5))}" fill="#ffffff" opacity=".9"/>')
+    return out
+
+
+def limb_layer(i, part, lit):
+    """'upper': joint 0 to joint 2; 'lower': joint 2 to joint 4, with a round joint so the bend has no seam."""
+    centre, widths = LIMBS[i]
+    seg = slice(0, 3) if part == "upper" else slice(2, 5)
+    pts, ws = centre[seg], widths[seg]
+    shine = [(x - w * 0.35, y - w * 0.2) for (x, y), w in zip(pts, ws)]
+    body = []
+    if part == "lower":
+        # A round joint under the forearm or shin, so the bend has no seam (no gloss filter: no bump).
+        jx, jy = pts[0]
+        body.append(f'<circle cx="{f(jx)}" cy="{f(jy)}" r="{f(ws[0] * 0.96)}" fill="#05060a"/>')
+    body.append(f'<path d="{tube(pts, ws)}" fill="url(#oil)" filter="url(#gloss)"/>')
+    ks = (0, 1) if part == "upper" else (2, 3)
+    for k in ks:
+        body.extend(lit[i][k])
+    body.append(f'<path d="{smooth(shine)}" stroke="#9fb8e6" stroke-opacity=".25" stroke-width="14" fill="none" stroke-linecap="round" filter="url(#blur8)"/>')
+    if part == "lower" and i >= 2:
+        body.append(hand(*HANDS[i]))  # the foot: long toes gripping like fingers
+    return f'<g filter="url(#grain)">{"".join(body)}</g>'
+
+
+def hand_layer(i):
+    return f'<g filter="url(#grain)">{hand(*HANDS[i])}</g>'
+
+
+def main_layer():
+    return f'<g filter="url(#grain)"><ellipse cx="{CX + 24}" cy="760" rx="420" ry="640" fill="url(#shadowO)" transform="translate(24,30)"/></g>'
+
+
+def front_layer():
+    body = [torso(), rags(),
+            f'<path d="M{CX - 60},460 q-20,160 -10,360" stroke="url(#sheen)" stroke-width="10" fill="none" stroke-linecap="round" opacity=".8"/>',
+            f'<path d="M{CX + 50},470 q14,140 6,300" stroke="url(#sheen)" stroke-width="6" fill="none" stroke-linecap="round" opacity=".55"/>',
+            head(), drips()]
     return f'<g filter="url(#grain)">{"".join(body)}</g>'
 
 
 if __name__ == "__main__":
-    write("orang-minyak.svg", figure(), DEFS)
+    # The order of the calls is fixed (the seeded random numbers are drawn in this order).
+    lit = highlights()
+    front = front_layer()
+    write("orang-minyak.svg", main_layer(), DEFS)
+    for name, i in LEGS.items():
+        for part in ("upper", "lower"):
+            write(f"orang-minyak-leg-{name}-{part}.svg", limb_layer(i, part, lit), DEFS)
+    for name, i in ARMS.items():
+        for part in ("upper", "lower"):
+            write(f"orang-minyak-arm-{name}-{part}.svg", limb_layer(i, part, lit), DEFS)
+        write(f"orang-minyak-hand-{name}.svg", hand_layer(i), DEFS)
+    write("orang-minyak-front.svg", front, DEFS)
     write("orang-minyak-eyes.svg", eyes_svg(EYES, size=0.85), raw_defs="")
+    for name, i in list(ARMS.items()) + list(LEGS.items()):
+        c = LIMBS[i][0]
+        print(name, "arm" if i < 2 else "leg", "joints", [c[0], c[2], c[4]])

@@ -1,4 +1,4 @@
-/** Seeded random source (mulberry32). The only randomness allowed in src/game. */
+/** Seeded random source (mulberry32). The only randomness allowed in src/game (ESLint bans Math.random here). */
 export interface Rng {
   /** Returns a float in [0, 1). */
   next(): number;

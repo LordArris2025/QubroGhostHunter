@@ -1,0 +1,17 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "**E4.** Hook check (v36): started by the owner from the IDE task list; the agent records in `docs/evidence/v36/` what the `post-task-checks` and `post-task-docs` hooks did when the task was completed": [
+      {
+        "executionId": "18e777ed-93cb-4dc8-b77d-fca03c7aebcf",
+        "chatSessionId": "sess_2c804e90-add2-419f-9ed7-8df2d4124092",
+        "timestamp": 1795662236154
+      },
+      {
+        "executionId": "18e777ed-93cb-4dc8-b77d-fca03c7aebcf",
+        "chatSessionId": "sess_2c804e90-add2-419f-9ed7-8df2d4124092",
+        "timestamp": 1795662401033
+      }
+    ]
+  }
+}

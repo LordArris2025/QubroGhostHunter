@@ -134,14 +134,17 @@ with the toyol, then the other ghosts. The ghosts are built in later versions, n
   - _Requirements: R7, R16.1_
 - [x] **A1.** Toyol art from the generator (`tools/art/toyol.py`, rewritten): the approved portrait look (green, bald, pointed ears, yellow eyes, jagged teeth, gaunt goblin body, rags) in 14 jointed layers; manifest rev7 anchors (`shoulders`, `elbows`, `wrists`, `hips`, `knees`, `ragFile`, `frontFile`); `render/toyol.ts` (run, leap, perch, hide, eat, reach, struggle), `render/sweets.ts`; 1 new anchor test
 - [ ] **E3.** owner: start one small task from this list in the IDE (for example E4), so the two post-task hooks can be proven
-- [ ] **E4.** v34 hook check: started by the owner from the IDE task list; the agent records in `docs/evidence/v34/` what the `post-task-checks` and `post-task-docs` hooks did when the task was completed
+- [x] **E4.** Hook check (v36): started by the owner from the IDE task list; the agent records in `docs/evidence/v36/` what the `post-task-checks` and `post-task-docs` hooks did when the task was completed
 - [ ] owner: update `product.md` after the steering unlock: "the pontianak is calmed, never destroyed" no longer holds (dust is for every ghost now), and the floor pontianak is out of play for now
-## v35 (planned): levels 1–3, orang minyak
-- [ ] H8. Levels 1, 2, 3 (owner, v32: the number and the fierceness of the pontianak, then the toyol)
+## v35 (2026-11-25): evidence of Kiro use
+- [x] **E5.** `docs/KIRO_USAGE.md` rewritten so each judging question is answered with current facts, every claim checked against `docs/evidence/`; second proof of `test-game-logic-on-save` (`docs/evidence/v35/`)
+## v36 (2026-11-26): levels 1–3, orang minyak, life
+- [x] **L1.** Life 0 to 100 apart from sanity (`pack.ts`, `ui/life.ts`): strikes take life, 3 s without another hurt, slow recovery in the light, lose at life 0 or sanity 0; properties per level
+- [x] H8. (v36) Levels 1, 2, 3 (owner, v32: the number and the fierceness of the pontianak, then the toyol)
   - A `level` field; how many rows of the `PACK` table hunt (the floor pontianak comes back here), their wake windows and speeds; sanity drain rates vary
   - Level select menu before the game
   - _Requirements: Updated in design section v30 ("Levels 1–3 plan")_
-- [ ] H10. Orang minyak in the hall, two of them, after the two toyol (owner, v34: taken out for now, added back later)
+- [x] H10. (v36) Orang minyak in the hall, two of them, after one toyol (owner, v36), at level 2 and 3 (owner, v34: taken out for now, added back later)
 ## On hold: the interior and everything after (owner designs phase 2)
 The interior game of v19 to v21 (tasks 8 and 9: battery, sanity, screens, `E` pickup, notes) is built and
 tested, but `index.html` no longer loads it (`src/main-interior.ts` is kept, unused). The tasks below are not a plan.
