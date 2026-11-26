@@ -424,3 +424,10 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Hooks:** protect-steering ran on every call; the `product.md` edits went through at 10:20 with the owner's unlock. test-game-logic-on-save: not re-checked (most `src/game/` edits were by scripts). **post-task-docs: fired** (the E4 session got the reminder). **post-task-checks: fired** (a full test run at 11:06:46, 4.9 s after E4 was completed, started by no agent command).
 - **Checked:** typecheck, lint, 198 tests, build; the art rebuilt byte for byte; Chrome DevTools MCP (statuses, overlay state); headless screenshots looked at by the agent and the owner. **Not checked:** sounds by ear, a full run with a real mouse, the motion speed by eye.
 - **Process:** env `UltraHunter2026`; the version was bumped at the start of part B; CHANGELOG, documents, `check:submission`, zip last with `./owner/release.sh`; no push.
+## v37: a pause menu (Resume, Restart, Quit to title)
+- **Asked:** "how do I exit the game? there is no exit button or key". The agent proposed a pause menu and a Quit on the end card; the owner said "ya".
+- **Files:** `src/ui/phase1.ts`, `src/main.ts`, `docs/evidence/v37/`, CHANGELOG, USER_GUIDE, README, JUDGES, KIRO_USAGE, this log, `package.json` (37.0.0).
+- **Decisions:** Quit reloads the page without the address options (the simplest clean stop of all sounds and timers); a page cannot close its own tab, said in the CHANGELOG.
+- **Hooks:** protect-steering ran on every call. test-game-logic-on-save, post-task-checks, post-task-docs: not triggered (no `src/game/` save, no task from the task list).
+- **Checked:** typecheck, lint, 198 tests, build; Chrome DevTools MCP clicks on the built game; a headless screenshot. **Not checked:** the end card's Quit in a real run, Resume with a real mouse.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.

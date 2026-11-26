@@ -1,0 +1,10 @@
+Chrome DevTools MCP, v37 (2026-11-26, +08), Kiro IDE agent. Target: `vite preview` of the production build,
+http://localhost:4392/QubroGhostHunter/. The mouse is never captured in this browser, so the hall shows the pause menu.
+1. new_page ?hall=1&level=1&light=1, then evaluate_script (visible buttons and headings):
+   -> ["Paused","Resume","Restart","Quit to title","WASD walk · mouse look · ..."]
+2. click "Restart" (level given in the address): the hall starts again, the pause menu shows again (no capture). URL unchanged.
+3. click "Quit to title" -> page navigated to http://localhost:4392/QubroGhostHunter/ ; visible: ["Qubro Ghost Hunter","Start"]
+4. navigate ?hall=1&light=1 (no level): visible ["Choose a level", 1, 2, 3]; key Digit2 -> ["Resume","Restart","Quit to title"];
+   click "Restart" -> ["Choose a level", 1, 2, 3] (the level menu again)
+Not checked here: the end card's new "Quit to title" button (needs a win or a loss); Resume with a real mouse capture.
+Screenshot: headless-pause-menu.png (headless Chrome, same URL as step 1).

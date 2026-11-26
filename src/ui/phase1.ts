@@ -15,6 +15,10 @@ export interface Phase1Screens {
 export interface Phase1Handlers {
   onStart(): void;
   onRestart(): void;
+  /** v37: the pause menu. */
+  onResume(): void;
+  onRestartHere(): void;
+  onQuit(): void;
 }
 
 export function createPhase1Screens(parent: HTMLElement, handlers: Phase1Handlers): Phase1Screens {
@@ -61,7 +65,7 @@ export function createPhase1Screens(parent: HTMLElement, handlers: Phase1Handler
       root.style.display = 'flex';
       root.style.opacity = '1';
       root.style.backgroundImage = 'none';
-      root.style.pointerEvents = name === 'paused' ? 'none' : 'auto';
+      root.style.pointerEvents = 'auto';
       if (name === 'title') {
         root.style.backgroundColor = 'rgba(5,7,13,0.55)';
         root.style.backgroundImage = `linear-gradient(rgba(5,7,13,0.45),rgba(5,7,13,0.8)),url(${import.meta.env.BASE_URL}art/backdrop-manor.svg)`;
@@ -81,8 +85,11 @@ export function createPhase1Screens(parent: HTMLElement, handlers: Phase1Handler
       } else if (name === 'paused') {
         root.style.backgroundColor = 'transparent';
         root.append(
-          text('p', 'Paused. Click to continue.', 'color:#cfd8dc;margin:0;'),
-          text('p', 'WASD walk · mouse look · F flashlight · 1 2 3 power · Q electric · R ray · E use · H help · M sound · P perf · Esc pause', small),
+          text('p', 'Paused', 'font:600 26px system-ui,sans-serif;letter-spacing:0.08em;color:#e8f6ff;margin:0;'),
+          button('Resume', handlers.onResume),
+          button('Restart', handlers.onRestartHere),
+          button('Quit to title', handlers.onQuit),
+          text('p', 'WASD walk · mouse look · F flashlight · 1 2 3 power · Q rope · G sweets · R ray · E use · H help · M sound · L low-flash · P perf · Esc pause', small),
         );
       } else {
         root.style.backgroundColor = '#000';

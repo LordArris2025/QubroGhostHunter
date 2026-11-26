@@ -236,7 +236,11 @@ function showEnd(won: boolean, why: string): void {
     endCard.style.display = 'none';
     chooseLevel();
   });
-  endCard.append(h, p, again);
+  const quit = document.createElement('button');
+  quit.textContent = 'Quit to title';
+  quit.style.cssText = again.style.cssText;
+  quit.addEventListener('click', quitToTitle);
+  endCard.append(h, p, again, quit);
   endCard.style.display = 'flex';
 }
 if (clean) {
@@ -416,7 +420,23 @@ function startRun(): void {
   controls.lock();
 }
 
-const screens = createPhase1Screens(app, { onStart: startRun, onRestart: startRun });
+/** v37: back to the title screen. A fresh load of the page, so every sound and timer stops cleanly. */
+function quitToTitle(): void {
+  window.location.assign(`${window.location.pathname}`);
+}
+const screens = createPhase1Screens(app, {
+  onStart: startRun,
+  onRestart: startRun,
+  onResume: () => controls.lock(),
+  // In the hall: the level menu again; outside: the walk from the lane again.
+  onRestartHere: () => {
+    if (mode === 'hall') {
+      hallOver = true;
+      chooseLevel();
+    } else startRun();
+  },
+  onQuit: quitToTitle,
+});
 
 function wantedScreen(): Phase1Screen | null {
   if (!started) return 'title';

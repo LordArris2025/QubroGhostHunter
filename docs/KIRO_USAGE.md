@@ -5,12 +5,13 @@ the facts of the current build (v36) and names the file that proves it. Where
 a feature was not used, or has no proof, this says so. The per-task record is in
 [kiro-log.md](kiro-log.md); the raw proof is in [`docs/evidence/`](evidence/).
 
-Status: v36, 2026-11-26.
+Status: v37, 2026-11-26.
 
 ## Evidence at a glance
 
 | Kiro feature | Proof | What it shows |
 |---|---|---|
+| MCP Chrome DevTools (v37) | [`v37/mcp-chrome-devtools-v37.txt`](evidence/v37/mcp-chrome-devtools-v37.txt) | Clicked the new pause menu on the built game: Restart goes back to the level menu, Quit to title reloads to the title screen |
 | Hooks `post-task-checks`, `post-task-docs` (v36, first proof) | [`v36/README.md`](evidence/v36/README.md) | The owner started task E4 from the IDE task list. On completion (11:06:41.093, Kiro log) `post-task-docs` gave the E4 session its Definition-of-done reminder, and a full Vitest run of 16 files started at 11:06:46.011 that no agent command started (`post-task-checks`). Side effect: the E4 session wrote a wrong CHANGELOG line, corrected |
 | Steering changed with the owner's unlock (v36) | CHANGELOG v36, `product.md` | Orang minyak in the hall, levels 1 to 3, life in Win / lose; the edits went through at 10:20 while the unlock existed; the owner removed it afterwards |
 | MCP Chrome DevTools (v36) | [`v36/mcp-chrome-devtools-v36.txt`](evidence/v36/mcp-chrome-devtools-v36.txt) | All 13 orang minyak layer files and `manifest.json` status 200 on the built game; the hurt overlay off when nobody is hurt |

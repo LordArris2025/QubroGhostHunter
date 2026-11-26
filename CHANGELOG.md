@@ -4,6 +4,11 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v37 (2026-11-26, a pause menu with Resume, Restart and Quit to title)
+- **Owner's request:** there was no way to leave the game. `Esc` (releasing the mouse) now opens a pause menu with three buttons: **Resume**, **Restart** (in the hall: the level menu again; outside: the walk from the lane again) and **Quit to title** (a fresh load of the page, so every sound and timer stops). The end card (won or lost) also has **Quit to title** next to "Try the hall again". A browser page cannot close its own tab, so "quit" means back to the title. Clicking elsewhere no longer resumes; use Resume.
+- Files: `src/ui/phase1.ts` (pause menu, handlers), `src/main.ts` (wiring, end card button). No change in `src/game/`.
+- Evidence `docs/evidence/v37/`: the Chrome DevTools MCP clicks on the built game (Restart to the level menu, Quit to the title) and a headless screenshot of the pause menu. Not checked: the end card's Quit button in a real win or loss, Resume with a real mouse.
+- Tests: 198 in 16 files; typecheck, lint, build pass.
 ## v36 (2026-11-26, levels 1 to 3, the orang minyak, a life bar; the post-task hooks proven)
 - **Levels 1, 2, 3** (owner, task H8): `LEVELS` and the `level` column in `PACK` (`src/game/pack.ts`). Level 1 is v34 (two pontianak, then two toyol). Level 2 brings back the floor pontianak and adds two orang minyak. Level 3 is level 2 with 1.2 times the speed, wake windows times 0.6 and sanity drain times 1.35. A level menu (`src/ui/levels.ts`, keys 1 2 3 or a click) comes after the front door and after "Try the hall again"; `?level=N` skips it.
 - **The next ghosts come early** (owner, so a run fits a short video): the toyol wake once any two pontianak are caught (at level 2 the third keeps hunting), and the orang minyak once one toyol is caught (the second keeps hunting). New column `afterCount`. Only one ghost attacks at a time, all kinds counted together.

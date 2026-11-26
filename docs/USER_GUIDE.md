@@ -18,6 +18,7 @@ For judges and players. Status: describes the build as of v36 (2026-11-26). v36:
 | `1 2 3` | Flashlight power: 1 lamp, 2 brighter and wider, 3 bright light. 2 stops a lunge at you; 3 also drives her back from the tongue. |
 | `Q` | Electric rope (or right click): thrown from the flashlight, it ties a weak ghost in the beam. Keep the beam on her about 2.5 s while she struggles and she is pulled into a bottle; lose the beam for half a second and she tears free. A strong ghost shrugs it off |
 | `1` `2` `3` in the level menu | Choose level 1, 2 or 3 before the hall (v36); a click works too |
+| `Esc` | Pause menu (v37): Resume, Restart (the level menu in the hall), Quit to title. The end card also has Quit to title |
 | `G` | Set down sweets in front of you (v34): a toyol runs to them and stops to eat; while it eats, the light weakens it fast. One handful at a time |
 | `R` | Ray pointer on or off (from the flashlight tip); aim it at the glowing ? sign and click for help |
 | `H` | Help |
