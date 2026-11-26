@@ -4,6 +4,10 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v39 (2026-11-26, a two-minute judge summary by criterion; documents only)
+- **`JUDGES.md`** has a new section at the top: one block per judging criterion (potential impact, technological implementation, design, innovation, presentation), each claim tied to a file in the repository, a demo walkthrough under 3 minutes with timings, the testing aids for recording, and the honest limits. The version history below it is unchanged. `README.md` and `docs/DEVPOST_SUBMISSION.md` link to it.
+- Claims were checked against the code and evidence (46 captioned cues in `captions.ts`, 58 SVG files, 198 tests, the model choices in kiro-log). The summary says plainly that the game is entertainment with a cultural side, not a workflow tool.
+- No code change. Tests: 198 in 16 files.
 ## v38 (2026-11-26, the night wind is a soft, faraway breeze)
 - **Owner's note:** the wind outside sounded like waves on a beach. Cause: filtered noise whose level and pitch rose and fell evenly every 7.7 s. **Now (owner: "angin sepoi-sepoi, sayup"):** gusts at random times and lengths with calm gaps of 2.5 to 9.5 s (swell 1.6 to 4 s, a short hold, fade 2 to 6 s), about 7 times quieter between gusts and half as loud at their peak, a thinner breathy band near 600 Hz plus a faint sigh near 1500 Hz, the top rolled off so it sounds far away, and a faint leaf rustle only in strong gusts. The room tone no longer goes through the gusts (same level as before). Insects and the hall's muffled wind are unchanged.
 - Files: `src/audio/engine.ts` only. The owner listened and approved it before the zip.

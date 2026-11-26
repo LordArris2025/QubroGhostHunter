@@ -7,7 +7,112 @@
 | Source (public GitHub) | https://github.com/LordArris2025/QubroGhostHunter |
 | Hackathon | Kiroween 2026, category **Costume Contest** |
 | Rule-by-rule evidence | [COMPLIANCE.md](COMPLIANCE.md) |
-| How Kiro was used | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) (one section per judging question, evidence table at the top, v36) and [docs/kiro-log.md](docs/kiro-log.md); raw proof in [docs/evidence/](docs/evidence/) |
+| How Kiro was used | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) (one section per judging question, evidence table at the top, v39) and [docs/kiro-log.md](docs/kiro-log.md); raw proof in [docs/evidence/](docs/evidence/) |
+
+## Two-minute summary by judging criterion (v39)
+Every claim below points to a file in this repository. Nothing here is planned work.
+
+**What it is.** A first-person horror game in the browser. You walk from a kampung graveyard lane into a ruined
+colonial manor and catch Malaysian folklore ghosts (pontianak, toyol, orang minyak) with a flashlight and an
+electric rope. A run takes a few minutes and needs only a keyboard and a mouse.
+
+### 1. Potential impact
+- **Audience:** players who like short horror games, and players outside Malaysia who have never met these
+  ghosts. It is entertainment with a cultural side, not a productivity tool. We do not claim it solves a workflow problem.
+- **Folklore told respectfully:** in-game text says "in folklore" for the traditional part and labels the
+  project's own inventions (the tongue, the rope, the dust, the toyol's tricks). There are no religious symbols,
+  no pocong and no gore (respect rules in `product.md`, checked in [COMPLIANCE.md](COMPLIANCE.md)).
+- **Accessible:**
+  - All 46 sound cues are listed with a caption (`src/audio/captions.ts`). Cues from a direction say which side
+    ("a small giggle at your back"), so deaf players get the same scares.
+  - Reduced motion follows the OS setting (`prefers-reduced-motion`): no camera snaps, no light stutter.
+  - Low-flash mode (`L`): no stutter, dimmer sparks.
+  - The hurt signal is a slow red edge, never a flash.
+  - The life bar shows its number. There is no loud jump scare (a limiter on the master).
+- **Short and replayable:** levels 1 to 3, and a pause menu with Restart and Quit (`Esc`).
+
+### 2. Technological implementation
+- **Stack:** Three.js + TypeScript (strict) + Vite + Web Audio. Every sound is synthesized; there are no audio files.
+  The site is static, with no backend and no network calls at runtime.
+- **Rules are pure and tested:** all ghost behaviour, fairness, life, sanity, battery and score live in
+  `src/game/` with no Three.js, DOM, audio or `Math.random`. ESLint enforces this
+  ([probe](docs/evidence/v31/steering-rule-enforced-by-eslint.txt)). There are 198 tests, including fast-check
+  properties:
+  - never two attackers at once;
+  - a simulated player can always win at every level (no soft lock);
+  - life stays in 0..100, and no single strike takes it all.
+  
+  Two of these properties found real problems: the orang minyak sliding in mid-air, and a level 3 balance flaw.
+- **State and coordinate guards:**
+  - `stepPack` ignores NaN, negative time steps and bad positions.
+  - Ghosts are clamped inside the hall.
+  - The orang minyak moves only along walls and the floor (`oilWaypoint`).
+  - The light can never be lost for good: the battery recharges by itself, and the light-out times are bounded and tested.
+  - After a strike there are 3 s without another hurt.
+- **Art placed by data, not guesses:** each ghost is cut into jointed layers. Its anchor points (eyes, shoulders,
+  elbows, wrists, hips, knees) are in `public/art/manifest.json` and read at runtime (`src/render/art-anchors.ts`,
+  with tests on the real manifest).
+- **Kiro:**
+  - Spec-driven tasks with requirement ids.
+  - Four steering files, plus the owner's global rules.
+  - Four hook files, each with live proof: steering guard blocks, a test run on save, and both post-task hooks (v36).
+  - Chrome DevTools MCP to check the built game: asset load status, captions, frame rate on the real GPU.
+  - A cheap custom docs agent whose output was checked and corrected.
+  
+  Details and proof: [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md).
+- **Model and workflow choices:**
+  - The art comes from seeded Python generators (`tools/art/`, standard library only). The agent writes code that
+    draws, so `bash tools/art/build.sh` rebuilds every SVG byte for byte, and no image model is in the loop.
+  - Different models were used per stage: Claude Opus for the ghosts and props, Kimi K3 for the backdrops
+    (kiro-log), the smallest Haiku model for the headless Kiro CLI checks, and a small model for the docs agent.
+
+### 3. Design
+- **Two visual voices that never mix:** the phone HUD is cold, clean, sans-serif with a cyan glow (life bar,
+  status line, level and pause menus). The house speaks through a handwritten paper notebook (`style-and-atmosphere.md`).
+- **Light is the interface:** the room is near-black, with dense fog. The flashlight cone is your only light, and
+  its power `1 2 3` is also your weapon. The red eyes (pontianak, orang minyak) and yellow eyes (toyol) glow
+  through the dark, so you can find a threat before you can see its body.
+- **Fear cues that also carry information:**
+  - The room goes silent 2.2 s before every attack (a caption says so).
+  - The pontianak's cry is inverted, as in folklore: faint means near, loud means far.
+  - The tracker in your left hand rises when a ghost is near.
+  - Captions name the side a sound comes from.
+  
+  Each scare tells you what to do next: aim, raise the power, or throw the rope.
+- **A complete loop:** title, walk outside, door, level menu, hall, catch, win or lose card, restart or quit.
+  All 58 art files are original (generated by our own code).
+
+### 4. Innovation
+- Southeast Asian folklore ghosts as playable rules, not only skins:
+  - the pontianak's inverted cry is a navigation cue;
+  - the toyol's love of sweets is a lure mechanic (`G`);
+  - the orang minyak's slipperiness is a wall-and-floor crawler that slides at you.
+- One way to catch every ghost (weaken it with light, then bottle it or turn it to dust), so it is easy to learn.
+- Several ghosts at once with a fairness rule proven by property tests: only one attacks at a time.
+- Art generated as code with joint anchors, so the approved still picture and the animated figure are the same files.
+
+### 5. Presentation: demo walkthrough (under 3 minutes)
+| Time | Beat | What to show |
+|---|---|---|
+| 0:00–0:20 | Problem and audience | Title on the manor backdrop; one line: Malaysian folklore horror, playable in a browser |
+| 0:20–0:50 | Atmosphere | The lane: moon, fog, crickets, the soft wind; red eyes at the gate; push the door (`E`) |
+| 0:50–1:10 | Core function | Level menu (`1`); the dark hall; flashlight `F`, power `1 2 3`; the tracker rising |
+| 1:10–1:50 | Spooky UI that helps | Silence before an attack; a faint cry means she is near; she weakens in the beam; `Q` rope into a bottle |
+| 1:50–2:20 | More ghosts | Two caught, the toyol come out; sweets `G` lure one; one toyol caught, the orang minyak on the wall (level 2) |
+| 2:20–2:45 | Stakes and fairness | A strike: life bar drops, red edge, "[you are hurt]"; the light always comes back |
+| 2:45–3:00 | Resolution | Win card with the score; a glimpse of the Kiro spec, hooks and evidence folder |
+
+Testing aids for recording a clean video (see [docs/USER_GUIDE.md](docs/USER_GUIDE.md)): `?level=1` skips the menu,
+`?toyol=1` and `?oil=1` start later in the run, and `?wake=N` sets when the first pontianak wakes.
+Level 1 and level 2 runs by the simulated player take about 55 s and 90 s inside the hall.
+
+### Honest limits
+- The agent did not play a full run with a real mouse or judge the sounds by ear. The owner did the listening and
+  approved the pictures.
+- Headless screenshots in clean mode show a faint red tint at the edges; the cause has not been found.
+- The demo video link above is still a placeholder.
+
+## Status by version (history)
 
 **Phase 1 (v22):** the outside of the manor is playable: a first-person walk from a graveyard lane to the front door in 3D, with 3D hands (flashlight and ghost tracker, v23), a ray pointer and a floating help button, a ruined manor and wind-blown fog (v24), fog, a full moon, red eyes in the bushes, and synthesized sound with captions. It ends at the door; the inside is phase 2.
 

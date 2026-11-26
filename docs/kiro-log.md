@@ -438,3 +438,10 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Hooks:** protect-steering ran on every call. The other three: not triggered.
 - **Checked:** typecheck, lint, 198 tests, build; the owner listened with `./run.sh`.
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v39: a two-minute judge summary by criterion (documents only)
+- **Asked:** a judge-facing summary for the five criteria and a demo walkthrough, grounded in the code, no invented features, nothing broken.
+- **Files:** `JUDGES.md` (new top section), `README.md`, `docs/DEVPOST_SUBMISSION.md`, `docs/KIRO_USAGE.md` (status line), CHANGELOG, this log, `package.json` (39.0.0).
+- **Disagreements:** the request asked how the spooky cues improve "triage speed" for a "workflow" problem. This is a game, so the summary does not claim a workflow problem. It shows instead how each scare also carries information (the silence before an attack, the inverted cry, captions with a side, the tracker). It also says that the art is SVG drawn by code, not raster images.
+- **Hooks:** protect-steering ran on every call; the others were not triggered.
+- **Checked:** every number against the repository; tests, build and `check:submission` before the zip.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
