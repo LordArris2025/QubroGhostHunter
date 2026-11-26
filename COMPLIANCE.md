@@ -2,12 +2,12 @@
 
 Project: Qubro Ghost Hunter. Category: **Costume Contest** (haunting, polished UI).
 Source of the rules: [Kiroween 2026 overview](https://kiroween.devpost.com/) and
-[Official Rules](https://kiroween.devpost.com/rules), read on 2026-11-21.
+[Official Rules](https://kiroween.devpost.com/rules), read on 2026-11-21 and read again in full on 2026-11-27 (the rules were last updated on 16 Nov 2026, to include residents of Australia).
 Check again before submitting: rules can be updated.
 
-Key dates (from the rules): Submission Period 30 Oct 2026 to **4 Dec 2026, 2:00 PM Pacific Time**.
+Key dates (from the rules): Submission Period 30 Oct 2026 to **4 Dec 2026, 2:00 PM Pacific Time** (5 Dec, 6:00 AM in Malaysia). Judging Period 16 Dec 2026 to 29 Jan 2027, 1:00 PM PT. Winners on or around 3 Feb 2027.
 Owner's own target (v11 plan): everything ready by 29 Nov 2026, feature freeze at the end of 27 Nov.
-Status on 2026-11-27: the build is at v49 (v49: the blog post and its pictures, documents only; v48: a system diagram and the setup, documents only; v47: a brighter orang minyak picture; v46: a picture of every ghost in README and JUDGES, documents only; v45: 30 s to look round the hall, a deep "woof"; v44: the dog's bark and howl; v43: new outside scenery; v39 to v42 were documents only); what is left is outside the code (rows marked PENDING).
+Status on 2026-11-27: the build is at v51 (v51: the warnings in the rules, documents only; v50: shorter notes, documents only; v49: the blog post and its pictures, documents only; v48: a system diagram and the setup, documents only; v47: a brighter orang minyak picture; v46: a picture of every ghost in README and JUDGES, documents only; v45: 30 s to look round the hall, a deep "woof"; v44: the dog's bark and howl; v43: new outside scenery; v39 to v42 were documents only); what is left is outside the code (rows marked PENDING).
 No changes to a submission after the deadline.
 
 Status words: **VERIFIED** (checked in code or by script), **IN PROGRESS** (being built),
@@ -17,7 +17,7 @@ Automatic check: `npm run check:submission` (see `tools/submission-check.mjs`).
 
 | Rule | Evidence | Status |
 |---|---|---|
-| Working software application built with Kiro | Kiro IDE for steering, spec, implementation, art generators and documents; Kiro CLI headless as a second checker and, with the Chrome DevTools MCP, for frame-rate measurement; proof in `docs/evidence/`. Write-up in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md), per-task record in [docs/kiro-log.md](docs/kiro-log.md). The game is playable from the title to a win or lose card (v49: 202 tests, build passes) | VERIFIED |
+| Working software application built with Kiro | Kiro IDE for steering, spec, implementation, art generators and documents; Kiro CLI headless as a second checker and, with the Chrome DevTools MCP, for frame-rate measurement; proof in `docs/evidence/`. Write-up in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md), per-task record in [docs/kiro-log.md](docs/kiro-log.md). The game is playable from the title to a win or lose card (v51: 202 tests, build passes) | VERIFIED |
 | New project, built during 30 Oct to 4 Dec 2026 | Repository started on 2026-11-21 from an empty folder. No earlier code reused. Only public libraries (see [CREDITS.md](CREDITS.md)). Local git history: 32 commits from 2026-11-21 to 2026-11-26 (checked 2026-11-26, v40) | VERIFIED |
 | Disclose pre-existing code | None. All libraries are listed in CREDITS.md | VERIFIED |
 | Category fits: Costume Contest (haunting UI, spooky design that helps the function) | Fog, scarce light and synthesized sound are the main feature ([style-and-atmosphere.md](.kiro/steering/style-and-atmosphere.md)). Built (v43): the graveyard lane of Malay batu nisan, the front yard (an abandoned car, a stable, a fountain) and the ruined manor outside, the dark hall, a level menu, pontianak, toyol and orang minyak with jointed art, the phone-style HUD (status line, life bar, menus) and the paper notebook. The scares carry information (silence before an attack, the inverted cry, captions with a side, the tracker): see [JUDGES.md](JUDGES.md) | VERIFIED |
@@ -39,6 +39,26 @@ Automatic check: `npm run check:submission` (see `tools/submission-check.mjs`).
 | Eligibility: age of majority, country not excluded, team of at most 3 | Entrant to confirm on the Devpost form. The rules list excluded countries | PENDING (entrant) |
 | Accessibility and safety (not a rule, but part of "polished") | Built: captions for 49 of the 50 sound cues, all but the flashlight click (`src/audio/captions.ts`), reduced motion from the OS setting, low-flash mode (`L`), the hurt signal is a slow red edge, no rapid full-screen flashes, a limiter on the master. Not built: volume and quality settings | VERIFIED (partly; settings planned) |
 
+## Warnings in the rules (what can disqualify an entry)
+
+Every warning in the rules and the overview page, checked on 2026-11-27. Neither page asks for a content warning in the game, the video or the form.
+
+| Warning in the rules | What we do | Status |
+|---|---|---|
+| "Do NOT add the /.kiro directory or sub-folders to your .gitignore, as this could disqualify your submission." | `.kiro/` stays committed; `check:submission` fails if `.gitignore` names it | VERIFIED |
+| "Insufficient use of Kiro will result in disqualification at the Judges' sole discretion." | Kiro use is shown in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md), [docs/kiro-log.md](docs/kiro-log.md) and `docs/evidence/` | VERIFIED |
+| Only new projects: projects started before 30 Oct 2026, including Kiroween 2025 projects, are not eligible | Started on 2026-11-21 from an empty folder | VERIFIED |
+| Entrants "must disclose any other pre-existing code or work incorporated into the Project" | None. "Disclosures" in [docs/DEVPOST_SUBMISSION.md](docs/DEVPOST_SUBMISSION.md); libraries in [CREDITS.md](CREDITS.md) | VERIFIED (paste into the form) |
+| "No extensions will be granted. Late Submissions will not be accepted." After the Submission Period, the submission cannot be changed | Submit before 4 Dec 2026, 2:00 PM PT (5 Dec, 6:00 AM in Malaysia); save a draft on Devpost early | PENDING (owner) |
+| The project must stay free and open to the judges until the Judging Period ends (29 Jan 2027, 1:00 PM PT). "Failure to provide access to the Project for testing when requested may result in disqualification." | After submitting, keep the repository public and GitHub Pages on until then | PENDING (owner, after submitting) |
+| The video "must not include third party trademarks, or copyrighted music or other material" without permission | Only the game's own synthesized sound; no stock music | PENDING (video) |
+| Social Blitz: the post must start with `#KiroweenHackathon26`. "Social profiles that do not match other submission details may be disqualified." Posts are judged on "original thoughts vs AI writing" | Post from your own account, matching your Devpost details, in your own words | Optional |
+| Bonus Blog: the post "must mention it is being written as part of the Kiroween 2026 hackathon" and must be published during the Submission Period | [docs/BLOG_POST.md](docs/BLOG_POST.md) says so at the top and at the end; publish it before 4 Dec | Optional (draft ready) |
+| Kiro credits: request by 1 Dec 2026, 12:00 PM PT (2 Dec, 4:00 AM in Malaysia); redeem by 4 Dec. "Expired credit codes will not be replaced." | Only if more credits are needed | Optional |
+| Winners: identity and role are verified, and tax forms may be needed (W-8BEN for residents outside the US), returned within 10 business days | Only if a prize is won | Note |
+
+Judges may score from the text, the images and the video alone, without playing, and the judging may use automated AI-driven analysis. So the Devpost text, the gallery pictures and the video must be complete and accurate.
+
 ## Optional bonus prizes (all optional, none needed)
 
 | Bonus | What it needs | Status |
@@ -56,4 +76,6 @@ Automatic check: `npm run check:submission` (see `tools/submission-check.mjs`).
 4. Live URL opens in a private window with no login.
 5. Video is public, under 3:00, and the video placeholder is replaced in README, JUDGES and the Devpost text.
 6. Kiro write-up and description pasted into the form.
-7. Submit before **4 Dec 2026, 2:00 PM PT**. Do not push after that.
+7. Submit before **4 Dec 2026, 2:00 PM PT** (5 Dec, 6:00 AM in Malaysia). Do not push after that.
+8. In the form, choose the category **Costume Contest** and the bonus prizes you enter (blog, social post), with their URLs.
+9. After submitting, keep the repository public and GitHub Pages on until the Judging Period ends (29 Jan 2027, 1:00 PM PT).

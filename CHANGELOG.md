@@ -4,9 +4,16 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v51 (2026-11-27, the warnings in the rules; documents only)
+- **Asked** (owner): where do the rules say we must give a warning? He pasted the Official Rules and the overview page. Neither asks for a content warning in the game, the video or the form.
+- **`COMPLIANCE.md`** has a new section, "Warnings in the rules": every line in the rules that can disqualify an entry or cost a prize, quoted, with what we do and its status. New there: the project must stay free and open to the judges until the Judging Period ends (29 Jan 2027, 1:00 PM PT); a social profile that does not match the submission details may be disqualified; the Kiro credit dates; the winners' checks and tax forms. The key dates now add the Judging Period, the winners' date and Malaysia time, and the checklist "Before you click Submit" has two more steps.
+- No code change. Tests: 202 in 16 files.
+## v50 (2026-11-27, shorter v49 notes; documents only)
+- **Owner:** shorter v49 entries about the blog post, here and in `docs/kiro-log.md`. The post and its pictures are unchanged.
+- No code change. Tests: 202 in 16 files.
 ## v49 (2026-11-27, the Kiroween blog post and its pictures; documents only)
 - **Asked** (owner): put the blog post in the zip so that it goes to GitHub. The post was written after v48, in the owner's Downloads folder, and its new pictures were not in the repository, so their links could not work.
-- **New `docs/BLOG_POST.md`:** the blog post for the optional Bonus Blog Prize, written in the owner's voice. It is not published yet. It goes on a blog (dev.to or Hashnode suggested) once the repository is public, and its address then replaces `ADD_BLOG_URL_HERE` in `docs/DEVPOST_SUBMISSION.md`. The post still has the video placeholder, and it says "Source" without "(MIT)" (owner's choice); the licence and all documents stay MIT.
+- **New `docs/BLOG_POST.md`:** the blog post for the optional Bonus Blog Prize. It is not published yet. It goes on a blog (dev.to or Hashnode suggested) once the repository is public, and its address then replaces `ADD_BLOG_URL_HERE` in `docs/DEVPOST_SUBMISSION.md`. The post still has the video placeholder, and it says "Source" without "(MIT)" (owner's choice); the licence and all documents stay MIT.
 - **New `docs/blog/`:** the post's six pictures. A cover made from our own `backdrop-manor.svg` and `pontianak.svg`; the front yard in first person, taken with the performance panel off; the game flow; the system diagram (the modules of `docs/ARCHITECTURE.md`, in the game's palette); and two crops of the Kiro IDE screenshot `docs/evidence/v31/ide-agent-hooks-2.png` (the Kiro panel, and the chat marking each tool call on which a hook ran). The post loads them from GitHub, so they show only after the repository is public.
 - **Linked from** `README.md`, `JUDGES.md` and `docs/README.md`. `docs/DEVPOST_SUBMISSION.md` points to the draft and lists more pictures for the Devpost gallery; `COMPLIANCE.md` (the blog prize row) and `docs/TRACEABILITY.md` (R23) note the draft; `CREDITS.md` says how the pictures were made; `docs/ARCHITECTURE.md` links the diagram picture.
 - No code change. Tests: 202 in 16 files.
