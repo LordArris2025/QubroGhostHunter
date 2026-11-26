@@ -20,13 +20,35 @@ export const PLAYER_RADIUS = 0.3;
 const SOUTH_LIMIT = 45;
 const NORTH_LIMIT = -22.6;
 
+/**
+ * v43: the things in the front yard the player cannot walk through (boxes on the floor, metres). The old
+ * car (left, by the gate), the dry colonial fountain (left, by the house) and the side walls of the horse
+ * stable (right; its front is open and you can step inside). The middle of the yard (|x| < 2.5) stays clear
+ * from the gate to the door.
+ */
+export interface YardBlock {
+  readonly id: 'car' | 'fountain' | 'stableNorth' | 'stableSouth';
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minZ: number;
+  readonly maxZ: number;
+}
+export const YARD_BLOCKS: readonly YardBlock[] = [
+  { id: 'car', minX: -6.75, maxX: -4.25, minZ: -7.6, maxZ: -2.4 }, // the car and its lean-to's posts
+  { id: 'fountain', minX: -6.6, maxX: -3.4, minZ: -16.6, maxZ: -13.4 },
+  { id: 'stableSouth', minX: 4.5, maxX: 8.6, minZ: -6.15, maxZ: -5.85 },
+  { id: 'stableNorth', minX: 4.5, maxX: 8.6, minZ: -14.15, maxZ: -13.85 },
+];
+function inBlock(x: number, z: number, r: number): boolean {
+  return YARD_BLOCKS.some((b) => x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r);
+}
 /** True if a player of radius `r` can stand at (x, z): in the lane, the gate opening or the front yard. */
 export function isWalkableOutside(x: number, z: number, r: number = PLAYER_RADIUS): boolean {
   if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
   if (z > SOUTH_LIMIT - r || z < NORTH_LIMIT + r) return false;
   if (z > 2) return Math.abs(x) <= 2.0 - r; // lane between the two fences
   if (z >= -1) return Math.abs(x) <= 1.4 - r; // the gate opening
-  return Math.abs(x) <= 8.5 - r; // the front yard
+  return Math.abs(x) <= 8.5 - r && !inBlock(x, z, r); // the front yard, round the car, the fountain and the stable walls
 }
 
 const MAX_STEP = PLAYER_RADIUS / 2;

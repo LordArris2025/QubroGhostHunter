@@ -1,6 +1,6 @@
 {
   "name": "qubro-ghost-hunter",
-  "version": "42.0.0",
+  "version": "43.0.0",
   "private": true,
   "type": "module",
   "description": "First-person haunted manor browser game for Kiroween 2026.",

@@ -668,6 +668,16 @@ export function createAudioEngine(): AudioEngine {
         case 'appear':
           burst(t, 1.1, 300, 1400, 0.025, (rng.next() - 0.5) * 0.4, 0.05);
           break;
+        // ----- v43: the front yard -----
+        case 'stableChain':
+          for (let i = 0; i < 4; i++) burst(t + i * 0.22 + rng.next() * 0.05, 0.05, 2800, 7500, 0.012, 0.6, 0.5);
+          break;
+        case 'ropeCreak':
+          woodCreak(0.9, 1.6, 0.018, 0.5, 0.6);
+          break;
+        case 'carCritters':
+          for (let i = 0; i < 14; i++) burst(t + i * 0.07 + rng.next() * 0.04, 0.025, 2000, 6500, 0.014, -0.5, 0.3);
+          break;
         // ----- v36: the orang minyak, being hurt -----
         case 'oilWake':
           // A wet, sticky slither and a slow drip. Quiet.

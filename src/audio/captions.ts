@@ -46,6 +46,9 @@ export const CUE_IDS = [
   'oilWake',
   'oilSlide',
   'hurt',
+  'stableChain',
+  'ropeCreak',
+  'carCritters',
 ] as const;
 export type CueId = (typeof CUE_IDS)[number];
 
@@ -96,4 +99,7 @@ export const CAPTIONS: Readonly<Partial<Record<CueId, string>>> = {
   oilWake: '[something wet and heavy slithers over the wall]',
   oilSlide: '[a slick wet rush over the boards, towards you]',
   hurt: '[you are hurt]',
+  stableChain: '[a chain clinks softly in the stable]',
+  ropeCreak: '[a rope creaks, slowly, on its own]',
+  carCritters: '[small claws scratch inside the old car]',
 };

@@ -385,6 +385,68 @@ export function rottenWoodTexture(): Texture {
   );
 }
 
+/**
+ * The pale shape that passes behind the broken tower window (v43): a woman in white with long black hair,
+ * soft at the sides as if seen through dirty glass. Tiny on screen, so only the shape matters.
+ */
+export function towerGhostTexture(): Texture {
+  const W = 128;
+  const H = 320;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+  if (g) {
+    // The white gown from the shoulders down, fading out at the hem.
+    const gown = g.createLinearGradient(0, 90, 0, H);
+    gown.addColorStop(0, 'rgba(236,240,248,0.95)');
+    gown.addColorStop(0.7, 'rgba(236,240,248,0.5)');
+    gown.addColorStop(1, 'rgba(236,240,248,0)');
+    g.fillStyle = gown;
+    g.beginPath();
+    g.moveTo(40, 96);
+    g.quadraticCurveTo(64, 82, 88, 96);
+    g.lineTo(108, H);
+    g.lineTo(20, H);
+    g.closePath();
+    g.fill();
+    // The pale face, long and narrow.
+    g.fillStyle = 'rgba(240,243,251,0.95)';
+    g.beginPath();
+    g.ellipse(64, 58, 15, 22, 0, 0, Math.PI * 2);
+    g.fill();
+    // Long black hair: a dark crown, and two heavy locks over the cheeks, down past the shoulders.
+    g.fillStyle = 'rgba(5,7,13,0.94)';
+    g.beginPath();
+    g.ellipse(64, 40, 21, 15, 0, Math.PI, Math.PI * 2);
+    g.fill();
+    for (const side of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(64 + side * 4, 26);
+      g.quadraticCurveTo(64 + side * 26, 30, 64 + side * 24, 90);
+      g.lineTo(64 + side * 30, 220);
+      g.lineTo(64 + side * 16, 214);
+      g.quadraticCurveTo(64 + side * 12, 120, 64 + side * 9, 62);
+      g.quadraticCurveTo(64 + side * 8, 40, 64 + side * 4, 26);
+      g.closePath();
+      g.fill();
+    }
+    // Soft sides, as if seen through dirty glass.
+    g.globalCompositeOperation = 'destination-in';
+    const sides = g.createLinearGradient(0, 0, W, 0);
+    sides.addColorStop(0, 'rgba(0,0,0,0)');
+    sides.addColorStop(0.15, 'rgba(0,0,0,1)');
+    sides.addColorStop(0.85, 'rgba(0,0,0,1)');
+    sides.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = sides;
+    g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'source-over';
+  }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
+
 /** A torn, uneven wisp of mist (not a round puff), so drifting fog looks like it is blown by wind. */
 export function wispTexture(seed: number): Texture {
   const c = document.createElement('canvas');

@@ -10,6 +10,7 @@ import {
   ghostSignal,
   hasBeat,
   isWalkableOutside,
+  YARD_BLOCKS,
   openDoor,
   resolveOutside,
   START_POSITION,
@@ -193,6 +194,32 @@ describe('ghost tracker signal', () => {
           return true;
         },
       ),
+    );
+  });
+});
+
+describe('v43: the front yard (car, fountain, stable)', () => {
+  it('the player cannot stand inside the car, the fountain or a stable wall', () => {
+    for (const b of YARD_BLOCKS) expect(isWalkableOutside((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2)).toBe(false);
+    expect(isWalkableOutside(6, -10)).toBe(true); // inside the open stable
+  });
+  it('the middle of the yard is clear: walking straight from the gate always reaches the door', () => {
+    for (const b of YARD_BLOCKS) expect(b.minX >= 2.5 || b.maxX <= -2.5).toBe(true);
+    let p = { x: 0, z: 2 };
+    for (let i = 0; i < 400; i++) p = resolveOutside(p, { x: p.x, z: p.z - 0.1 });
+    expect(Math.hypot(p.x - DOOR.x, p.z - DOOR.z)).toBeLessThanOrEqual(DOOR_REACH);
+  });
+  it('for any start in the yard, walking towards the door never ends inside a block or off the ground', () => {
+    fc.assert(
+      fc.property(fc.double({ min: -8, max: 8, noNaN: true }), fc.double({ min: -21, max: -1.5, noNaN: true }), (x, z) => {
+        if (!isWalkableOutside(x, z)) return;
+        let p = { x, z };
+        for (let i = 0; i < 300; i++) {
+          p = resolveOutside(p, { x: p.x + (DOOR.x - p.x) * 0.05, z: p.z - 0.1 });
+          expect(isWalkableOutside(p.x, p.z)).toBe(true);
+        }
+      }),
+      { numRuns: 100 },
     );
   });
 });

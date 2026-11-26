@@ -1,6 +1,6 @@
 # User guide
 
-For judges and players. Status: describes the build as of v42 (2026-11-26). Features that are not built are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
+For judges and players. Status: describes the build as of v43 (2026-11-26). Features that are not built are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
 1. Open the live game from [JUDGES.md](../JUDGES.md) in desktop Chrome, Edge or Firefox. No login, no install. Put on headphones.
@@ -35,7 +35,7 @@ For judges and players. Status: describes the build as of v42 (2026-11-26). Feat
 ## 4. What is playable today
 Two phases:
 
-**Phase 1:** a walk of about 30 to 60 seconds in a graveyard lane at night: fog, a full moon, iron fences, leaning gravestones, kemboja and banana trees, an iron gate with one leaf open, red eyes in the bushes, fog blown across the lane, and a ruined gothic manor (broken windows, boards and hanging shutters, holes in the roof, no light inside, the front door shut). You hear wind, insects, an owl, a far dog that stops at once, a very faint cry, the gate creaking, a small giggle by the door, running feet and then silence. A caption at the bottom says what you hear.
+**Phase 1:** a walk of about 30 to 60 seconds in a graveyard lane at night: fog, a full moon, iron fences, Malay graves (pairs of worn batu nisan in mossy kerbs, a sign "TANAH PERKUBURAN", one empty grave, the bones of a cat and a dog), kemboja and banana trees, an iron gate with one leaf open, red eyes in the bushes, fog blown across the lane, and a ruined gothic manor (broken windows, boards and hanging shutters, holes in the roof, no light inside, the front door shut). After the dog stops, a pale figure passes the moon over the roof; now and then something pale passes the broken tower window. Past the gate, the front yard (v43): tall lalang, a broken stone path, an abandoned rusted car under a zinc lean-to with small red eyes on its back seat, an open horse stable where one rope turns slowly on its own over a fallen stool, and a dry colonial fountain. You hear wind, insects, an owl, a far dog that stops at once, a very faint cry, the gate creaking, a chain clinking in the stable, a rope creaking, small claws inside the car, a small giggle by the door, running feet and then silence. A caption at the bottom says what you hear.
 
 **Phase 2:** after the door, you enter the dark hall of the manor. Only the flashlight lights it, with thin moonlight through cracks in the boarded windows. Peeling damp wallpaper, old furniture under dirty dust-sheets with moth holes, broken furniture (smashed glass cabinet, leaning grandfather clock, chair on its side), cracked plaster and floorboards, creepy portraits in tarnished frames, and a hanging iron and brass chandelier swinging in a draught. Cobwebs, dust floating in the light, spiders crawling and on threads, 44 red-eyed spiders down from the ceiling, a staircase into black, boarded doorways. Sounds: footsteps on wood, floorboard creaks, chandelier creaking, house groaning, slow footsteps upstairs, many legs scuttling, the wind muffled. A notebook on the round table warns you in handwritten text: an evil lives here and you must keep your light.
 
@@ -61,7 +61,9 @@ Two phases:
 | `?oil=1` | Start with the pontianak and toyol caught: the orang minyak come in (level 2 or 3) |
 | `?toyol=1` | Start with both pontianak already caught: the toyol come in at once (v34) |
 | `?show=toyol` | A toyol posed still in front of you: also `toyol-rest`, `toyol-eat`, `toyol-lasso`, `toyol-dust` (screenshots) |
-| `?auto=1` | The hall runs without a captured mouse (headless checks) |
+| `?moon=0..1` | Outside: the pale figure over the roof is held still at that point of her crossing (v43, screenshots) |
+| `?tower=1` | Outside: the pale shape in the tower window is held still (v43, screenshots) |
+| `?auto=1` | The hall runs without a captured mouse (headless checks); outside, no pause screen (v43) |
 | `?clean=1` | Hide all text and the hands, no title (screenshots) |
 
 ## 6. Run it from source

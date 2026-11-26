@@ -1,5 +1,5 @@
 # Devpost submission
-Keep this in step with the final build and the video (checked against v42).
+Keep this in step with the final build and the video (checked against v43).
 
 | Field | Value |
 |---|---|
@@ -12,7 +12,7 @@ Keep this in step with the final build and the video (checked against v42).
 | Built with | Kiro, Three.js, Vite, TypeScript, Web Audio API, Vitest, fast-check |
 
 ## Description
-For judges: the criterion-by-criterion summary and the demo walkthrough are in [JUDGES.md](../JUDGES.md#two-minute-summary-by-judging-criterion-v39). This text matches the build as of v42.
+For judges: the criterion-by-criterion summary and the demo walkthrough are in [JUDGES.md](../JUDGES.md#two-minute-summary-by-judging-criterion-v39). This text matches the build as of v43.
 
 ### Inspiration
 Pontianak, toyol and orang minyak are well known in Malaysia and almost absent from games. We wanted a short horror game where the folklore is the rules, not only the costume, told with respect.
@@ -24,11 +24,12 @@ A short first-person horror game in the browser, built on Malaysian folklore. Yo
 - **The cast in the hall:** pontianak on the ceiling, on the chandelier and (level 2 and 3) on the floor; two toyol that steal battery, flick your light off, tug and giggle, and stop to eat sweets (`G`); two orang minyak (level 2 and 3) that crawl over the walls like spiders and slide over the boards to grab you. Only one attacks at a time.
 - **Levels 1 to 3**, a life bar apart from sanity, and a pause menu (Resume, Restart, Quit to title).
 - **Why the haunting helps:** The spooky cues are also the feedback: the room goes silent 2.2 s before every attack; the pontianak's cry is inverted as in folklore (faint means near); glowing eyes show a ghost before its body; the tracker in your left hand rises when one is close; every sound that matters has a caption that names its side; a strike shows a soft red edge, "[you are hurt]" and the life bar's number.
-- **Accessible:** captions for all 46 sound cues, reduced motion from the OS setting, a low-flash mode (`L`), no loud jump scare (a limiter on the master).
+- **The walk in (v43):** a kampung graveyard of paired Malay batu nisan, an empty grave, a front yard of tall lalang with an abandoned rusted car under a zinc lean-to (red eyes on the back seat), an open stable with a rope that turns on its own, and a dry colonial fountain; a pale figure passes the moon over the roof.
+- **Accessible:** captions for 48 of the 49 sound cues (all but the flashlight click), reduced motion from the OS setting, a low-flash mode (`L`), no loud jump scare (a limiter on the master).
 - **Respect:** no gore, no pocong, no religious symbols; folklore is labelled "in folklore", and our own inventions (the tongue, the rope, the dust, the toyol's tricks, the wall crawl) are labelled as ours.
 
 ### How we built it
-Three.js, TypeScript (strict), Vite and the Web Audio API; a static site on GitHub Pages. The rules are pure logic in `src/game/` (no Three.js, DOM, audio or `Math.random`, enforced by ESLint) with 198 tests including fast-check properties. All 58 art files are SVG drawn by our seeded Python generators (`tools/art/`), cut into jointed layers with anchors in `public/art/manifest.json`. With Kiro: a spec, steering files, four hooks with live proof, the Chrome DevTools MCP, a custom docs agent and the Kiro CLI as a headless checker (below).
+Three.js, TypeScript (strict), Vite and the Web Audio API; a static site on GitHub Pages. The rules are pure logic in `src/game/` (no Three.js, DOM, audio or `Math.random`, enforced by ESLint) with 201 tests including fast-check properties. The 3D world, the graves, the yard and the old car included, is modelled in code at runtime. All 58 art files are SVG drawn by our seeded Python generators (`tools/art/`), cut into jointed layers with anchors in `public/art/manifest.json`. With Kiro: a spec, steering files, four hooks with live proof, the Chrome DevTools MCP, a custom docs agent and the Kiro CLI as a headless checker (below).
 
 ### Challenges
 Keeping the owner-approved still pictures while making the ghosts move (solved by jointed layers drawn in the original order); proving that hooks really fired (solved by reading Vitest's run record and the guard log); keeping several ghosts fair (only one attacker at a time, proven by property tests).

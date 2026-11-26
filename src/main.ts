@@ -109,7 +109,9 @@ import { createPromptLine } from './ui/prompt';
  *   ?show=toyol|toyol-rest|toyol-eat|toyol-lasso|toyol-dust   the same for a toyol (running, at rest,
  *               eating the sweets, tied by the rope, turning to dust)
  *   ?lowflash=1 low-flash mode (also the L key): no light stutter, dimmer sparks
- *   ?auto=1     the hall runs without a captured mouse (for headless checks with ?clean=1)
+ *   ?moon=0.5   outside: the pale figure over the roof is held still at that point of her crossing (0 to 1; v43, screenshots)
+ *   ?tower=1    outside: the pale shape behind the tower window is held still in mid-pass (v43, screenshots)
+ *   ?auto=1     the hall runs without a captured mouse (for headless checks with ?clean=1); outside, no pause screen (v43)
  *   ?clean=1    hide all on-screen text and the hands, for screenshots (also skips the title)
  */
 const app = document.getElementById('app');
@@ -442,7 +444,7 @@ function wantedScreen(): Phase1Screen | null {
   if (!started) return 'title';
   if (help.isOpen || note.isOpen || levelMenu.isOpen) return null;
   if (mode === 'hall') return !controls.isLocked && !clean && !autoplay && !hallOver ? 'paused' : null;
-  if (!controls.isLocked && !walk.finished) return clean ? null : 'paused';
+  if (!controls.isLocked && !walk.finished) return clean || autoplay ? null : 'paused';
   return null;
 }
 
@@ -612,6 +614,8 @@ if (params.get('light') === '1') {
   phoneOn = true;
   hands.setLight(true);
 }
+if (params.has('moon')) world.startMoonFigure(Number(params.get('moon')) || 0.5);
+if (params.get('tower') === '1') world.holdTowerGhost();
 if (started && clean && !phoneOn) hands.setLight(false);
 refreshScreen();
 
@@ -684,6 +688,8 @@ function frame(now: number): void {
   ctx.camera.updateMatrixWorld();
   world.setRayOrigin(hands.lensWorldPosition(lens));
   world.update(dt, ctx.camera.position.x, ctx.camera.position.z);
+  if (playing) for (const y of world.takeYardCues()) cue(y === 'chain' ? 'stableChain' : y === 'rope' ? 'ropeCreak' : 'carCritters');
+  else world.takeYardCues();
   refreshScreen();
   renderFrame();
   requestAnimationFrame(frame);

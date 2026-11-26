@@ -1,0 +1,48 @@
+Chrome DevTools MCP, v43 (2026-11-26), Kiro IDE agent. Server: chrome-devtools (.kiro/settings/mcp.json).
+Target: `vite preview` of the production build (npm run build), http://localhost:4393/QubroGhostHunter/
+(not `npm run dev`). Calls in order, with the results as returned to the agent.
+
+0. (earlier in v43) new_page -> page 4; evaluate_script -> "MCP tool error: Error: No page found".
+   Not worked around at the time.
+1. list_pages
+   -> "4: Qubro Ghost Hunter (...?skip=1&auto=1&light=1&power=2&z=-0.5&clean=1) [selected]"
+2. navigate_page  url=?skip=1&auto=1&light=1&power=2&z=0&x=0&yaw=0&pitch=-6   (the gate, facing the yard)
+3. evaluate_script  (wait 3 s, then time every requestAnimationFrame for 6 s)
+   -> {"frames":360,"meanFps":60,"medianMs":16.7,"p95Ms":16.8,"maxMs":17.6,"canvas":"2560x1146",
+       "viewport":"1280x573","dpr":2,"hidden":false,"ua":"... Chrome/158.0.0.0 ..."}
+4. navigate_page  url=...&z=-3.2&x=-1.6&yaw=62&pitch=-10   (by the old car)
+5. evaluate_script  (the same timing)
+   -> {"frames":360,"meanFps":60,"medianMs":16.7,"p95Ms":16.8,"maxMs":17.7,"canvas":"2560x1146"}
+6. list_console_messages  types=[error, warn]
+   -> msgid=4 [error] "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN.
+      The "position" attribute is likely to have NaN values."
+7. navigate_page  url=...&z=24&x=0&yaw=0&pitch=-6   (on the lane)
+8. evaluate_script  (the same timing)
+   -> {"frames":360,"meanFps":60,"medianMs":16.7,"p95Ms":16.8,"maxMs":17.6}
+9. list_console_messages  types=[error, warn]  (on the lane page)  -> msgid=3, the same error.
+   get_console_message  msgid=3
+   -> Arg #1: a BufferGeometry of type 'PlaneGeometry'
+   The agent traced it to the grass blade in src/render/yard.ts: (1 - y/1.1) ** 1.3 is NaN when the
+   float32 tip y is a hair above 1.1. Fixed by clamping, rebuilt.
+10. navigate_page  ignoreCache, url=...&z=0&x=0&yaw=0&pitch=-6   (new bundle index-CEdyscFW.js)
+11. evaluate_script  -> {"script":["index-CEdyscFW.js"],"frames":360,"meanFps":60,"medianMs":16.7,
+                         "p95Ms":17.6,"maxMs":17.8,"canvas":"2560x1146"}
+12. list_console_messages  types=[error, warn]  -> "<no console messages found>"
+13. take_screenshot  (inline) at z=24, yaw=4, pitch=7: the lane, the moon behind the tower. Looked at.
+    take_screenshot  (inline) at the gate, pitch=16, after waiting until 21.9 s of page time, when the
+    tower shape should be in its pass: the tower window showed nothing. This confirmed the owner's note:
+    the shape sat behind the solid pane, inside the tower wall.
+14. take_screenshot  filePath=/tmp/... and filePath=<workspace>/docs/evidence/v43/...
+    -> both refused: 'Access denied: path ... is not within any of the configured workspace roots.'
+       (the same limit as in v30 to v34; not worked around)
+15. Timing the 9 s pass of the moon figure through evaluate_script did not work (the page had already
+    run past it when the script began), so the testing aids ?moon= and ?tower= were added to hold the
+    two pale ghosts still for screenshots.
+16. navigate_page  ignoreCache, url=...&z=24&x=0&yaw=4&pitch=7&moon=0.6&tower=1  (bundle index-C_OreXHh.js)
+17. evaluate_script  -> {"frames":360,"meanFps":60,"p95Ms":17.6,"maxMs":17.7,"hidden":false}
+18. list_console_messages  types=[error, warn]  -> "<no console messages found>"
+19. take_screenshot  (inline): the pale pontianak over the roof, beside the moon. Looked at.
+
+The PNG files in this folder were made with headless Chrome from the shell (software rendering, so its
+FPS panel reads 0) at the same addresses, plus ?moon= and ?tower= for the two ghost pictures.
+Not done with the MCP: listening, a run with a real mouse (pointer lock cannot be taken here).

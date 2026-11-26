@@ -37,6 +37,8 @@ import {
 } from 'three';
 import { DOOR, DOOR_EYES, EYE_SPOTS, GATE_Z } from '../game/outside';
 import { HAND_LAYER } from './hands';
+import { addGraves } from './graves';
+import { addYard, type YardCue } from './yard';
 import { createRng } from '../game/rng';
 import {
   brokenWindowTexture,
@@ -50,12 +52,13 @@ import {
   moonTexture,
   roofTexture,
   skyTexture,
+  towerGhostTexture,
   wallTexture,
 } from './outside-textures';
 
 /**
  * The world outside the manor (phase 1), built from the approved prologue art: the graveyard lane
- * with paired gravestones and iron fences, kemboja and banana trees, the iron gate with its leaf
+ * with Malay batu nisan in pairs (v43, `graves.ts`) and iron fences, kemboja and banana trees, the iron gate with its leaf
  * ajar, red eyes in the bushes, the full moon over the manor, and the front door ajar with a warm
  * glow. Everything is procedural (no model or texture files) and seeded, so it looks the same each time.
  */
@@ -73,12 +76,19 @@ export interface OutsideView {
   setBushEyes(opacity: number): void;
   /** The toyol's painted eyes low by the door (opacity 0 to 1). */
   setDoorEyes(opacity: number): void;
-  /** Starts the far silhouette that crosses the moon. */
-  startMoonFigure(): void;
+  /**
+   * Starts the pale figure that glides over the roof and across the moon. With `holdAt` (0 to 1) she is
+   * held still at that point of her crossing instead (`?moon=`, for screenshots).
+   */
+  startMoonFigure(holdAt?: number): void;
+  /** Holds the pale shape still in the middle of its pass behind the tower window (`?tower=1`, screenshots). */
+  holdTowerGhost(): void;
   /** Turns the ray pointer (the aim ray from the hand) on or off. */
   setPointerEnabled(on: boolean): void;
   /** True while the ray points at the help button within reach. */
   readonly helpHovered: boolean;
+  /** v43: the yard's cues since the last call (a chain, a rope, critters in the car). */
+  takeYardCues(): readonly YardCue[];
 }
 
 const dummy = new Object3D();
@@ -252,23 +262,8 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
   leaf(-1.4, -1.25); // the left leaf stands wide open, towards the yard
   leaf(1.4, 0.45); // the right leaf is open a little
 
-  // ----- gravestones: pairs of slabs on both sides of the lane, a little crooked -----
-  const slabCount = 96;
-  const slabs = new InstancedMesh(new BoxGeometry(0.46, 0.85, 0.12), standard(0x7a8498, 0.95, tiled(wallTexture(), 1, 1)), slabCount);
-  for (let i = 0; i < slabCount; i++) {
-    const side = i % 2 === 0 ? -1 : 1;
-    const z = 4 + (i / slabCount) * 40 + r(-0.6, 0.6);
-    const x = side * (3.4 + r(0, 12));
-    const h = r(0.7, 1.25);
-    dummy.position.set(x, (0.85 * h) / 2 - 0.05, z);
-    dummy.rotation.set(r(-0.06, 0.06), r(-0.35, 0.35), r(-0.12, 0.12));
-    dummy.scale.set(r(0.8, 1.25), h, 1);
-    dummy.updateMatrix();
-    slabs.setMatrixAt(i, dummy.matrix);
-  }
-  dummy.scale.set(1, 1, 1);
-  group.add(slabs);
-
+  // ----- the graveyard (v43): Malay batu nisan in pairs with mossy kerbs, a sign, an empty grave, bones -----
+  addGraves(group, r);
   // ----- trees: kemboja (frangipani) and banana -----
   const bark = standard(0x2a2622, 1);
   const leafMat = standard(0x16261a, 1);
@@ -351,6 +346,9 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
     bushEyes.push(s);
   }
 
+  // ----- the front yard (v43): grass, path, the old car, the stable with its ropes, the dry fountain -----
+  const yardView = addYard(group, r, eyeTexture);
+  let yardCues: YardCue[] = [];
   // ----- the manor: old, empty, falling apart -----
   const manor = new Group();
   manor.position.set(0, 0, -30);
@@ -459,8 +457,13 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
   const towerPane = new Mesh(new PlaneGeometry(0.9, 1.9), new MeshStandardMaterial({ map: brokenWindowTexture(77), roughness: 0.3 }));
   towerPane.position.set(0, 10.8, 4.54);
   manor.add(towerPane);
-  const towerGhost = new Mesh(new PlaneGeometry(0.5, 1.2), new MeshBasicMaterial({ color: 0xc9d4e6, transparent: true, opacity: 0, fog: false }));
-  towerGhost.position.set(0, 10.7, 4.5);
+  // v43 (owner: nobody could see it): it used to sit behind the solid pane, inside the tower wall, so it
+  // never showed. Now it is drawn just in front of the dark glass, soft at the sides, and stays in the frame.
+  const towerGhost = new Mesh(
+    new PlaneGeometry(0.62, 1.5),
+    new MeshBasicMaterial({ map: towerGhostTexture(), color: 0xdfe6f2, transparent: true, opacity: 0, fog: false, depthWrite: false }),
+  );
+  towerGhost.position.set(0, 10.75, 4.57);
   manor.add(towerGhost);
   // Dead creepers climbing the front wall.
   const vine = standard(0x111611, 1);
@@ -556,16 +559,21 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
     });
   }
 
-  // ----- the far figure that crosses the moon (a black silhouette of the pontianak) -----
+  // ----- the far figure that glides over the roof of the manor and across the moon -----
+  // v43 (owner): she was a black silhouette, and against the night nobody saw her. Now she is pale, in her
+  // white gown from the approved art, cold in the moonlight, and glides a little higher, so from the lane
+  // she seems to stand on the roof as she passes the moon (the tower hides her early in the crossing).
   const figureTexture = new TextureLoader().load(`${import.meta.env.BASE_URL}art/pontianak.svg`, (t) => {
     t.colorSpace = SRGBColorSpace;
   });
-  const figure = new Sprite(new SpriteMaterial({ map: figureTexture, color: 0x000000, transparent: true, opacity: 0, fog: false, depthWrite: false }));
-  figure.scale.set(14, 21, 1);
-  figure.position.set(MOON_POSITION.x - 40, MOON_POSITION.y - 2, MOON_POSITION.z + 5);
+  const figure = new Sprite(new SpriteMaterial({ map: figureTexture, color: 0xd5deec, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+  figure.scale.set(16, 24, 1);
+  figure.position.set(MOON_POSITION.x - 40, MOON_POSITION.y + 7, MOON_POSITION.z + 5);
   figure.renderOrder = -4;
   group.add(figure);
   let figureT = -1;
+  let figureHeld = false;
+  let towerHeld = false;
   const FIGURE_SECONDS = 9;
 
   // ----- the help button: it floats at the player's right and follows, like a VR panel; the ray reaches it -----
@@ -599,6 +607,7 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
     group,
     update(dt, playerX, playerZ) {
       time += dt;
+      yardCues.push(...yardView.update(dt, playerX, playerZ, calm));
       // Wisps drift with the wind and stay around the player, so the mist never runs out.
       const gust = calm ? 1 : 0.75 + 0.45 * Math.sin(time * 0.23) + 0.2 * Math.sin(time * 0.71);
       for (const w of wisps) {
@@ -616,10 +625,11 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
         w.s.material.opacity = w.base * near * (0.7 + 0.3 * Math.sin(time * 0.4 + w.phase));
       }
       if (!calm && ctxFog) ctxFog.density = 0.03 + 0.006 * Math.sin(time * 0.17);
-      // Something pale passes behind the broken tower window, now and then.
-      const pass = (time % 23) / 23;
-      towerGhost.material.opacity = calm ? 0 : pass > 0.9 ? Math.sin(((pass - 0.9) / 0.1) * Math.PI) * 0.35 : 0;
-      towerGhost.position.x = -0.3 + 0.6 * ((pass - 0.9) / 0.1);
+      // Something pale passes behind the broken tower window, now and then (inside the 0.9 m pane).
+      const pass = towerHeld ? 0.95 : (time % 23) / 23;
+      const across = Math.max(0, (pass - 0.9) / 0.1);
+      towerGhost.material.opacity = calm ? 0 : pass > 0.9 ? Math.sin(across * Math.PI) * 0.75 : 0;
+      towerGhost.position.x = -0.14 + 0.28 * across;
       // Eyes blink now and then.
       bushEyes.forEach((e, i) => {
         const blink = !calm && Math.sin(time * 0.7 + i * 2.3) > 0.93 ? 0 : 1;
@@ -653,10 +663,10 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
       helpButton.scale.setScalar(hovered ? 1.15 : 1);
       helpMaterial.color.setHex(hovered ? 0xffffff : 0xb9d3e0);
       if (figureT >= 0 && figureT < FIGURE_SECONDS) {
-        figureT += dt;
+        if (!figureHeld) figureT += dt;
         const k = Math.min(1, figureT / FIGURE_SECONDS);
         figure.position.x = MOON_POSITION.x - 40 + 80 * k;
-        figure.material.opacity = Math.sin(Math.PI * k) * 0.95;
+        figure.material.opacity = Math.sin(Math.PI * k) * 0.9;
       } else if (figureT >= FIGURE_SECONDS) {
         figure.material.opacity = 0;
       }
@@ -667,6 +677,11 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
     setDoorOpen(amount) {
       const open = Math.min(1, Math.max(0, amount));
       doorHinge.rotation.y = 0.04 + open * 1.5; // it swings into the black
+    },
+    takeYardCues() {
+      const c = yardCues;
+      yardCues = [];
+      return c;
     },
     setBushEyes(opacity) {
       bushEyeBase = Math.min(1, Math.max(0, opacity));
@@ -680,8 +695,14 @@ export function createOutside(scene: Scene, camera: PerspectiveCamera): OutsideV
     get helpHovered() {
       return hovered;
     },
-    startMoonFigure() {
-      if (figureT < 0) figureT = 0;
+    startMoonFigure(holdAt) {
+      if (holdAt !== undefined && Number.isFinite(holdAt)) {
+        figureT = Math.min(1, Math.max(0, holdAt)) * FIGURE_SECONDS;
+        figureHeld = true;
+      } else if (figureT < 0) figureT = 0;
+    },
+    holdTowerGhost() {
+      towerHeld = true;
     },
   };
 }
