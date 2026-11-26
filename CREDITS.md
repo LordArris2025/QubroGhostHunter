@@ -23,4 +23,4 @@ Qubro Ghost Hunter is released under the [MIT License](LICENSE). All the librari
 
 ## Tools
 
-Built with [Kiro](https://kiro.dev/). The art generators use only the Python 3 standard library; previews use headless Google Chrome.
+Built with [Kiro](https://kiro.dev/). The art generators use only the Python 3 standard library; previews use headless Google Chrome. The blog pictures in `docs/blog/` were made in headless Google Chrome from our own art and screenshots; the game-flow picture was laid out with [Mermaid](https://mermaid.js.org/) (MIT), which is not part of the game.

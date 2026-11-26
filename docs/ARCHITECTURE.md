@@ -1,13 +1,13 @@
 # Architecture
 
-Status: the system overview and the module table in section 0 match the code as of v48 (2026-11-26); sections 1 to 8 describe the v24 interior game, which is kept in the repository but not loaded (`src/main-interior.ts`). Parts that are not built are marked **Planned**.
+Status: the system overview and the module table in section 0 match the code as of v49 (2026-11-27); sections 1 to 8 describe the v24 interior game, which is kept in the repository but not loaded (`src/main-interior.ts`). Parts that are not built are marked **Planned**.
 
 **Note (v11):** the spec was rewritten for the approved new design (see
 [design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built
 today. Since v16 (task 7) the pure model follows the new design (bathroom, six new items, 3 bottles); the ghost is still one generic ghost until tasks 10 to 13. Since v19 (task 8) the game flow exists: battery, phone light, screens, restart and a text status.
 
 ## System overview
-The current build (v48). The diagrams in sections 1 to 8 below are of the v24 interior game, which is not loaded.
+The current build (v49). The same overview as a picture: [blog/system-diagram.png](blog/system-diagram.png). The diagrams in sections 1 to 8 below are of the v24 interior game, which is not loaded.
 
 ```mermaid
 flowchart LR
