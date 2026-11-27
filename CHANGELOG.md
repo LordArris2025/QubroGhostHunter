@@ -4,6 +4,32 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v53 (2026-11-27, the good ghost on the lane)
+- **Asked** (owner): on the walk to the house, a ghost from the graveyard passes once in front of the player and leaves a notebook: a warning not to go into the house, because the pontianak, the toyol and the orang minyak are inside. She is the pontianak's daughter, a good ghost, labelled "Good ghost (hantu yang baik)". She wears a white baju kurung and has her mother's hair. She passes in 2 to 3 s, not fast, always see-through, holding the notebook, and drops it. The owner first showed a picture he had made with Gemini as a mood reference; the art in the game is our own, drawn by code like all the other art.
+- **New art:** `tools/art/anak_pontianak.py` writes `public/art/anak-pontianak.svg` (seeded). It shows a girl in a white baju kurung: a knee-length baju with the stitched teluk belanga neckline over a kain to the ankles. She has bare feet over mist, kemboja in her hair, a pale face and soft white-blue eyes. They are never red, because in this game red eyes mean danger. She looks worried. Her hair is her mother's own floor-length strands: the generator imports `pontianak.py` and re-seeds it. `manifest.json` (rev9) has her anchors (feet, eye centre, head top, hand). The owner approved the picture ("cantik"). There are now 59 SVG files; the other 58 are byte-identical after `build.sh`.
+- **The scene:** a new beat, `goodGhost`, comes after the moon and before the gate (`GOOD_GHOST_Z` = 23).
+  - The night goes quiet. Then she drifts across the lane 6 m ahead of the player, from beyond the west fence (the graves) to the east, in 3 s.
+  - She stays see-through: a plain copy at 0.45 and an added moonlight glow. She holds the notebook, and halfway across she lets it fall onto the lane.
+  - The phone labels her over her head. The tracker in the left hand reads GOOD GHOST, with pale blips instead of red.
+  - `E` near the notebook picks it up and shows the warning in the paper style. It is optional: nothing on the walk waits for it.
+- **Sound:** two new cues with captions: her soft hum and the notebook landing. The hum is our own five-note tune, drifting from left to right, with a breath of air. There are now 52 cues, 51 with a caption.
+- **Tests:** 5 new tests in `outside.test.ts`, 207 tests in 16 files:
+  - the beat's place and order;
+  - her path and the notebook's landing point, as a property (always on the lane, between the moon and the gate);
+  - the notebook can be picked up only once, and only when near;
+  - the door still opens without the notebook (no soft lock);
+  - the note's words (no banned words, and it names the three ghosts).
+- **Testing aid:** `?good=0.4` holds her still at that point of her crossing, for screenshots (`docs/evidence/v53/`).
+- **Documents:**
+  - README: a row for her in the ghost table.
+  - JUDGES: the walkthrough.
+  - DEVPOST_SUBMISSION and USER_GUIDE: the goal outside and the `E` key.
+  - ARCHITECTURE: the modules, the art generators and the system diagram.
+  - TRACEABILITY: R2.
+  - COMPLIANCE and CREDITS: 59 art files.
+  - `tools/art/README.md`, and the help panel's `E` line.
+  - The blog post (`docs/BLOG_POST.md`) still describes v49 and is unchanged.
+- Not verified by the agent: the hum and the landing by ear, and the scene with a real mouse.
 ## v52 (2026-11-27, a content note on the title screen)
 - **Asked** (owner): should the game warn players, and if so, add a short note. The rules ask for no content warning, but the code has one effect worth naming. In two scares (the pontianak's flicker scene, and a toyol switching the light off) the flashlight stutters about 10 times a second for 0.35 to 0.65 s, then dies. That is faster than the WCAG 2.3.1 limit of three flashes a second. It happens unless low-flash (`L`) or the OS reduced-motion setting is on, and the title screen did not name `L`.
 - **The title screen** (`src/ui/phase1.ts`) has one quiet line above Start: "Horror: sudden screams and a flickering flashlight. Press L for low-flash, M for sound." Its list of keys now names `L` too.

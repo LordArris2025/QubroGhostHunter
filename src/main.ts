@@ -3,15 +3,22 @@ import { CAPTIONS, type CueId } from './audio/captions';
 import { createAudioEngine, DOG_HOWL_SECONDS } from './audio/engine';
 import {
   canOpenDoor,
+  canPickUpBook,
   createOutside as createWalk,
+  dropBook,
   ghostSignal,
+  goodGhostPath,
+  LANE_NOTE_TEXT,
   openDoor,
+  pickUpBook,
   resolveOutside,
   START_POSITION,
   stepOutside,
   type BeatId,
+  type GoodGhostPath,
   type OutsideState,
 } from './game/outside';
+import { createGoodGhost } from './render/good-ghost';
 import {
   canReadNotebook,
   createHall as createHallState,
@@ -111,6 +118,7 @@ import { createPromptLine } from './ui/prompt';
  *   ?lowflash=1 low-flash mode (also the L key): no light stutter, dimmer sparks
  *   ?moon=0.5   outside: the pale figure over the roof is held still at that point of her crossing (0 to 1; v43, screenshots)
  *   ?tower=1    outside: the pale shape behind the tower window is held still in mid-pass (v43, screenshots)
+ *   ?good=0.4   outside: the good ghost is held still at that point of her crossing, 6 m ahead (0 to 1; v53, screenshots)
  *   ?auto=1     the hall runs without a captured mouse (for headless checks with ?clean=1); outside, no pause screen (v43)
  *   ?clean=1    hide all on-screen text and the hands, for screenshots (also skips the title)
  */
@@ -131,6 +139,9 @@ for (const child of ctx.scene.children) {
 }
 const world = createOutside(ctx.scene, ctx.camera);
 ctx.scene.add(world.group);
+/** v53: the good ghost who crosses the lane and leaves the notebook (part of the outside, hidden with it). */
+const goodGhost = createGoodGhost(ctx.camera);
+world.group.add(goodGhost.group);
 const outsideFog = ctx.scene.fog;
 const hall = createHall(ctx.camera);
 ctx.scene.add(hall.group);
@@ -266,6 +277,8 @@ let later: Array<{ at: number; run: () => void }> = [];
 const DOG_HOWL_AFTER = 2.4;
 const DOG_CUT_AFTER = DOG_HOWL_AFTER + DOG_HOWL_SECONDS + 0.9;
 let dogAt = 0;
+/** v53: the good ghost's crossing on this walk, once her beat has come. */
+let ghostPath: GoodGhostPath | null = null;
 
 function after(seconds: number, run: () => void): void {
   later.push({ at: walk.time + seconds, run });
@@ -409,6 +422,8 @@ function startRun(): void {
   leaveHall();
   walk = createWalk();
   later = [];
+  ghostPath = null;
+  goodGhost.reset();
   phoneOn = false;
   bushEyes = bushEyesTarget = doorEyes = doorEyesTarget = 0;
   endTime = -1;
@@ -481,6 +496,18 @@ function onBeat(beat: BeatId): void {
         });
       });
       break;
+    case 'goodGhost': {
+      // v53 (owner): the good ghost, the pontianak's daughter (our own invention), drifts once across the
+      // lane ahead of you, slowly and see-through, and lets a notebook fall. The night goes quiet first.
+      const path = goodGhostPath({ x: ctx.camera.position.x, z: ctx.camera.position.z });
+      ghostPath = path;
+      audio.silence(5);
+      after(0.9, () => {
+        goodGhost.start(path);
+        cue('goodGhost');
+      });
+      break;
+    }
     case 'gate':
       cue('leaves');
       bushEyesTarget = 1;
@@ -530,6 +557,16 @@ function openNotebook(): void {
   note.show(NOTEBOOK_TEXT);
   document.exitPointerLock();
   if (first) objective.textContent = 'Be careful in the hall. Keep the light with you · H: help';
+}
+/** v53: picks up the notebook the good ghost let fall on the lane, and reads it (optional: nothing waits for it). */
+function openLaneNote(): void {
+  const p = { x: ctx.camera.position.x, z: ctx.camera.position.z };
+  if (!canPickUpBook(walk, p)) return;
+  walk = pickUpBook(walk, p);
+  goodGhost.setBookTaken(true);
+  cue('page');
+  note.show(LANE_NOTE_TEXT);
+  document.exitPointerLock();
 }
 function closeNote(): void {
   note.hide();
@@ -599,7 +636,10 @@ window.addEventListener('keydown', (e) => {
     hands.setLight(phoneOn);
     audio.play('click');
   } else if (e.code === 'KeyE') {
-    if (mode === 'outside') pushDoor();
+    if (mode === 'outside') {
+      if (canPickUpBook(walk, { x: ctx.camera.position.x, z: ctx.camera.position.z })) openLaneNote();
+      else pushDoor();
+    }
     else if (canReadNotebook({ x: ctx.camera.position.x, z: ctx.camera.position.z })) openNotebook();
     else if (ctx.camera.position.z > -2.2 && Math.abs(ctx.camera.position.x) < 1.6) prompt.say('The door will not open.', 2200);
   }
@@ -626,6 +666,10 @@ if (params.get('light') === '1') {
 }
 if (params.has('moon')) world.startMoonFigure(Number(params.get('moon')) || 0.5);
 if (params.get('tower') === '1') world.holdTowerGhost();
+if (params.has('good')) {
+  ghostPath = goodGhostPath({ x: ctx.camera.position.x, z: ctx.camera.position.z });
+  goodGhost.start(ghostPath, Number(params.get('good')) || 0.4);
+}
 if (started && clean && !phoneOn) hands.setLight(false);
 refreshScreen();
 
@@ -665,7 +709,11 @@ function frame(now: number): void {
     const due = later.filter((l) => l.at <= walk.time);
     later = later.filter((l) => l.at > walk.time);
     for (const l of due) l.run();
-    prompt.setPrompt(canOpenDoor(walk, p) ? 'E: push the door open' : null);
+    if (goodGhost.takeLanded() && ghostPath) {
+      walk = dropBook(walk, ghostPath.drop);
+      cue('bookDrop');
+    }
+    prompt.setPrompt(canOpenDoor(walk, p) ? 'E: push the door open' : canPickUpBook(walk, p) ? 'E: pick up the notebook' : null);
   } else if (!walk.finished) {
     prompt.setPrompt(null);
   }
@@ -694,7 +742,10 @@ function frame(now: number): void {
   doorEyes += (doorEyesTarget - doorEyes) * Math.min(1, dt * 3);
   world.setBushEyes(bushEyes);
   world.setDoorEyes(doorEyes);
-  hands.update(dt, walking, ghostSignal(walk, { x: ctx.camera.position.x, z: ctx.camera.position.z }));
+  // v53: the good ghost's crossing runs on game time (it stops when paused); the tracker knows her.
+  goodGhost.update(playing ? dt : 0);
+  const good = goodGhost.visibility;
+  hands.update(dt, walking, Math.max(ghostSignal(walk, { x: ctx.camera.position.x, z: ctx.camera.position.z }), 0.62 * good), good > 0.05);
   ctx.camera.updateMatrixWorld();
   world.setRayOrigin(hands.lensWorldPosition(lens));
   world.update(dt, ctx.camera.position.x, ctx.camera.position.z);

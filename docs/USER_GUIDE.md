@@ -1,6 +1,6 @@
 # User guide
 
-For judges and players. Status: describes the build as of v52 (2026-11-27). Pictures of the ghosts: [README](../README.md#the-ghosts-you-meet). Features that are not built are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
+For judges and players. Status: describes the build as of v53 (2026-11-27). Pictures of the ghosts: [README](../README.md#the-ghosts-you-meet). Features that are not built are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
 1. Open the live game from [JUDGES.md](../JUDGES.md) in desktop Chrome, Edge or Firefox. No login, no install. Put on headphones. It is a horror game with sudden screams, and the flashlight flickers in some scares: press `L` for low-flash mode, `M` for sound.
@@ -23,12 +23,12 @@ For judges and players. Status: describes the build as of v52 (2026-11-27). Pict
 | `G` | Set down sweets in front of you (v34): a toyol runs to them and stops to eat; while it eats, the light weakens it fast. One handful at a time |
 | `R` | Ray pointer on or off (from the flashlight tip); aim it at the glowing ? sign and click for help |
 | `H` | Help |
-| `E` | Push the front door open (outside); pick up and read the notebook (hall) |
+| `E` | Push the front door open (outside); pick up and read a notebook (the one the good ghost drops on the lane, and the one in the hall) |
 | `P` | Performance panel on or off: FPS, CPU and GPU |
 | `M` | Sound on or off |
 | `L` | Low-flash mode on or off: the light does not stutter, sparks are softer (also `?lowflash=1`) |
 ## 3. Goal
-- **Outside:** reach the front door and push it open. Nothing can hurt you here.
+- **Outside:** reach the front door and push it open. Nothing can hurt you here. On the lane, after the moon, a good ghost (the pontianak's daughter, our own invention) drifts across your path and drops a small notebook with a warning. Walk up to it and press `E` to read it; it is optional.
 - **The hall:** catch every ghost of your level. Each one is caught the same way: keep the light on it until it is weak (the top line says "Q: rope into a bottle (100) · hold power 3: dust (50)"), then either press `Q` and keep the beam on it until it is pulled into a bottle, or hold power 3 on it until it turns to dust.
 - **Order:** you get about 30 s (30 to 32 s) to look round the hall after it fades in (v45, every level); then the pontianak wake first. The toyol come once two pontianak are caught; at level 2 and 3 the orang minyak come once one toyol is caught. Only one ghost attacks at a time.
 - **Lose:** your life (the bar under the top line) or your sanity reaches 0. Strikes take part of your life, never all at once, then 3 s pass before you can be hurt again; life comes back slowly with the light on and no ghost near. Sanity drains in the dark and faster when ghosts crowd round you.
@@ -89,7 +89,7 @@ browser and `./run.sh stop` to stop the server.
 |---|---|
 | `npm run typecheck` | TypeScript strict mode |
 | `npm run lint` | ESLint, including the rule that `src/game/` stays free of Three.js and the DOM |
-| `npm test` | 202 unit and property-based tests in 16 files |
+| `npm test` | 207 unit and property-based tests in 16 files |
 | `npm run build` | Production build into `dist/` |
 | `npm run check:submission` | Kiroween 2026 rules that a script can check (see [COMPLIANCE.md](../COMPLIANCE.md)) |
 | `bash tools/art/build.sh` | Rebuilds every file in `public/art/` from its seeded generator (byte for byte) |

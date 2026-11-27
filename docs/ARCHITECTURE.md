@@ -1,13 +1,13 @@
 # Architecture
 
-Status: the system overview and the module table in section 0 match the code as of v52 (2026-11-27); sections 1 to 8 describe the v24 interior game, which is kept in the repository but not loaded (`src/main-interior.ts`). Parts that are not built are marked **Planned**.
+Status: the system overview and the module table in section 0 match the code as of v53 (2026-11-27); sections 1 to 8 describe the v24 interior game, which is kept in the repository but not loaded (`src/main-interior.ts`). Parts that are not built are marked **Planned**.
 
 **Note (v11):** the spec was rewritten for the approved new design (see
 [design.md](../.kiro/specs/qubro-ghost-hunter/design.md)). The sections below describe the code as it is built
 today. Since v16 (task 7) the pure model follows the new design (bathroom, six new items, 3 bottles); the ghost is still one generic ghost until tasks 10 to 13. Since v19 (task 8) the game flow exists: battery, phone light, screens, restart and a text status.
 
 ## System overview
-The current build (v52). The same overview as a picture: [blog/system-diagram.png](blog/system-diagram.png). The diagrams in sections 1 to 8 below are of the v24 interior game, which is not loaded.
+The current build (v53). The same overview as a picture: [blog/system-diagram.png](blog/system-diagram.png). The diagrams in sections 1 to 8 below are of the v24 interior game, which is not loaded.
 
 ```mermaid
 flowchart LR
@@ -20,7 +20,7 @@ flowchart LR
       rng["rng.ts<br/>seeded random"]
     end
     subgraph Render["src/render/: Three.js"]
-      world["outside.ts, graves.ts,<br/>yard.ts, old-car.ts"]
+      world["outside.ts, graves.ts, yard.ts,<br/>old-car.ts, good-ghost.ts"]
       hallR["hall.ts, hall-furniture.ts,<br/>spiders.ts, portraits.ts"]
       ghosts["pontianak.ts, toyol.ts,<br/>orang-minyak.ts, lasso.ts, dust.ts"]
       player["hands.ts, controls.ts,<br/>scene.ts, stats.ts"]
@@ -33,7 +33,7 @@ flowchart LR
       hud["status line, life bar, level and<br/>pause menus, notebook, help"]
     end
   end
-  gen["tools/art/*.py<br/>seeded generators"] --> art[("public/art/<br/>58 SVG + manifest.json")]
+  gen["tools/art/*.py<br/>seeded generators"] --> art[("public/art/<br/>59 SVG + manifest.json")]
   art -- "loaded at runtime, same site" --> ghosts
   main -- "input, dt" --> outside & pack & hallG
   outside & pack & hallG -- "new state, events" --> main
@@ -46,7 +46,7 @@ flowchart LR
 
 **Technical implementation**
 - **One frame loop** (`requestAnimationFrame` in `src/main.ts`). Each frame reads the keys and the mouse and steps the pure logic (`stepOutside` outside, `stepPack` in the hall). It then plays the cues that the logic's events ask for, each with its caption, and draws in two passes: first the world, then the hands on their own layer, so they never sink into a wall.
-- **Pure, tested rules:** `src/game/` holds every rule and imports no Three.js, DOM, Web Audio or `Math.random`; ESLint enforces this. Randomness comes from the seeded `rng.ts`, so a seed gives the same run. 202 tests, with fast-check properties: no soft lock at any level, never two attackers at once, life in range, no ghost in the first 30 s of the hall.
+- **Pure, tested rules:** `src/game/` holds every rule and imports no Three.js, DOM, Web Audio or `Math.random`; ESLint enforces this. Randomness comes from the seeded `rng.ts`, so a seed gives the same run. 207 tests, with fast-check properties: no soft lock at any level, never two attackers at once, life in range, no ghost in the first 30 s of the hall.
 - **Rendering:** Three.js with exponential fog and very low ambient light. The flashlight is a spot light from the hand, and its cone is the player's light. The world is built at runtime from simple shapes and seeded canvas textures, with instanced meshes for the grass, graves and spiders. The ghosts are SVG layers placed by the anchors in `manifest.json` and turned at their joints.
 - **Sound:** Web Audio only, with no audio files: a master gain and a limiter, a reverb send, stereo pan. The pontianak's cry is inverted (faint means near).
 - **Build and deploy:** Vite with the base path `/QubroGhostHunter/`, TypeScript strict. GitHub Actions runs typecheck, lint, tests and build, then publishes `dist/` to GitHub Pages. At runtime the page makes no network calls except loading its own art files.
@@ -69,11 +69,12 @@ flowchart LR
 tested but not loaded; its entry is `src/main-interior.ts`.
 | Module | Responsibility |
 |---|---|
-| `src/game/outside.ts` | Pure: walkable area (lane, gate opening, yard; v43: `YARD_BLOCKS` for the car and its lean-to posts, the fountain and the stable's side walls, which `yard.ts` builds on), sliding collision, the beats (owl, dog, moon, gate, pass, door, end) in story order, opening the door, the tracker's `ghostSignal` |
+| `src/game/outside.ts` | Pure: walkable area (lane, gate opening, yard; v43: `YARD_BLOCKS` for the car and its lean-to posts, the fountain and the stable's side walls, which `yard.ts` builds on), sliding collision, the beats (owl, dog, moon, goodGhost, gate, pass, door, end) in story order, opening the door, the tracker's `ghostSignal`; v53: the good ghost's crossing (`goodGhostPath`) and her notebook (`dropBook`, `canPickUpBook`, `pickUpBook`, `LANE_NOTE_TEXT`), optional so it never blocks the walk |
 | `src/game/hall.ts` | Pure: walkable floor in the hall, furniture collision, the notebook, low tracker signal (no ghost) |
 | `src/game/pontianak.ts` | Pure: the v30 single-pontianak state machine; v32 keeps it for the constants the pack shares (ceiling height, weakening rates, capture range, weak time) and its tests. The game no longer steps it |
 | `src/game/pack.ts` | v45: `FIRST_WAKE_MIN` = 30 (no ghost wakes in the first 30 s of the hall, at any level; the first wakes 30 to 32 s in; v44 had 10). v36: `LEVELS` (speed, wake and drain factors) and the `level` column; `afterKind`/`afterCount` (toyol after two pontianak, orang minyak after one toyol); the orang minyak rows (walls and floor, slide and grab); life (`LIFE_MAX`, `HURT_SECONDS`, `LIFE_REGEN`, `LUNGE_DAMAGE`); lose = life or sanity 0. 56 tests. v32, pure: the pontianak at once (v34: two in play, the floor row switched off by `inPlay`). v34: the two toyol in the same table and the same attack slot (`kind`, `after`, `frailty`, `fear`), their tricks (steal, light out, tug, giggle), the battery (recharges, never out for long), the sweets (`placeSweets`, lured, eat), one way to catch every ghost (rope into a bottle, 100; power 3 on a weak one, dust, 50) and the score. 38 tests with properties. v32: One table of roles (`PACK`), one attack slot (never two attackers, 6 s or more apart, none while one is tied), sanity with crowding, scenes (silence, decoy cry, flicker, vanish and appear behind), the electric rope (`throwLasso`, bound, slip), mouth openness, chandelier load, inverted cry captions. 21 tests with properties |
 | `src/render/outside.ts`, `outside-textures.ts` | The 3D world: sky, stars, moon, fog, lane, fences, the graves (`graves.ts`), trees, the gate, the front yard (`yard.ts`), the ruined manor, the shut door, red eyes, wind-blown fog wisps, the pale figure that passes the moon over the roof and the pale shape in the tower window (both pale since v43), the floating help button and the ray. Procedural, seeded, no model or texture files |
+| `src/render/good-ghost.ts` | v53: the good ghost, the pontianak's daughter (our own invention): `anak-pontianak.svg` placed by its manifest anchors, see-through (a plain copy at 0.45 and an added glow), gliding across the lane in 3 s, holding the notebook and letting it fall; the phone's label "Good ghost (hantu yang baik)" over her head; `takeLanded` tells `main.ts` when the notebook lands |
 | `src/render/graves.ts` | v43: 44 Malay graves as instanced meshes: paired batu nisan (the head one taller, worn blank), mossy kerbs, dry leaves and kemboja petals; the "TANAH PERKUBURAN" sign; one empty grave; the bones of a cat and a dog. All outside the lane, so the walk is unchanged |
 | `src/render/yard.ts` | v43: the front yard, placed on the `YARD_BLOCKS` of `game/outside.ts`: lalang that sways in a vertex shader, the stone path, leaves and branches, the stable (zinc roof, stalls, a chain, ropes, the taut rope that turns and the fallen stool), the dry fountain. `update` returns the yard cues (chain, rope, critters) that `main.ts` plays with captions |
 | `src/render/old-car.ts` | v43: the procedural 1950s saloon (body extruded from a side profile with wheel arches, cabin and glass, seats and steering wheel), canvas textures for the paint, rust, glass and zinc, the corrugated sheet, the critters' eyes |
@@ -249,6 +250,7 @@ flowchart LR
 | `common.py` | Shared helpers: number formatting, smooth paths, tapered tubes, eye layers, `write()` |
 | `common_scene.py` | Scenery helpers for 1920 × 1080 backdrops: sky, stars, moon, fog bands, clouds, trees, Malay gravestones (batu nisan), red eye pairs |
 | `pontianak.py`, `toyol.py`, `penanggal.py`, `hantu_air.py`, `jiangshi.py`, `orang_minyak.py` | The six ghosts (1024 × 1536) plus a separate `-eyes.svg` glow layer for five of them |
+| `anak_pontianak.py` | v53: the good ghost, the pontianak's daughter (our own invention), one file; it imports `pontianak.py` and re-seeds it, so her hair is her mother's own strands |
 | `backdrop_*.py` | Five prologue backdrops: lane, moon, gate, door, manor |
 | `props.py` | Corner cobweb, faceless portrait, gothic moon window |
 | `icons.py` | Six gadget icons (256 × 256) |

@@ -72,13 +72,15 @@ export function resolveOutside(from: Point, to: Point): Point {
 }
 
 /** The moments of the walk. Each happens once, in this order, and has a sound and a caption. */
-export const BEAT_IDS = ['owl', 'dog', 'moon', 'gate', 'pass', 'door', 'end'] as const;
+export const BEAT_IDS = ['owl', 'dog', 'moon', 'goodGhost', 'gate', 'pass', 'door', 'end'] as const;
 export type BeatId = (typeof BEAT_IDS)[number];
 
 /** Seconds after the start for the timed beats, and the z the player must pass for the others. */
 export const OWL_AT = 3;
 export const DOG_AT = 7;
 export const MOON_Z = 26;
+/** v53: the good ghost crosses the lane once the player has passed this z (after the moon, before the gate). */
+export const GOOD_GHOST_Z = 23;
 export const GATE_NEAR_Z = 10;
 export const PASS_Z = -1;
 export const DOOR_NEAR_Z = -17;
@@ -90,10 +92,14 @@ export interface OutsideState {
   readonly beats: readonly BeatId[];
   /** True once the door has been pushed open and the phase is over. */
   readonly finished: boolean;
+  /** v53: where the good ghost's notebook lies on the lane, once it has fallen (null before). */
+  readonly book: Point | null;
+  /** v53: true once the player has picked the notebook up and read it. */
+  readonly bookRead: boolean;
 }
 
 export function createOutside(): OutsideState {
-  return { time: 0, beats: [], finished: false };
+  return { time: 0, beats: [], finished: false, book: null, bookRead: false };
 }
 
 export function hasBeat(state: OutsideState, beat: BeatId): boolean {
@@ -114,6 +120,8 @@ function due(beat: BeatId, time: number, p: Point): boolean {
       return time >= DOG_AT;
     case 'moon':
       return p.z <= MOON_Z;
+    case 'goodGhost':
+      return p.z <= GOOD_GHOST_Z;
     case 'gate':
       return p.z <= GATE_NEAR_Z;
     case 'pass':
@@ -156,6 +164,60 @@ export function openDoor(state: OutsideState, p: Point): StepResult {
   if (!canOpenDoor(state, p)) return { state, fired: [] };
   return { state: { ...state, beats: [...state.beats, 'end'], finished: true }, fired: ['end'] };
 }
+
+/**
+ * v53 (owner): the good ghost, the pontianak's daughter (our own invention, not folklore). At her beat she
+ * glides once across the lane, from the graves on the west side to the east, a little ahead of the player,
+ * and lets a notebook fall on the lane. It holds a warning. Picking it up is optional: nothing on the walk
+ * waits for it, so it can never stop the run (no soft lock).
+ */
+export interface GoodGhostPath {
+  readonly from: Point;
+  readonly to: Point;
+  /** Where the notebook lands: on the lane, where the player can stand. */
+  readonly drop: Point;
+}
+/** How far ahead of the player she crosses. */
+export const GOOD_GHOST_AHEAD = 6;
+/** The stretch of lane she crosses in: after the moon, before the gate. */
+export const GOOD_GHOST_MIN_Z = GATE_NEAR_Z + 4;
+export const GOOD_GHOST_MAX_Z = GOOD_GHOST_Z - 2;
+/** How close the player must be to pick up the notebook. */
+export const BOOK_REACH = 1.6;
+
+/** Her crossing for a player at `p` when the beat fires. */
+export function goodGhostPath(p: Point): GoodGhostPath {
+  const ahead = Number.isFinite(p.z) ? p.z - GOOD_GHOST_AHEAD : GOOD_GHOST_MAX_Z;
+  const z = Math.min(GOOD_GHOST_MAX_Z, Math.max(GOOD_GHOST_MIN_Z, ahead));
+  return { from: { x: -3.6, z: z + 0.5 }, to: { x: 3.6, z: z - 0.5 }, drop: { x: 0.35, z } };
+}
+
+/** The notebook lands where she let it fall. Once, and only during the walk. */
+export function dropBook(state: OutsideState, at: Point): OutsideState {
+  if (state.finished || state.book !== null || !Number.isFinite(at.x) || !Number.isFinite(at.z)) return state;
+  return { ...state, book: { x: at.x, z: at.z } };
+}
+
+/** True if the notebook lies on the lane, has not been taken yet, and the player is close enough. */
+export function canPickUpBook(state: OutsideState, p: Point): boolean {
+  const b = state.book;
+  return !state.finished && !state.bookRead && b !== null && Math.hypot(p.x - b.x, p.z - b.z) <= BOOK_REACH;
+}
+
+/** Picks the notebook up to read it (E). Refused from too far away or a second time. */
+export function pickUpBook(state: OutsideState, p: Point): OutsideState {
+  return canPickUpBook(state, p) ? { ...state, bookRead: true } : state;
+}
+
+/** The warning in her notebook (English, the owner's text). The daughter and her note are our own invention. */
+export const LANE_NOTE_TEXT = {
+  title: 'A small notebook',
+  text:
+    'WARNING. Do not go into that house.\n\n' +
+    'My mother is in there. She is a pontianak, and she is not kind any more. ' +
+    'The toyol and the orang minyak are with her.\n\n' +
+    'Turn back while you still can.',
+} as const;
 
 /** Where the red eyes watch from the bushes by the lane (shown after the gate beat). `y` and `size` are for the renderer. */
 export const EYE_SPOTS: ReadonlyArray<{ x: number; y: number; z: number; size: number }> = [

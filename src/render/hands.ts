@@ -55,8 +55,11 @@ export interface Hands {
   setLight(on: boolean): void;
   /** Sets the flashlight power: 1 (as before), 2 (brighter, wider), 3 (brightest, widest). */
   setPower(level: TorchLevel): void;
-  /** `walking` is 0 or 1; `signal` is the tracker's ghost signal, 0 to 1. */
-  update(dt: number, walking: number, signal: number): void;
+  /**
+   * `walking` is 0 or 1; `signal` is the tracker's ghost signal, 0 to 1. v53: `good` while the good ghost
+   * passes: the tracker reads GOOD GHOST and its blips are pale, not red.
+   */
+  update(dt: number, walking: number, signal: number, good?: boolean): void;
   /** World position of the flashlight lens, where the beam and the ray pointer start. */
   lensWorldPosition(target: Vector3): Vector3;
   setVisible(visible: boolean): void;
@@ -350,7 +353,7 @@ function buildTracker(skin: Material, nailMat: Material, sleeve: Material): Trac
 }
 
 // ----------------------------------------------------------------------------- tracker screen
-function drawTracker(canvas: HTMLCanvasElement, sweep: number, signal: number, noise: () => number, calm: boolean): void {
+function drawTracker(canvas: HTMLCanvasElement, sweep: number, signal: number, noise: () => number, calm: boolean, good = false): void {
   const g = canvas.getContext('2d');
   if (!g) return;
   const W = SCREEN_W;
@@ -386,7 +389,7 @@ function drawTracker(canvas: HTMLCanvasElement, sweep: number, signal: number, n
     for (let i = 0; i < count; i++) {
       const a = 1.1 + i * 2.1;
       const d = radius * (1.05 - signal) * (0.55 + 0.25 * i);
-      g.fillStyle = `rgba(255,90,90,${(0.5 + 0.5 * signal).toFixed(2)})`;
+      g.fillStyle = good ? `rgba(205,242,255,${(0.5 + 0.5 * signal).toFixed(2)})` : `rgba(255,90,90,${(0.5 + 0.5 * signal).toFixed(2)})`;
       g.beginPath();
       g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 4 + signal * 3, 0, Math.PI * 2);
       g.fill();
@@ -402,13 +405,17 @@ function drawTracker(canvas: HTMLCanvasElement, sweep: number, signal: number, n
   const bars = 10;
   const lit = Math.round(signal * bars);
   for (let i = 0; i < bars; i++) {
-    g.fillStyle = i < lit ? (i > 6 ? '#ff6a5a' : '#5fd0ff') : 'rgba(95,208,255,0.16)';
+    g.fillStyle = i < lit ? (i > 6 && !good ? '#ff6a5a' : '#5fd0ff') : 'rgba(95,208,255,0.16)';
     g.fillRect(14 + i * 23, 222 - i * 2, 17, 8 + i * 2);
   }
   g.fillStyle = 'rgba(159,212,232,0.92)';
   g.font = '600 15px system-ui,sans-serif';
+  g.textAlign = 'left';
   g.fillText('GHOST SIGNAL', 12, 22);
-  g.fillText(signal > 0.7 ? 'NEAR' : signal > 0.25 ? 'FAINT' : 'CLEAR', W - 62, 22);
+  g.textAlign = 'right';
+  if (good) g.fillStyle = '#d8f6ff';
+  g.fillText(good ? 'GOOD GHOST' : signal > 0.7 ? 'NEAR' : signal > 0.25 ? 'FAINT' : 'CLEAR', W - 12, 22);
+  g.textAlign = 'left';
 }
 
 // ----------------------------------------------------------------------------- the hands
@@ -473,10 +480,10 @@ export function createHands(camera: PerspectiveCamera): Hands {
       torch.spot.distance = level.distance;
       torch.halo.scale.copy(haloBase).multiplyScalar(level.halo);
     },
-    update(dt, walking, signal) {
+    update(dt, walking, signal, good = false) {
       t += dt;
       sweep += dt * (calm ? 0.8 : 2.2);
-      drawTracker(tracker.canvas, sweep, Math.min(1, Math.max(0, signal)), noise, calm);
+      drawTracker(tracker.canvas, sweep, Math.min(1, Math.max(0, signal)), noise, calm, good);
       tracker.texture.needsUpdate = true;
       torch.spot.intensity = on ? level.intensity * (1 + (calm ? 0.01 : 0.03) * Math.sin(t * 17) * Math.sin(t * 5.3)) : 0;
       if (calm) return;

@@ -50,6 +50,8 @@ export const CUE_IDS = [
   'stableChain',
   'ropeCreak',
   'carCritters',
+  'goodGhost',
+  'bookDrop',
 ] as const;
 export type CueId = (typeof CUE_IDS)[number];
 
@@ -104,4 +106,6 @@ export const CAPTIONS: Readonly<Partial<Record<CueId, string>>> = {
   stableChain: '[a chain clinks softly in the stable]',
   ropeCreak: '[a rope creaks, slowly, on its own]',
   carCritters: '[small claws scratch inside the old car]',
+  goodGhost: '[a girl hums softly as she drifts across the lane: a good ghost]',
+  bookDrop: '[a small notebook drops onto the path in front of you]',
 };

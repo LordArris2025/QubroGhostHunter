@@ -23,7 +23,7 @@ const LINES: ReadonlyArray<readonly [string, string]> = [
   ['1 2 3', 'Flashlight power: 1 lamp, 2 brighter and wider, 3 bright light. 2 drives back a drop, a pounce or a rush; 3 also drives back the tongue. Only one of them attacks at a time.'],
   ['Cry', 'In folklore her cry is inverted: a faint cry means she is near, a loud cry means she is far. The caption says which.'],
   ['Tracker', 'Left hand. It shows how near a ghost is: the signal bar and red blips rise near eyes in the dark.'],
-  ['E', 'Push the front door when you stand near it; pick up the notebook in the hall'],
+  ['E', 'Push the front door when you stand near it; pick up a notebook (on the lane, in the hall)'],
   ['M', 'Sound on or off. Every sound that matters also has a caption.'],
   ['L', 'Low-flash mode on or off: the light does not stutter, sparks are softer.'],
   ['H', 'This help'],

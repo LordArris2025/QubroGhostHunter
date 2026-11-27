@@ -2,14 +2,26 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   BEAT_IDS,
+  BOOK_REACH,
   canOpenDoor,
+  canPickUpBook,
   createOutside,
   DOOR,
   DOOR_REACH,
+  dropBook,
   EYE_SPOTS,
+  GATE_NEAR_Z,
   ghostSignal,
+  GOOD_GHOST_AHEAD,
+  GOOD_GHOST_MAX_Z,
+  GOOD_GHOST_MIN_Z,
+  GOOD_GHOST_Z,
+  goodGhostPath,
   hasBeat,
   isWalkableOutside,
+  LANE_NOTE_TEXT,
+  MOON_Z,
+  pickUpBook,
   YARD_BLOCKS,
   openDoor,
   resolveOutside,
@@ -97,7 +109,7 @@ describe('outside beats', () => {
       s = r.state;
       fired.push(...r.fired);
     }
-    expect(fired).toEqual(['owl', 'dog', 'moon', 'gate', 'pass', 'door']);
+    expect(fired).toEqual(['owl', 'dog', 'moon', 'goodGhost', 'gate', 'pass', 'door']);
   });
 
   it('makes the owl and the dog come before the moon silences it, even for a fast walker', () => {
@@ -221,5 +233,69 @@ describe('v43: the front yard (car, fountain, stable)', () => {
       }),
       { numRuns: 100 },
     );
+  });
+});
+
+describe('the good ghost and her notebook (v53)', () => {
+  it('crosses after the moon and before the gate, once', () => {
+    expect(BEAT_IDS.indexOf('goodGhost')).toBe(BEAT_IDS.indexOf('moon') + 1);
+    expect(BEAT_IDS.indexOf('goodGhost')).toBe(BEAT_IDS.indexOf('gate') - 1);
+    expect(GOOD_GHOST_Z).toBeLessThan(MOON_Z);
+    expect(GOOD_GHOST_Z).toBeGreaterThan(GATE_NEAR_Z);
+    const before = walkTo(createOutside(), { x: 0, z: GOOD_GHOST_Z + 0.5 });
+    expect(hasBeat(before.state, 'goodGhost')).toBe(false);
+    const at = walkTo(before.state, { x: 0, z: GOOD_GHOST_Z - 0.5 });
+    expect(at.fired).toEqual(['goodGhost']);
+    expect(walkTo(at.state, { x: 0, z: GOOD_GHOST_Z - 1 }).fired).toEqual([]);
+  });
+
+  it('crosses from beyond the west fence to beyond the east fence, and the notebook falls on the lane (property)', () => {
+    fc.assert(
+      fc.property(fc.double({ min: -1.7, max: 1.7, noNaN: true }), fc.double({ min: -30, max: 60, noNaN: true }), (x, z) => {
+        const path = goodGhostPath({ x, z });
+        expect(path.from.x).toBeLessThan(-2);
+        expect(path.to.x).toBeGreaterThan(2);
+        expect(isWalkableOutside(path.drop.x, path.drop.z)).toBe(true);
+        expect(path.drop.z).toBeGreaterThanOrEqual(GOOD_GHOST_MIN_Z);
+        expect(path.drop.z).toBeLessThanOrEqual(GOOD_GHOST_MAX_Z);
+        // A player who reaches the beat in the usual stretch sees her cross ahead, not behind.
+        if (z >= GOOD_GHOST_MIN_Z + GOOD_GHOST_AHEAD && z <= GOOD_GHOST_Z) expect(path.drop.z).toBeLessThan(z);
+      }),
+    );
+  });
+
+  it('lets the notebook be picked up only after it lands, only when near, and only once', () => {
+    const path = goodGhostPath({ x: 0, z: GOOD_GHOST_Z });
+    let s = createOutside();
+    expect(canPickUpBook(s, path.drop)).toBe(false);
+    s = dropBook(s, path.drop);
+    expect(s.book).toEqual(path.drop);
+    expect(dropBook(s, { x: 1, z: 1 }).book).toEqual(path.drop);
+    expect(canPickUpBook(s, { x: path.drop.x, z: path.drop.z + BOOK_REACH + 0.5 })).toBe(false);
+    expect(canPickUpBook(s, { x: path.drop.x, z: path.drop.z + BOOK_REACH - 0.1 })).toBe(true);
+    s = pickUpBook(s, path.drop);
+    expect(s.bookRead).toBe(true);
+    expect(canPickUpBook(s, path.drop)).toBe(false);
+    expect(pickUpBook(s, path.drop)).toBe(s);
+  });
+
+  it('never blocks the walk: without picking up the notebook the door still opens (no soft lock)', () => {
+    let s = createOutside();
+    for (let z = START_POSITION.z; z >= DOOR.z + 1; z -= 0.5) {
+      s = stepOutside(s, 0.2, { x: 0, z }).state;
+      if (hasBeat(s, 'goodGhost') && s.book === null) s = dropBook(s, goodGhostPath({ x: 0, z }).drop);
+    }
+    expect(s.book).not.toBeNull();
+    expect(s.bookRead).toBe(false);
+    const done = openDoor(s, { x: 0, z: DOOR.z + 1 });
+    expect(done.state.finished).toBe(true);
+    expect(canPickUpBook(done.state, done.state.book as Point)).toBe(false);
+  });
+
+  it('keeps the note to the respect rules and names the ghosts of the house', () => {
+    const all = `${LANE_NOTE_TEXT.title} ${LANE_NOTE_TEXT.text}`;
+    expect(all).not.toMatch(/pocong|prayer|pray|verse|quran|allah|bomoh|blood|gore|organ|intestin|corpse/i);
+    for (const name of ['pontianak', 'toyol', 'orang minyak']) expect(all).toContain(name);
+    expect(all).toContain('WARNING');
   });
 });

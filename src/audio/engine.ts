@@ -117,6 +117,58 @@ export function createAudioEngine(): AudioEngine {
     return o;
   }
 
+  /**
+   * v53: the good ghost's hum as she drifts across the lane from left to right: our own five-note tune,
+   * soft and close, with a breath of cold air that drifts with her. Quiet, and never a scare.
+   */
+  function goodHum(t0: number): void {
+    const c = ctx as AudioContext;
+    const bus = c.createGain();
+    if (c.createStereoPanner) {
+      const p = c.createStereoPanner();
+      p.pan.setValueAtTime(-0.6, t0);
+      p.pan.linearRampToValueAtTime(0.6, t0 + 3);
+      bus.connect(p);
+      p.connect(master);
+    } else bus.connect(master);
+    const send = c.createGain();
+    send.gain.value = 0.5;
+    bus.connect(send);
+    send.connect(reverbSend);
+    const notes: ReadonlyArray<readonly [number, number]> = [[440, 0.5], [523.25, 0.42], [493.88, 0.42], [440, 0.5], [329.63, 0.9]];
+    let t = t0 + 0.2;
+    for (const [hz, len] of notes) {
+      const o = c.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(hz, t);
+      const vibrato = c.createOscillator();
+      vibrato.frequency.value = 5.2;
+      const depth = c.createGain();
+      depth.gain.value = hz * 0.006;
+      vibrato.connect(depth);
+      depth.connect(o.frequency);
+      const lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1600;
+      o.connect(lp);
+      lp.connect(envelope(t, 0.09, len * 0.55, len * 0.45, 0.026)).connect(bus);
+      o.start(t);
+      vibrato.start(t);
+      o.stop(t + len + 0.1);
+      vibrato.stop(t + len + 0.1);
+      t += len * 0.92;
+    }
+    const src = noiseSource();
+    const band = c.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 900;
+    band.Q.value = 0.7;
+    src.connect(band);
+    band.connect(envelope(t0, 0.8, 1.2, 1.2, 0.012)).connect(bus);
+    src.start(t0);
+    src.stop(t0 + 3.3);
+  }
+
   function burst(t0: number, length: number, low: number, high: number, peak: number, pan: number, wet = 0): void {
     const c = ctx as AudioContext;
     const src = noiseSource();
@@ -636,6 +688,15 @@ export function createAudioEngine(): AudioEngine {
           break;
         case 'leaves':
           burst(t + 0.02, 1.6, 1800, 4200, 0.06, -0.3, 0.3);
+          break;
+        case 'goodGhost':
+          goodHum(t + 0.02);
+          break;
+        case 'bookDrop':
+          // v53: a small notebook lands on the packed earth: a soft thud, the flap of its pages, a little bounce.
+          burst(t + 0.01, 0.16, 90, 700, 0.09, 0.05, 0.12);
+          burst(t + 0.015, 0.06, 1400, 5200, 0.025, 0.05, 0.05);
+          burst(t + 0.14, 0.07, 110, 600, 0.03, 0.05, 0.08);
           break;
         case 'feet':
           for (let i = 0; i < 5; i++) burst(t + 0.1 + i * 0.5, 0.09, 120, 450, 0.09, 0.5 - i * 0.12, 0.2);

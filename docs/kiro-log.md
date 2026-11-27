@@ -543,3 +543,34 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Checked:** a headless screenshot of the title screen from the owner's running dev server. The first try wrapped the note onto two lines (the shared text style is 36em wide); the note now has its own width and fits on one line at 1280 px. Typecheck, lint, 202 tests in 16 files, build, `check:submission`. The README says the OS reduced-motion setting stops the flicker; it does not switch low-flash mode on (in the code they are separate flags). Low-flash stays off by default.
 - **Hooks:** protect-steering ran on every call (25 lines from 06:27 to 06:32, counted before this entry was written); nothing was blocked. test-game-logic-on-save was not triggered (the code change is in `src/ui/`, not `src/game/`). post-task-checks and post-task-docs were not triggered.
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v53: the good ghost on the lane
+- **Asked:** the owner showed a picture he had made with Gemini (a pale pontianak on our blog cover) and asked whether the agent could make one like it. In the discussion that followed (he asked several times to discuss first and change nothing) he set the idea:
+  - On the walk to the house, a ghost from the graveyard passes once in front of the player and leaves a notebook. It warns the player not to go into the house, because the pontianak, the toyol and the orang minyak are inside.
+  - She is the pontianak's daughter, a good ghost, with a label "Good ghost (hantu yang baik)".
+  - She wears a white baju kurung (first "a skirt") and has her mother's hair.
+  - She passes in 2 to 3 s, not fast, see-through, holding the notebook and dropping it.
+  - The art is our own ("kita jana sendiri"), and he asked for speed.
+- **Decisions (the simplest choice, reported):**
+  - The Gemini picture stays out of the game. Steering requires every piece of game art to come from `tools/art/`, and the documents say all art is our own code.
+  - The agent's proposals, accepted with "ok lanjut": her face shows, with soft white-blue eyes (red means danger in this game); the notebook is optional; the note uses the agent's draft of the owner's words.
+  - The label floats over her head in the phone's voice, and the tracker reads GOOD GHOST.
+  - She crosses 6 m ahead of the player at her beat, so a fast walker also sees her in front.
+- **Files:**
+  - Art: new `tools/art/anak_pontianak.py` and `public/art/anak-pontianak.svg`; `tools/art/build.sh`; `public/art/manifest.json` (rev9, her anchors).
+  - Code: `src/game/outside.ts` (the beat, `goodGhostPath`, `dropBook`, `canPickUpBook`, `pickUpBook`, `LANE_NOTE_TEXT`) and `outside.test.ts` (+5); new `src/render/good-ghost.ts`; `src/render/hands.ts` (the tracker's GOOD GHOST reading); `src/audio/engine.ts` and `captions.ts` (two cues); `src/main.ts` (wiring, `E`, `?good=`); `src/ui/help.ts`.
+  - Documents and process: `docs/evidence/v53/`; README, JUDGES, COMPLIANCE, CREDITS, DEVPOST_SUBMISSION, USER_GUIDE, ARCHITECTURE, TRACEABILITY, KIRO_USAGE, `docs/README.md`, `tools/art/README.md`; CHANGELOG, this log, `package.json` (53.0.0).
+- **Found:**
+  - The first draft's fringe looked like a jagged crown, and her face was too flat. The fringe became a smooth middle parting, the face got soft shading, and the baju got a hem line over the kain. The owner then approved the picture ("cantik").
+  - In the first game screenshots she looked fairly solid against the dark lane. The owner had asked for "transparent", so she is now a plain copy at 0.45 plus an added glow, and the graves and the fence show through her.
+  - At 7 m the label overlapped the manor, so she now crosses at 6 m.
+- **Checked:**
+  - Headless screenshots from the owner's running dev server (the agent did not start it), at `?z=22&good=0.4` (holding the notebook) and `0.72` (after the drop), with the performance panel off. The label, the GOOD GHOST reading and the fallen notebook show.
+  - `build.sh` twice: her file is byte-identical, and the other 58 SVG files are unchanged.
+  - Typecheck, lint, 207 tests in 16 files, build, `check:submission`.
+  - **Not verified:** the hum and the landing by ear; picking up the notebook and the paper page with a real mouse; how she looks while moving (only held poses were captured).
+- **Hooks:**
+  - protect-steering ran on every call (72 lines from 07:09 to 08:16, counted before this entry was written). Nothing touched the steering folder, so nothing was blocked.
+  - test-game-logic-on-save: `src/game/outside.ts` and `outside.test.ts` were edited. Whether the hook started a run was not checked; Vitest's run record was last written at 08:12:13, by the agent's own `npm test`.
+  - post-task-checks and post-task-docs were not triggered (no task from the task list).
+- **Not touched:** `owner/` and the steering files.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
