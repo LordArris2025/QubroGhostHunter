@@ -304,7 +304,7 @@ compressor as a limiter, then the output. `M` mutes.
 Checked by hand against a short checklist before each playtest and before release: no pocong; no
 religious symbols, script, verses or rituals (the jiangshi's talisman uses abstract brush marks,
 per the manifest); no gore (penanggal trails are glowing ribbons, not organs); toyol is eyes and
-silhouette only; no Addams Family material; notes say "in folklore" and label our inventions
+silhouette only; no names, characters or set designs from films or television; notes say "in folklore" and label our inventions
 (orang minyak's condition, hantu air in a bathroom, the nail as a bottle seal).
 
 ## 11. Testing

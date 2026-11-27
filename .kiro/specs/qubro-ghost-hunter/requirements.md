@@ -175,7 +175,7 @@ thorn branch (R11.3, R11.4).
 1. THE game, its art, text and video SHALL NOT include the pocong.
 2. THE game SHALL NOT use religious symbols, verses, prayers or bomoh rituals as content or mechanics, and SHALL NOT mock any religion.
 3. THE game SHALL NOT show gore.
-4. THE game SHALL NOT use Addams Family names, characters, music or set designs.
+4. THE game SHALL NOT use names, characters, music or set designs from films or television, and THE manor SHALL use public architectural styles only.
 5. THE notes and the Field Guide SHALL present folklore as "in folklore", and SHALL label the project's own inventions as such.
 
 ## R22 Performance and delivery

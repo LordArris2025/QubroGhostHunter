@@ -145,7 +145,7 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Files:** none in the repository changed except `CHANGELOG.md` and `package.json`. Private material was added under `owner/` (not on GitHub): the art brief and the reference SVGs. The 18-page PDF and its sources were saved in the owner's Downloads folder.
 - **Hard:** The concept images were drawn as code (SVG), then checked by rendering them: two defects were found and fixed (labels overlapping figures; a ghost's head cut off by its card). The first drawing of the pontianak looked like a hooded cloak, so the head and hair were redrawn. The concept SVGs are scene illustrations with captions baked in, so they cannot be used directly as game sprites; the art brief therefore asks for game-ready files (transparent background, no text, eyes as a separate file).
 - **Disagreed / notes:**
-  - Research notes: the Addams Family style was used only as a mood reference. Names, characters, music and set designs are protected, so only the public architectural styles (Second Empire, Gothic Revival) are used.
+  - Research notes: only public architectural styles (Second Empire, Gothic Revival) are used, and no names, characters, music or set designs from films or television.
   - Folklore sources are monster databases and wikis, not academic work, and the planned capture conditions for some ghosts (for example the orang minyak) are the project's own design, labelled as such in the plan.
   - I could not choose the art model myself; the owner picks it in the model list. The brief asks for one sample first, to control the 4.4x credit cost.
   - Version numbers in the plan will shift by one because this planning step took v7.
@@ -572,5 +572,25 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
   - protect-steering ran on every call (72 lines from 07:09 to 08:16, counted before this entry was written). Nothing touched the steering folder, so nothing was blocked.
   - test-game-logic-on-save: `src/game/outside.ts` and `outside.test.ts` were edited. Whether the hook started a run was not checked; Vitest's run record was last written at 08:12:13, by the agent's own `npm test`.
   - post-task-checks and post-task-docs were not triggered (no task from the task list).
+- **Not touched:** `owner/` and the steering files.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v54: the blog post brought up to date; no film named in the documents (documents only)
+- **Asked:** the owner approved v53 ("lulus") and asked to update the blog. He then asked to remove, from every document, the name of a family film he had once given only as an example: the game does not follow its designs, so it need not be named.
+- **Files:**
+  - Blog: `docs/BLOG_POST.md` (and the owner's copy and preview in Downloads); `docs/blog/good-ghost.png` (new, the v53 screenshot); `docs/blog/game-flow.png` and `system-diagram.png`, rendered again.
+  - Removing the film's name: CREDITS, COMPLIANCE, this log (the v7 research note), the spec's `requirements.md` (R21.4) and `design.md`.
+  - Labels and lists: DEVPOST_SUBMISSION (the gallery list), `docs/README.md`, the current-build labels; CHANGELOG, this log, `package.json` (54.0.0).
+- **Decisions:**
+  - R21.4 was reworded, not deleted, so the protection stays: no names, characters, music or set designs from films or television, and public architectural styles only.
+  - The blog does not name the picture tool the owner used for his mood picture. It only says that her generator reuses her mother's hair.
+  - The steering file `product.md` still names the film in its respect rules. The agent did not touch it; steering changes only after the owner's own unlock.
+- **Checked:**
+  - A search of the repository (outside `node_modules`, `dist`, `.git` and `owner/`) now finds the name only in the steering file `product.md`. No evidence transcript had it.
+  - The blog preview has 11 pictures, all present, and no scripts.
+  - Typecheck, lint, 207 tests in 16 files, build, `check:submission`.
+- **Hooks:**
+  - protect-steering ran on every call (13 lines from 08:35 to 09:03, counted before this entry was written).
+  - It blocked one call live, at 09:02:43: the first try at this entry. That was a false positive, because the entry's text spelled out the steering folder's path. The entry was written again without the path.
+  - The other three hooks were not triggered (no `src/game/` save, no task from the task list).
 - **Not touched:** `owner/` and the steering files.
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.

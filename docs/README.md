@@ -16,7 +16,7 @@
 | [ghosts/](ghosts/) | Pictures of the ghosts in the game (used in README, JUDGES and the Devpost gallery) |
 | [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md) | Draft of the Devpost text |
 | [BLOG_POST.md](BLOG_POST.md) | The Kiroween blog post: a draft for the optional blog prize, not published yet |
-| [blog/](blog/) | The blog post's pictures: cover, front yard, game flow, system diagram, two Kiro IDE screenshots |
+| [blog/](blog/) | The blog post's pictures: cover, the good ghost, front yard, game flow, system diagram, two Kiro IDE screenshots |
 | [../PRIVACY.md](../PRIVACY.md) | Data handling |
 | [../CREDITS.md](../CREDITS.md) | Libraries, assets, licenses |
 | [../CHANGELOG.md](../CHANGELOG.md) | Version history |
