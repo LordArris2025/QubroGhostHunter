@@ -4,6 +4,12 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v56 (2026-11-27, shorter notes; documents only)
+- **Owner:** shorter v53 and v54 notes about how the good ghost was asked for, here and in `docs/kiro-log.md`. The game, the art and the blog post are unchanged.
+- No code change. Tests: 207 in 16 files.
+## v55 (2026-11-27, one steering line reworded; documents only)
+- **Owner:** unlocked the steering files himself (`touch owner/steering-unlock`) so that the last mention of the family film could go. The respect rule in the product steering file now reads: "No names, characters, music or set designs from films or television. Public architectural styles only." It matches R21.4 in the spec (v54). The film is no longer named anywhere in the repository.
+- No code change. Tests: 207 in 16 files.
 ## v54 (2026-11-27, the blog post brought up to date; no film named in the documents; documents only)
 - **Owner:** approved v53 ("lulus") and asked to update the blog. `docs/BLOG_POST.md` (and the owner's copy in Downloads) now describes v54:
   - the good ghost and her warning in "How it plays", with a new picture, `docs/blog/good-ghost.png` (the v53 screenshot);
@@ -17,7 +23,7 @@ number, a matching top entry here, and updated documents (see "Definition of don
 - `docs/DEVPOST_SUBMISSION.md` adds `good-ghost.png` to the pictures for the Devpost gallery, and `docs/README.md` lists it.
 - No code change. Tests: 207 in 16 files.
 ## v53 (2026-11-27, the good ghost on the lane)
-- **Asked** (owner): on the walk to the house, a ghost from the graveyard passes once in front of the player and leaves a notebook: a warning not to go into the house, because the pontianak, the toyol and the orang minyak are inside. She is the pontianak's daughter, a good ghost, labelled "Good ghost (hantu yang baik)". She wears a white baju kurung and has her mother's hair. She passes in 2 to 3 s, not fast, always see-through, holding the notebook, and drops it. The owner first showed a picture he had made with Gemini as a mood reference; the art in the game is our own, drawn by code like all the other art.
+- **Asked** (owner): on the walk to the house, a ghost from the graveyard passes once in front of the player and leaves a notebook: a warning not to go into the house, because the pontianak, the toyol and the orang minyak are inside. She is the pontianak's daughter, a good ghost, labelled "Good ghost (hantu yang baik)". She wears a white baju kurung and has her mother's hair. She passes in 2 to 3 s, not fast, always see-through, holding the notebook, and drops it. The art is our own, drawn by code like all the other art.
 - **New art:** `tools/art/anak_pontianak.py` writes `public/art/anak-pontianak.svg` (seeded). It shows a girl in a white baju kurung: a knee-length baju with the stitched teluk belanga neckline over a kain to the ankles. She has bare feet over mist, kemboja in her hair, a pale face and soft white-blue eyes. They are never red, because in this game red eyes mean danger. She looks worried. Her hair is her mother's own floor-length strands: the generator imports `pontianak.py` and re-seeds it. `manifest.json` (rev9) has her anchors (feet, eye centre, head top, hand). The owner approved the picture ("cantik"). There are now 59 SVG files; the other 58 are byte-identical after `build.sh`.
 - **The scene:** a new beat, `goodGhost`, comes after the moon and before the gate (`GOOD_GHOST_Z` = 23).
   - The night goes quiet. Then she drifts across the lane 6 m ahead of the player, from beyond the west fence (the graves) to the east, in 3 s.

@@ -1,5 +1,5 @@
 # Devpost submission
-Keep this in step with the final build and the video (checked against v54).
+Keep this in step with the final build and the video (checked against v56).
 
 | Field | Value |
 |---|---|
@@ -13,7 +13,7 @@ Keep this in step with the final build and the video (checked against v54).
 | Image gallery | Upload the four pictures in `docs/ghosts/`: `pontianak.png`, `pontianak-over-the-roof.png`, `toyol.png`, `orang-minyak.png`. If there is room, add five from `docs/blog/`: `cover.png`, `good-ghost.png`, `yard-car.png`, `game-flow.png`, `system-diagram.png` |
 
 ## Description
-For judges: the criterion-by-criterion summary and the demo walkthrough are in [JUDGES.md](../JUDGES.md#two-minute-summary-by-judging-criterion-v39). This text matches the build as of v54.
+For judges: the criterion-by-criterion summary and the demo walkthrough are in [JUDGES.md](../JUDGES.md#two-minute-summary-by-judging-criterion-v39). This text matches the build as of v56.
 
 ### Inspiration
 Pontianak, toyol and orang minyak are well known in Malaysia and almost absent from games. We wanted a short horror game where the folklore is the rules, not only the costume, told with respect.

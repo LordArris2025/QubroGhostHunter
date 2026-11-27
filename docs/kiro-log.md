@@ -544,14 +544,14 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Hooks:** protect-steering ran on every call (25 lines from 06:27 to 06:32, counted before this entry was written); nothing was blocked. test-game-logic-on-save was not triggered (the code change is in `src/ui/`, not `src/game/`). post-task-checks and post-task-docs were not triggered.
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
 ## v53: the good ghost on the lane
-- **Asked:** the owner showed a picture he had made with Gemini (a pale pontianak on our blog cover) and asked whether the agent could make one like it. In the discussion that followed (he asked several times to discuss first and change nothing) he set the idea:
+- **Asked:** a new ghost on the walk. In the discussion (the owner asked several times to discuss first and change nothing) he set the idea:
   - On the walk to the house, a ghost from the graveyard passes once in front of the player and leaves a notebook. It warns the player not to go into the house, because the pontianak, the toyol and the orang minyak are inside.
   - She is the pontianak's daughter, a good ghost, with a label "Good ghost (hantu yang baik)".
   - She wears a white baju kurung (first "a skirt") and has her mother's hair.
   - She passes in 2 to 3 s, not fast, see-through, holding the notebook and dropping it.
   - The art is our own ("kita jana sendiri"), and he asked for speed.
 - **Decisions (the simplest choice, reported):**
-  - The Gemini picture stays out of the game. Steering requires every piece of game art to come from `tools/art/`, and the documents say all art is our own code.
+  - Her art comes from a new generator in `tools/art/`, like all the other game art (steering).
   - The agent's proposals, accepted with "ok lanjut": her face shows, with soft white-blue eyes (red means danger in this game); the notebook is optional; the note uses the agent's draft of the owner's words.
   - The label floats over her head in the phone's voice, and the tracker reads GOOD GHOST.
   - She crosses 6 m ahead of the player at her beat, so a fast walker also sees her in front.
@@ -582,7 +582,7 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
   - Labels and lists: DEVPOST_SUBMISSION (the gallery list), `docs/README.md`, the current-build labels; CHANGELOG, this log, `package.json` (54.0.0).
 - **Decisions:**
   - R21.4 was reworded, not deleted, so the protection stays: no names, characters, music or set designs from films or television, and public architectural styles only.
-  - The blog does not name the picture tool the owner used for his mood picture. It only says that her generator reuses her mother's hair.
+  - The blog says that her generator reuses her mother's hair.
   - The steering file `product.md` still names the film in its respect rules. The agent did not touch it; steering changes only after the owner's own unlock.
 - **Checked:**
   - A search of the repository (outside `node_modules`, `dist`, `.git` and `owner/`) now finds the name only in the steering file `product.md`. No evidence transcript had it.
@@ -593,4 +593,21 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
   - It blocked one call live, at 09:02:43: the first try at this entry. That was a false positive, because the entry's text spelled out the steering folder's path. The entry was written again without the path.
   - The other three hooks were not triggered (no `src/game/` save, no task from the task list).
 - **Not touched:** `owner/` and the steering files.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v55: one steering line reworded (documents only)
+- **Asked:** after v54 the family film was still named in one line of the product steering file. The agent asked, and the owner unlocked the steering files himself with `touch owner/steering-unlock` (valid 15 minutes). The agent did not create or read that file.
+- **Files:** the product steering file (one line: "No names, characters, music or set designs from films or television. Public architectural styles only."), the current-build labels (README, JUDGES, COMPLIANCE, DEVPOST_SUBMISSION, USER_GUIDE, ARCHITECTURE, TRACEABILITY, KIRO_USAGE), CHANGELOG, this log, `package.json` (55.0.0).
+- **Checked:**
+  - A search of the repository (outside `node_modules`, `dist`, `.git` and `owner/`) finds the film's name nowhere.
+  - Typecheck, lint, 207 tests in 16 files, build, `check:submission`.
+- **Hooks:**
+  - protect-steering ran on every call (4 lines from 09:08 to 09:09, counted before this entry was written). The steering edit at 09:08:33 went through because the owner's unlock was valid; nothing was blocked.
+  - The other three hooks were not triggered.
+- **Not touched:** `owner/`, and every other steering line.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v56: shorter notes (documents only)
+- **Asked:** the owner asked for shorter v53 and v54 notes about how the good ghost was asked for.
+- **Files:** the v53 entry in `CHANGELOG.md`, the v53 and v54 entries in this log, the current-build labels (README, JUDGES, COMPLIANCE, DEVPOST_SUBMISSION, USER_GUIDE, ARCHITECTURE, TRACEABILITY, KIRO_USAGE), CHANGELOG, this log, `package.json` (56.0.0). The game, the art and the blog post are unchanged.
+- **Checked:** a search of the repository for the removed wording finds nothing; typecheck, lint, 207 tests in 16 files, build, `check:submission`.
+- **Hooks:** protect-steering ran on every call (5 lines from 09:14 to 09:15, counted before this entry was written); nothing was blocked. The other three hooks were not triggered.
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
