@@ -10,7 +10,7 @@
 >
 > 💻 **Source:** https://github.com/LordArris2025/QubroGhostHunter
 >
-> 🎬 **Video (under 3 minutes):** ADD_YOUTUBE_URL_HERE
+> 🎬 **Video (under 3 minutes):** https://youtu.be/1dQL-_obL3k
 
 | Pontianak | Pontianak, outside | Toyol | Orang minyak |
 |:---:|:---:|:---:|:---:|

@@ -1,9 +1,9 @@
 # Qubro Ghost Hunter
-**Live game:** https://lordarris2025.github.io/QubroGhostHunter/ · **Demo video:** ADD_YOUTUBE_URL_HERE · **For judges:** [JUDGES.md](JUDGES.md) (a two-minute summary by judging criterion at the top)
+**Live game:** https://lordarris2025.github.io/QubroGhostHunter/ · **Demo video:** https://youtu.be/1dQL-_obL3k · **For judges:** [JUDGES.md](JUDGES.md) (a two-minute summary by judging criterion at the top)
 
 Built for **Kiroween 2026** (category: Costume Contest) with Kiro, Three.js, Vite, TypeScript and the Web Audio API. Static site, no backend, no data collected.
 
-## What it is (v56)
+## What it is (v58)
 A short first-person horror game in the browser, built on Malaysian folklore. You walk from a kampung graveyard lane into a ruined colonial manor and catch its ghosts (pontianak, toyol, orang minyak) with a flashlight and an electric rope.
 
 **Who it is for.** For players who want a scare of a few minutes with no install or login, and for players who have never met these ghosts outside Southeast Asia. It is entertainment with a cultural side, not a productivity tool.

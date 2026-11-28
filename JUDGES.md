@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Live game (no login) | https://lordarris2025.github.io/QubroGhostHunter/ |
-| Demo video (YouTube, under 3 minutes) | ADD_YOUTUBE_URL_HERE |
+| Demo video (YouTube, under 3 minutes) | https://youtu.be/1dQL-_obL3k (2:51) |
 | Source (public GitHub) | https://github.com/LordArris2025/QubroGhostHunter |
 | Hackathon | Kiroween 2026, category **Costume Contest** |
 | Rule-by-rule evidence | [COMPLIANCE.md](COMPLIANCE.md) |
@@ -111,6 +111,7 @@ electric rope. A run takes a few minutes and needs only a keyboard and a mouse.
 - Art generated as code with joint anchors, so the approved still picture and the animated figure are the same files.
 
 ### 5. Presentation: demo walkthrough (under 3 minutes)
+The recorded video (2:51, public): https://youtu.be/1dQL-_obL3k. Its chapters, from the YouTube description: 0:00 Intro · 0:07 Graveyard lane and the good ghost · 1:13 The yard and the front door · 1:56 Inside the dark hall · 2:26 Catching the ghosts · 2:39 Built with Kiro. The table below is the plan made before recording.
 | Time | Beat | What to show |
 |---|---|---|
 | 0:00–0:20 | Problem and audience | Title on the manor backdrop; one line: Malaysian folklore horror, playable in a browser |
@@ -130,7 +131,7 @@ Level 1 and level 2 runs by the simulated player took about 55 s and 90 s inside
 - The agent did not play a full run with a real mouse or judge the sounds by ear. The owner did the listening and
   approved the pictures.
 - Headless screenshots in clean mode show a faint red tint at the edges; the cause has not been found.
-- The demo video link above is still a placeholder.
+- The agent did not watch the demo video. Its length and public status were checked through the Chrome DevTools MCP.
 
 ## Status by version (history)
 
@@ -178,9 +179,9 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 2. Click the game. Move with `W A S D`, look with the mouse, `Esc` releases the mouse.
 3. Read [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for what is playable now.
 
-## Numbers we measured (current build, v56)
-- `npm test`: 207 tests in 16 files, all passing (re-run 2026-11-27 for v56). The game-rule tests are in `src/game/*.test.ts`; the art-anchor tests run against the real `public/art/manifest.json`.
-- `npm run check:submission` (`tools/submission-check.mjs`): 25 pass, 3 warn, 0 fail on v56. The three warnings are the placeholders for the demo video and the optional posts.
+## Numbers we measured (current build, v58)
+- `npm test`: 207 tests in 16 files, all passing (re-run 2026-11-29 for v58). The game-rule tests are in `src/game/*.test.ts`; the art-anchor tests run against the real `public/art/manifest.json`.
+- `npm run check:submission` (`tools/submission-check.mjs`): 27 pass, 1 warn, 0 fail on v58. The one warning is the placeholders for the optional social post and blog links in the Devpost text.
 - Art: 59 SVG files in `public/art/`, all made by `tools/art/*.py`; `bash tools/art/build.sh` rebuilds them byte for byte (checked again in v36).
 - Frame rate, production build, outside on the lane (v22, Kiro CLI through the Chrome DevTools MCP, MacBook Air M1): 58.7, 60.0, 53.9 and 59.9 fps at four places, p95 17.3 to 17.7 ms ([evidence](docs/evidence/kiro-cli-mcp-fps-phase1.txt)). After the v43 scenery (Kiro IDE through the Chrome DevTools MCP, canvas 2560×1146): 60 fps at the gate, by the old car and on the lane, 360 frames in 6 s at each place, p95 16.8 to 17.6 ms ([evidence](docs/evidence/v43/mcp-chrome-devtools-v43.txt)). **Not measured:** the hall with ghosts.
 - Browsers: checked in Chrome only (desktop, keyboard and mouse).

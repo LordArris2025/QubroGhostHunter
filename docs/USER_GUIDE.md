@@ -1,6 +1,6 @@
 # User guide
 
-For judges and players. Status: describes the build as of v56 (2026-11-27). Pictures of the ghosts: [README](../README.md#the-ghosts-you-meet). Features that are not built are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
+For judges and players. Status: describes the build as of v58 (2026-11-29). Pictures of the ghosts: [README](../README.md#the-ghosts-you-meet). Features that are not built are marked **Planned**; the honest status of the whole project is in [JUDGES.md](../JUDGES.md).
 
 ## 1. Two-minute path
 1. Open the live game from [JUDGES.md](../JUDGES.md) in desktop Chrome, Edge or Firefox. No login, no install. Put on headphones. It is a horror game with sudden screams, and the flashlight flickers in some scares: press `L` for low-flash mode, `M` for sound.

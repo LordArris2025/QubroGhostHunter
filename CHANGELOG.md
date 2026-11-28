@@ -4,6 +4,11 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v58 (2026-11-29, the demo video link; documents only)
+- **Owner:** the demo video is on YouTube, https://youtu.be/1dQL-_obL3k, but no document had the link: v57 added only the narration credit. The placeholder is replaced in `README.md`, `JUDGES.md`, `docs/DEVPOST_SUBMISSION.md` and the blog post (`docs/BLOG_POST.md`).
+- **Checked** through the Chrome DevTools MCP: the video is public (not unlisted or private) and playable. It is 2:51 (171 s), so under the 3-minute limit, and it was published on 28 Nov 2026 (Pacific time). `COMPLIANCE.md` marks the video rule as verified, and the music rule as the owner's statement (the YouTube description says there is no third-party music). `JUDGES.md` lists the video's chapters, and `docs/TRACEABILITY.md` notes it under R23.
+- `check:submission`: the placeholder warnings for README and JUDGES are gone; the Devpost text still waits for the optional social post and blog links.
+- No code change. Tests: 207 in 16 files.
 ## v57 (2026-11-29, credit for the synthetic narration; documents only)
 - **Owner:** the demo video will use a synthetic voice, so it is declared. `CREDITS.md` now names it (Kokoro-82M, Apache-2.0, run with kokoro-onnx, MIT; no real person's voice is cloned), and `docs/DEVPOST_SUBMISSION.md` gets a one-sentence disclosure for the Devpost text and the YouTube description.
 - No code change. Tests: 207 in 16 files.

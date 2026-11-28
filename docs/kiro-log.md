@@ -611,3 +611,17 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Checked:** a search of the repository for the removed wording finds nothing; typecheck, lint, 207 tests in 16 files, build, `check:submission`.
 - **Hooks:** protect-steering ran on every call (5 lines from 09:14 to 09:15, counted before this entry was written); nothing was blocked. The other three hooks were not triggered.
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v58: the demo video link (documents only)
+- **Asked:** the owner had made v57 and asked why the YouTube link https://youtu.be/1dQL-_obL3k was not in the documents.
+- **Found:**
+  - A comparison of the v56 and v57 zips showed that v57 changed only `CREDITS.md` (the synthetic narration), one disclosure line and two labels in `docs/DEVPOST_SUBMISSION.md`, the CHANGELOG and `package.json`. No file had the link, and the placeholder was still in README, JUDGES, the Devpost text and the blog post.
+  - v57 has no entry in this log.
+- **Checked:** through the Chrome DevTools MCP, the video's page reports public (not unlisted or private), playable, 171 s (2:51), published on 28 Nov 2026 at 10:47 Pacific time. The title is "Qubro Ghost Hunter | Malaysian Folklore Horror Game Demo 2026". The description has a content note, says "Narration is a synthetic voice" and "No third-party music", and lists chapters. The agent did not watch or listen to the video.
+- **Files:**
+  - The link: README, JUDGES (the links table, the chapters under Presentation, an honest-limits line, the check numbers), `docs/DEVPOST_SUBMISSION.md`, `docs/BLOG_POST.md` (and the owner's copy and preview in Downloads).
+  - Rules and tracing: COMPLIANCE (the video rows, the warnings table, the checklist), `docs/TRACEABILITY.md` (R23).
+  - Labels and process: the current-build labels; CHANGELOG, this log, `package.json` (58.0.0).
+- **Checked:** typecheck, lint, 207 tests in 16 files, build, `check:submission` (27 pass, 1 warn, 0 fail; the warning is the optional social post and blog links in the Devpost text).
+- **Hooks:** protect-steering ran on every call (10 lines from 03:13 to 03:19, counted before this entry was written); nothing was blocked. The other three hooks were not triggered.
+- **Not touched:** `owner/` and the steering files.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.

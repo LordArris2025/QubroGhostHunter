@@ -1,5 +1,5 @@
 # Devpost submission
-Keep this in step with the final build and the video (checked against v57).
+Keep this in step with the final build and the video (checked against v58).
 
 | Field | Value |
 |---|---|
@@ -8,12 +8,12 @@ Keep this in step with the final build and the video (checked against v57).
 | Tagline | Catch Malaysian folklore ghosts with a flashlight and an electric rope in a ruined colonial manor, in your browser. |
 | Live app | https://lordarris2025.github.io/QubroGhostHunter/ |
 | Public repository | https://github.com/LordArris2025/QubroGhostHunter |
-| Demo video | ADD_YOUTUBE_URL_HERE |
+| Demo video | https://youtu.be/1dQL-_obL3k |
 | Built with | Kiro, Three.js, Vite, TypeScript, Web Audio API, Vitest, fast-check |
 | Image gallery | Upload the four pictures in `docs/ghosts/`: `pontianak.png`, `pontianak-over-the-roof.png`, `toyol.png`, `orang-minyak.png`. If there is room, add five from `docs/blog/`: `cover.png`, `good-ghost.png`, `yard-car.png`, `game-flow.png`, `system-diagram.png` |
 
 ## Description
-For judges: the criterion-by-criterion summary and the demo walkthrough are in [JUDGES.md](../JUDGES.md#two-minute-summary-by-judging-criterion-v39). This text matches the build as of v57.
+For judges: the criterion-by-criterion summary and the demo walkthrough are in [JUDGES.md](../JUDGES.md#two-minute-summary-by-judging-criterion-v39). This text matches the build as of v58.
 
 ### Inspiration
 Pontianak, toyol and orang minyak are well known in Malaysia and almost absent from games. We wanted a short horror game where the folklore is the rules, not only the costume, told with respect.
