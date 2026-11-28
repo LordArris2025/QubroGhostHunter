@@ -19,6 +19,7 @@ Qubro Ghost Hunter is released under the [MIT License](LICENSE). All the librari
 - The ghosts come from Malaysian and regional folklore (pontianak, toyol, penanggal, hantu air, jiangshi, orang minyak). These are public traditions; the designs are our own. The manor uses public architectural styles only (Second Empire, Gothic Revival).
 - **The 3D world (`src/render/`):** built in code at runtime from simple shapes and canvas textures, with no model, image or texture files. v43: the Malay graves, the front yard and the old car (`graves.ts`, `yard.ts`, `old-car.ts`) are our own procedural models. The owner's photos of batu nisan and of an abandoned car were a reference for the mood only; nothing from them is in the build. The car is a generic 1950s saloon with no make or badge.
 - No third-party audio. Sound is synthesized with the Web Audio API.
+- **Demo video narration:** a synthetic voice generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), run through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT). It is one of the model's built-in voices; no real person's voice is cloned. The narration is not part of the game.
 - Add any future fonts, textures or samples here with author, source URL and license.
 
 ## Tools

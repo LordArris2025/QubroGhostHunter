@@ -4,6 +4,9 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v57 (2026-11-29, credit for the synthetic narration; documents only)
+- **Owner:** the demo video will use a synthetic voice, so it is declared. `CREDITS.md` now names it (Kokoro-82M, Apache-2.0, run with kokoro-onnx, MIT; no real person's voice is cloned), and `docs/DEVPOST_SUBMISSION.md` gets a one-sentence disclosure for the Devpost text and the YouTube description.
+- No code change. Tests: 207 in 16 files.
 ## v56 (2026-11-27, shorter notes; documents only)
 - **Owner:** shorter v53 and v54 notes about how the good ghost was asked for, here and in `docs/kiro-log.md`. The game, the art and the blog post are unchanged.
 - No code change. Tests: 207 in 16 files.
