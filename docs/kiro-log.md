@@ -625,3 +625,22 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Hooks:** protect-steering ran on every call (10 lines from 03:13 to 03:19, counted before this entry was written); nothing was blocked. The other three hooks were not triggered.
 - **Not touched:** `owner/` and the steering files.
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v59: the models, and the texts for the Devpost form (documents only)
+- **Asked:** the owner asked whether the documents name the models used in Kiro. He also passed on a Devpost message (2 Dec) saying that the judges could not open the repository or the game. He then asked for v59 ("kau buat lah v59"): the models line, the Devpost testing text without the `?hall=1` shortcut, and the blog's version label.
+- **Found:**
+  - The models were named in JUDGES, the blog and this log: Claude Opus and Kimi K3 for the art (v8), and one early session (v0.4.1) on Claude Sonnet 5.5. KIRO_USAGE named only the Haiku models of the CLI and `docs-keeper`. The IDE agent's model was stated nowhere. This session runs on Claude Opus 5.5 (since v49); the models of the other sessions were not recorded.
+  - The Devpost testing text told judges to add `?hall=1&level=1`. That shortcut skips the Start click, and the sound starts only from that click, so the hall would be silent.
+  - On GitHub (read with `gh` on 2 and 3 Dec), the repository is private and GitHub Pages is not enabled. In each deploy run listed (v52 to v58) the build job passed (typecheck, lint, tests, build); only the Pages step failed ("Creating Pages deployment failed", HTTP 404). A clean export of `origin/main` (264 files) installed, built and passed 207 tests on its own.
+- **Files:**
+  - `docs/KIRO_USAGE.md`: a Models bullet.
+  - `JUDGES.md`: the models line and the labels.
+  - `docs/DEVPOST_SUBMISSION.md`: the Kiro form text with the models, the testing instructions, "five hooks in four files", and the labels.
+  - `docs/BLOG_POST.md`: v59, and one sentence on the models.
+  - The current-build labels (README, COMPLIANCE, USER_GUIDE, ARCHITECTURE, TRACEABILITY); CHANGELOG, this log, `package.json` (59.0.0).
+- **Outside the repository (Downloads):**
+  - The owner's blog copy and preview now match v59.
+  - The dev.to copy adds `?v=59` to each of its 10 picture links, so that dev.to fetches the pictures again once the repository is public, instead of keeping the "image no longer exists" from the private draft.
+- **Checked:** typecheck, lint, 207 tests in 16 files, build, `check:submission` (27 pass, 1 warn, 0 fail; the warning is the optional social post and blog links).
+- **Hooks:** protect-steering ran on every call (5 lines from 02:18 to 02:22, counted before this entry was written); nothing was blocked. The other three hooks were not triggered.
+- **Not touched:** `owner/`, the steering files, and GitHub's settings (making the repository public and turning on Pages are the owner's steps).
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.

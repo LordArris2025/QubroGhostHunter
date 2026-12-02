@@ -79,6 +79,8 @@ electric rope. A run takes a few minutes and needs only a keyboard and a mouse.
     draws, so `bash tools/art/build.sh` rebuilds every SVG byte for byte, and no image model is in the loop.
   - Different models were used per stage: Claude Opus for the ghosts and props, Kimi K3 for the backdrops
     (kiro-log), the smallest Haiku model for the headless Kiro CLI checks, and a small model for the docs agent.
+    The IDE agent itself ran on Claude Sonnet 5.5 in an early session and on Claude Opus 5.5 for the final versions
+    ([KIRO_USAGE](docs/KIRO_USAGE.md#which-kiro-apps-ide-cli-web-crew)).
 
 ### 3. Design
 - **Two visual voices that never mix:** the phone HUD is cold, clean, sans-serif with a cyan glow (life bar,
@@ -179,9 +181,9 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 2. Click the game. Move with `W A S D`, look with the mouse, `Esc` releases the mouse.
 3. Read [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for what is playable now.
 
-## Numbers we measured (current build, v58)
-- `npm test`: 207 tests in 16 files, all passing (re-run 2026-11-29 for v58). The game-rule tests are in `src/game/*.test.ts`; the art-anchor tests run against the real `public/art/manifest.json`.
-- `npm run check:submission` (`tools/submission-check.mjs`): 27 pass, 1 warn, 0 fail on v58. The one warning is the placeholders for the optional social post and blog links in the Devpost text.
+## Numbers we measured (current build, v59)
+- `npm test`: 207 tests in 16 files, all passing (re-run 2026-12-03 for v59). The game-rule tests are in `src/game/*.test.ts`; the art-anchor tests run against the real `public/art/manifest.json`.
+- `npm run check:submission` (`tools/submission-check.mjs`): 27 pass, 1 warn, 0 fail on v59. The one warning is the placeholders for the optional social post and blog links in the Devpost text.
 - Art: 59 SVG files in `public/art/`, all made by `tools/art/*.py`; `bash tools/art/build.sh` rebuilds them byte for byte (checked again in v36).
 - Frame rate, production build, outside on the lane (v22, Kiro CLI through the Chrome DevTools MCP, MacBook Air M1): 58.7, 60.0, 53.9 and 59.9 fps at four places, p95 17.3 to 17.7 ms ([evidence](docs/evidence/kiro-cli-mcp-fps-phase1.txt)). After the v43 scenery (Kiro IDE through the Chrome DevTools MCP, canvas 2560×1146): 60 fps at the gate, by the old car and on the lane, 360 frames in 6 s at each place, p95 16.8 to 17.6 ms ([evidence](docs/evidence/v43/mcp-chrome-devtools-v43.txt)). **Not measured:** the hall with ghosts.
 - Browsers: checked in Chrome only (desktop, keyboard and mouse).

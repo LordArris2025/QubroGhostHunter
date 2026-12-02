@@ -4,6 +4,14 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v59 (2026-12-03, the models, and the texts for the Devpost form; documents only)
+- **Owner:** asked whether the documents say which models were used in Kiro. They named Claude Opus and Kimi K3 for the art and two Haiku models for the checks, but not the model of the IDE agent itself. `docs/KIRO_USAGE.md` now has a "Models" bullet: the IDE agent ran on Claude Sonnet 5.5 in an early session and on Claude Opus 5.5 for the final versions (v49 onward); the models of the other sessions were not recorded. `JUDGES.md` and the blog post say the same.
+- **`docs/DEVPOST_SUBMISSION.md`** now holds the texts given to the owner for the form:
+  - the answer to the Kiro question, with the models;
+  - the testing instructions, without the `?hall=1&level=1` shortcut, which skips the Start click so the sound never starts;
+  - "four hooks" is now "five hooks in four files".
+- **The blog post** now says v59 and adds one sentence on the IDE agent's models.
+- No code change. Tests: 207 in 16 files.
 ## v58 (2026-11-29, the demo video link; documents only)
 - **Owner:** the demo video is on YouTube, https://youtu.be/1dQL-_obL3k, but no document had the link: v57 added only the narration credit. The placeholder is replaced in `README.md`, `JUDGES.md`, `docs/DEVPOST_SUBMISSION.md` and the blog post (`docs/BLOG_POST.md`).
 - **Checked** through the Chrome DevTools MCP: the video is public (not unlisted or private) and playable. It is 2:51 (171 s), so under the 3-minute limit, and it was published on 28 Nov 2026 (Pacific time). `COMPLIANCE.md` marks the video rule as verified, and the music rule as the owner's statement (the YouTube description says there is no third-party music). `JUDGES.md` lists the video's chapters, and `docs/TRACEABILITY.md` notes it under R23.

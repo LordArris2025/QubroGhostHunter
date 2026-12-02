@@ -1,5 +1,5 @@
 # Devpost submission
-Keep this in step with the final build and the video (checked against v58).
+Keep this in step with the final build and the video (checked against v59).
 
 | Field | Value |
 |---|---|
@@ -13,7 +13,7 @@ Keep this in step with the final build and the video (checked against v58).
 | Image gallery | Upload the four pictures in `docs/ghosts/`: `pontianak.png`, `pontianak-over-the-roof.png`, `toyol.png`, `orang-minyak.png`. If there is room, add five from `docs/blog/`: `cover.png`, `good-ghost.png`, `yard-car.png`, `game-flow.png`, `system-diagram.png` |
 
 ## Description
-For judges: the criterion-by-criterion summary and the demo walkthrough are in [JUDGES.md](../JUDGES.md#two-minute-summary-by-judging-criterion-v39). This text matches the build as of v58.
+For judges: the criterion-by-criterion summary and the demo walkthrough are in [JUDGES.md](../JUDGES.md#two-minute-summary-by-judging-criterion-v39). This text matches the build as of v59.
 
 ### Inspiration
 Pontianak, toyol and orang minyak are well known in Malaysia and almost absent from games. We wanted a short horror game where the folklore is the rules, not only the costume, told with respect.
@@ -30,7 +30,7 @@ A short first-person horror game in the browser, built on Malaysian folklore. Yo
 - **Respect:** no gore, no pocong, no religious symbols; folklore is labelled "in folklore", and our own inventions (the good ghost, the tongue, the rope, the dust, the toyol's tricks, the wall crawl) are labelled as ours.
 
 ### How we built it
-Three.js, TypeScript (strict), Vite and the Web Audio API; a static site on GitHub Pages. The rules are pure logic in `src/game/` (no Three.js, DOM, audio or `Math.random`, enforced by ESLint) with 207 tests including fast-check properties. The 3D world, the graves, the yard and the old car included, is modelled in code at runtime. All 59 art files are SVG drawn by our seeded Python generators (`tools/art/`), cut into jointed layers with anchors in `public/art/manifest.json`. With Kiro: a spec, steering files, four hooks with live proof, the Chrome DevTools MCP, a custom docs agent and the Kiro CLI as a headless checker (below).
+Three.js, TypeScript (strict), Vite and the Web Audio API; a static site on GitHub Pages. The rules are pure logic in `src/game/` (no Three.js, DOM, audio or `Math.random`, enforced by ESLint) with 207 tests including fast-check properties. The 3D world, the graves, the yard and the old car included, is modelled in code at runtime. All 59 art files are SVG drawn by our seeded Python generators (`tools/art/`), cut into jointed layers with anchors in `public/art/manifest.json`. With Kiro: a spec, four steering files, five hooks in four files with live proof, the Chrome DevTools MCP, a custom docs agent and the Kiro CLI as a headless checker (below).
 
 ### Challenges
 Keeping the owner-approved still pictures while making the ghosts move (solved by jointed layers drawn in the original order); proving that hooks really fired (solved by reading Vitest's run record and the guard log); keeping several ghosts fair (only one attacker at a time, proven by property tests).
@@ -46,14 +46,47 @@ Penanggal, jiangshi and hantu air (their art is already in `public/art/`, no gam
 
 ## How Kiro was used
 
-Paste from [KIRO_USAGE.md](KIRO_USAGE.md).
+The answer for the form's Kiro question. The full write-up, with proof, is [KIRO_USAGE.md](KIRO_USAGE.md).
+
+```text
+Qubro Ghost Hunter was built with Kiro from an empty folder, starting on 21 Nov 2026. The /.kiro folder (spec, steering, hooks, a custom agent) is committed, and the proof for every point below is in docs/KIRO_USAGE.md, docs/kiro-log.md and docs/evidence/.
+
+Kiro IDE: the main builder. Its agent wrote the TypeScript game, the seeded Python art generators (59 SVG files), 207 tests and the documents, over more than 50 numbered versions, and kept a per-task log. I set the design, played every build, approved every picture and judged every sound.
+
+Kiro CLI: a second, independent checker, run headless on a small model (claude-haiku-5.5) with a short tool allow-list. It rebuilt all the art and confirmed with git that it was byte-identical to an earlier tag, and it drove the Chrome DevTools MCP to measure frame rates.
+
+Spec: .kiro/specs/qubro-ghost-hunter holds the requirements in EARS form (R1 to R23), the design, and a task list that names each task's requirements and tests. docs/TRACEABILITY.md maps every requirement to its code and tests. The spec covers the rules; for the look and feel we used a fast loop of screenshots and my notes.
+
+Steering: four files (product and respect rules, tech stack, folder structure, style and atmosphere). The key rule keeps src/game/ pure logic (no Three.js, DOM, Web Audio or Math.random), and ESLint enforces it. Testing the rule showed that Math.random was not banned yet, so we fixed the lint config.
+
+Hooks: five hooks in four files, made with Kiro's hook tool, and each has been seen firing live. A steering guard (one hook for file tools, one for shell commands) blocks edits to the steering files unless I unlock them. A save hook runs the tests when a file in src/game/ is saved. Two post-task hooks run the checks and remind the agent of the documentation rules after a task from the task list. My first guard never matched; Kiro's own log showed it, and the documented category matchers (write, shell) fixed it.
+
+Custom agent: docs-keeper, made with Kiro's custom agent creator, on a small model (claude-haiku-4.5) with read, write and shell tools. It updates the documents after a change. Each of its two runs had seven errors that we found and fixed, so its work always gets a review.
+
+MCP: the Chrome DevTools MCP let Kiro open the game in a real Chrome browser. It checked that every art file loaded, read the captions, clicked through the pause menu and measured 60 fps. Its console check caught a real bug, NaN in the grass geometry, which we fixed.
+
+Property-based testing: fast-check properties for any seed and level: never two attackers at once, life always 0 to 100, no strike takes a full life, no ghost in the first 30 s, and a simple simulated player can always win (no soft lock). They found real problems: an orang minyak that could slide off a wall in mid-air, and a level 3 balance where sanity drained too fast to win.
+
+Models: we picked a model for each job in Kiro. Claude Opus wrote the art generators for the ghosts and props, and Kimi K3 the backdrops. The Kiro IDE agent ran on Claude models: Claude Sonnet 5.5 in an early session and Claude Opus 5.5 for the final versions. The cheap, repeatable checks run on small models: claude-haiku-5.5 for the Kiro CLI and claude-haiku-4.5 for the docs-keeper agent.
+
+Not used: Kiro Web, Kiro Crew and Kiro powers.
+```
 
 ## Testing instructions (for judges)
 
-Open the live link in a desktop browser (tested in Chrome). Click Start, move with `W A S D`, look with the
-mouse, `F` for the flashlight. Walk to the front door and press `E`, then pick a level (1 is the shortest).
-`H` shows help at any time, `Esc` pauses. To jump straight into the hall: add `?hall=1&level=1` to the address.
-No login, no install.
+For the form's testing field. Do not add an address shortcut such as `?hall=1`: it skips the Start click, so the sound never starts.
+
+```text
+No login and no install. Open the live link in a desktop browser with a keyboard and mouse (tested in Chrome). Headphones help.
+Content note: horror, sudden screams and a flickering flashlight. Press L for low-flash mode, M for sound.
+
+1. Click Start (this also starts the sound). Walk with W A S D, look with the mouse, F turns the flashlight on.
+2. Walk up the graveyard lane to the front door and press E to push it open. On the way a good ghost drops a notebook: E reads it (optional).
+3. Choose level 1, the shortest. You get about 30 s to look round the dark hall.
+4. Keep the beam on a ghost until it is weak, then press Q and hold the beam: it is pulled into a bottle. Or, once it is weak, hold power 3 on it to turn it to dust. G sets down sweets for the toyol. Catch every ghost to win.
+
+H shows help at any time, Esc pauses.
+```
 
 ## Disclosures
 

@@ -5,7 +5,7 @@ the facts of the current build (v36) and names the file that proves it. Where
 a feature was not used, or has no proof, this says so. The per-task record is in
 [kiro-log.md](kiro-log.md); the raw proof is in [`docs/evidence/`](evidence/).
 
-Status: v58, 2026-11-29.
+Status: v59, 2026-12-03.
 
 ## Evidence at a glance
 
@@ -52,6 +52,7 @@ Status: v58, 2026-11-29.
   honestly: the first art check named the shell tool `execute_bash` instead of `shell`, every command
   was denied, and the CLI reported that nothing ran.
 - **Kiro Web: not used.** **Kiro Crew: not used.** We have no evidence of either and claim nothing.
+- **Models: one for each job.** The Kiro IDE agent ran on Claude models: Claude Sonnet 5.5 in an early session (kiro-log, v0.4.1) and Claude Opus 5.5 for the final versions (v49 onward). Claude Opus wrote the art generators for the ghosts and props, and Kimi K3 the backdrops (kiro-log, v8). The cheap, repeatable checks run on small models: `claude-haiku-5.5` for the Kiro CLI (above) and `claude-haiku-4.5` for `docs-keeper` (below). The models of the other sessions were not recorded.
 
 ## Custom agents
 
