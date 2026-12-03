@@ -4,6 +4,15 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v61 (2026-12-04, the log entry for v60; documents only)
+- The v60 zip was made before its entry in `docs/kiro-log.md` was written. Nothing may change after a zip without a new version, so v61 adds that entry. v61 has the same files as v60 plus the entries; the v60 zip is not pushed.
+- No code change. Tests: 207 in 16 files.
+## v60 (2026-12-04, the license is now AGPL-3.0; no game code changed)
+- **Owner:** chose the GNU Affero General Public License v3.0 instead of MIT, after the repository was made public. Under AGPL-3.0, anyone may use, copy and change the code, but whoever shares a changed version, or lets others use a changed version over a network, must make its source code available under the same license.
+- **`LICENSE`** is now the unmodified AGPL-3.0 text from GitHub's own license list, so that GitHub detects it (it showed "MIT License" before). `package.json` has `"license": "AGPL-3.0-only"`: version 3 only, so a later version of the license does not apply without the owner. The copyright notice (2026 LordArris2025) and the standard short notice are in the README's License section.
+- v1 to v59 used the MIT License; those versions stay under its terms. The change applies from v60.
+- **Documents:** README, CREDITS, COMPLIANCE (the license row, the art row and the checklist; the repository row now says the repository is public, and the Pages row says Pages is not on yet), `docs/DEVPOST_SUBMISSION.md` (the disclosure), `docs/TRACEABILITY.md` (R22.2). `tools/submission-check.mjs` now passes the standard AGPL-3.0 text as well as the MIT text.
+- No game code changed. Tests: 207 in 16 files.
 ## v59 (2026-12-03, the models, and the texts for the Devpost form; documents only)
 - **Owner:** asked whether the documents say which models were used in Kiro. They named Claude Opus and Kimi K3 for the art and two Haiku models for the checks, but not the model of the IDE agent itself. `docs/KIRO_USAGE.md` now has a "Models" bullet: the IDE agent ran on Claude Sonnet 5.5 in an early session and on Claude Opus 5.5 for the final versions (v49 onward); the models of the other sessions were not recorded. `JUDGES.md` and the blog post say the same.
 - **`docs/DEVPOST_SUBMISSION.md`** now holds the texts given to the owner for the form:

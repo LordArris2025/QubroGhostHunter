@@ -12,7 +12,8 @@ const license = read('LICENSE');
 if (!license) add('FAIL', 'LICENSE', 'missing');
 else if (/PLACEHOLDER/i.test(license)) add('FAIL', 'LICENSE', 'still the placeholder: replace with an OSI-approved license');
 else if (/^MIT License/.test(license) && license.includes('Permission is hereby granted, free of charge')) add('PASS', 'LICENSE', 'standard MIT text');
-else add('WARN', 'LICENSE', 'present but not the standard MIT text: GitHub may not detect it');
+else if (license.includes('GNU AFFERO GENERAL PUBLIC LICENSE') && license.includes('Version 3, 19 November 2007')) add('PASS', 'LICENSE', 'standard AGPL-3.0 text');
+else add('WARN', 'LICENSE', 'present but not a standard MIT or AGPL-3.0 text: GitHub may not detect it');
 const pkgLicense = JSON.parse(read('package.json') || '{}').license;
 add(pkgLicense ? 'PASS' : 'WARN', 'package.json license field', pkgLicense ?? 'missing');
 

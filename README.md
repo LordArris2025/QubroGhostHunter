@@ -3,7 +3,7 @@
 
 Built for **Kiroween 2026** (category: Costume Contest) with Kiro, Three.js, Vite, TypeScript and the Web Audio API. Static site, no backend, no data collected.
 
-## What it is (v59)
+## What it is (v61)
 A short first-person horror game in the browser, built on Malaysian folklore. You walk from a kampung graveyard lane into a ruined colonial manor and catch its ghosts (pontianak, toyol, orang minyak) with a flashlight and an electric rope.
 
 **Who it is for.** For players who want a scare of a few minutes with no install or login, and for players who have never met these ghosts outside Southeast Asia. It is entertainment with a cultural side, not a productivity tool.
@@ -80,4 +80,8 @@ Enable Pages once: repository Settings, Pages, Source: GitHub Actions. Keep the 
 
 ## License
 
-[MIT](LICENSE) (OSI-approved). Libraries and their licenses are in [CREDITS.md](CREDITS.md).
+Copyright (C) 2026 LordArris2025.
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, version 3 ([LICENSE](LICENSE), `AGPL-3.0-only`, OSI-approved). It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the license for more details.
+
+In short: anyone may use, copy and change it, but whoever shares a changed version, or lets others use a changed version over a network, must make its source code available under the same license and keep this copyright notice. Versions v1 to v59 used the MIT License; from v60 the project is under AGPL-3.0. Libraries and their licenses are in [CREDITS.md](CREDITS.md).

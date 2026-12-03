@@ -644,3 +644,24 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Hooks:** protect-steering ran on every call (5 lines from 02:18 to 02:22, counted before this entry was written); nothing was blocked. The other three hooks were not triggered.
 - **Not touched:** `owner/`, the steering files, and GitHub's settings (making the repository public and turning on Pages are the owner's steps).
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v60: the license is now AGPL-3.0 (no game code changed)
+- **Asked:** the owner worried that someone would take the source code and change it, and compared MIT with AGPL-3.0. The agent explained that AGPL-3.0, like MIT, lets anyone copy and change the code; it only makes them share their changed source. It advised keeping MIT. The owner first chose to keep MIT, then made the repository public himself, then chose AGPL-3.0 ("ya aku nak AGPL").
+- **Found (2026-12-04, 02:09, without a login):** the public GitHub API returned 200 (the repository is public), and GitHub detected "MIT License". The `.kiro` folder and the 11 blog pictures opened. GitHub Pages was not on, so the game link returned 404. In the v59 deploy run the build job passed and the deploy job failed at the Pages step (HTTP 404).
+- **Decisions:**
+  - `AGPL-3.0-only` (version 3 only), so a later version of the license does not apply without the owner.
+  - `LICENSE` is the unmodified text from GitHub's own license list (`gh api licenses/agpl-3.0`), so that GitHub detects it. As GNU recommends, the license file is not edited; the copyright notice and the short notice are in the README's License section.
+  - v1 to v59 used the MIT License (the file was MIT from v1; before v1 it was a placeholder), and those versions stay under its terms. The documents say so.
+  - The blog post is unchanged: it does not name the license.
+- **Files:** `LICENSE`, `package.json`, `tools/submission-check.mjs` (it passes the standard AGPL-3.0 text as well as MIT), README, CREDITS, COMPLIANCE (the license, art, repository and Pages rows, and the checklist), `docs/DEVPOST_SUBMISSION.md` (the disclosure), `docs/TRACEABILITY.md` (R22.2), the current-build labels, CHANGELOG, this log. `package-lock.json` has no license field for the project; only its version changed.
+- **Checked:** `LICENSE` is identical to GitHub's AGPL-3.0 text except for the final newline. `check:submission` reports "standard AGPL-3.0 text" (27 pass, 1 warn, 0 fail). Typecheck, lint, 207 tests in 16 files, build. Not checked: what GitHub's About section shows; that needs the push.
+- **Hooks:** protect-steering ran on every call (5 lines from 02:13 to 02:18); nothing was blocked. The other three hooks were not triggered.
+- **Not touched:** `owner/`, the steering files, and GitHub's settings.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push. This entry was missing from the v60 zip (see v61).
+## v61: the log entry for v60 (documents only)
+- **Found:** the v60 zip was made without its entry in this log. The agent's append failed (the file-append tool was not available), and the zip step ran in the same batch, so it went ahead. The agent saw it in its own check of the zip (0 entries for v60).
+- **Decisions:** the owner's rule is that nothing changes after a zip without a new version. So the entry is added in v61, and the v60 zip stays as it is and is not pushed.
+- **Files:** this log (the v60 and v61 entries), CHANGELOG, the current-build labels, COMPLIANCE (the license row now says "after the push"), `package.json` (61.0.0).
+- **Checked:** typecheck, lint, 207 tests in 16 files, build, `check:submission`.
+- **Hooks:** protect-steering ran on every call (2 lines from 02:18 to 02:20, counted before this entry was written); nothing was blocked. The other three hooks were not triggered.
+- **Not touched:** `owner/` and the steering files.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
