@@ -665,3 +665,19 @@ One entry per task: what was asked, files changed, what was hard, and any disagr
 - **Hooks:** protect-steering ran on every call (2 lines from 02:18 to 02:20, counted before this entry was written); nothing was blocked. The other three hooks were not triggered.
 - **Not touched:** `owner/` and the steering files.
 - **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push.
+## v62: the live game checked; the optional blog and social post not entered (documents only)
+- **Asked:** after the owner turned on GitHub Pages ("dah"), the agent checked the repository and the live game. The owner then decided not to publish the blog post ("tak jadi lah buat blog ... buang beras sj") and said yes to tidying the documents ("ya silakan"). The agent had asked whether the social post was off too. It took the "yes" to cover that, and said so to the owner.
+- **Found (2026-12-04, 02:28, without a login):**
+  - GitHub: `origin/main` is the v61 commit, the repository is public, GitHub detects AGPL-3.0, and Pages builds from GitHub Actions. The v61 push run and a manual run both succeeded.
+  - The live site: the game link returns 200, and its script is the v61 build (it has the content note and the good ghost's label). All 60 art files and the 11 blog pictures return 200.
+  - Headless Chrome on the live site showed the title screen and the lane with the good ghost. The only failed request was `favicon.ico` at the site root, which is harmless.
+  - Several documents were out of date: COMPLIANCE still said "404, PENDING" for the live game, and README, JUDGES and COMPLIANCE still said the blog would be published.
+- **Files:**
+  - The blog and social post: README and JUDGES (the post is "the build story, written as a blog post, not published"), `docs/README.md`, COMPLIANCE (the bonus rows, the warnings table, checklist step 8), `docs/DEVPOST_SUBMISSION.md` (the two placeholders replaced by "not entered").
+  - The live game and the license: COMPLIANCE (the live-app row now verified, and the license row records GitHub's AGPL-3.0 detection), `docs/TRACEABILITY.md` (R22.1 and R23).
+  - Labels and process: the current-build labels; CHANGELOG, this log, `package.json` (62.0.0).
+  - `docs/BLOG_POST.md` itself is unchanged.
+- **Checked:** typecheck, lint, 207 tests in 16 files, build, `check:submission` (28 pass, 0 warn, 0 fail).
+- **Hooks:** protect-steering ran on every call (3 lines from 02:50 to 02:53, counted before this entry was written); 0 blocks. The other three hooks were not triggered.
+- **Not touched:** `owner/`, the steering files, and GitHub's settings.
+- **Process:** env `UltraHunter2026`; version bump first, CHANGELOG, documents, `check:submission`, zip last; no push. The log entry was written and checked before the zip.

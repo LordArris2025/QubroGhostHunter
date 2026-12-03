@@ -8,7 +8,7 @@
 | Hackathon | Kiroween 2026, category **Costume Contest** |
 | Rule-by-rule evidence | [COMPLIANCE.md](COMPLIANCE.md) |
 | How Kiro was used | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) (one section per judging question, evidence table at the top, v39) and [docs/kiro-log.md](docs/kiro-log.md); raw proof in [docs/evidence/](docs/evidence/) |
-| Blog post (draft, not published yet) | [docs/BLOG_POST.md](docs/BLOG_POST.md) |
+| The build story, written as a blog post (not published) | [docs/BLOG_POST.md](docs/BLOG_POST.md) |
 
 ## Two-minute summary by judging criterion (v39)
 Every claim below points to a file in this repository. Nothing here is planned work.
@@ -181,9 +181,9 @@ is a cold, modern HUD. The house answers with handwritten notes on paper.
 2. Click the game. Move with `W A S D`, look with the mouse, `Esc` releases the mouse.
 3. Read [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for what is playable now.
 
-## Numbers we measured (current build, v61)
-- `npm test`: 207 tests in 16 files, all passing (re-run 2026-12-04 for v61). The game-rule tests are in `src/game/*.test.ts`; the art-anchor tests run against the real `public/art/manifest.json`.
-- `npm run check:submission` (`tools/submission-check.mjs`): 27 pass, 1 warn, 0 fail on v61. The one warning is the placeholders for the optional social post and blog links in the Devpost text.
+## Numbers we measured (current build, v62)
+- `npm test`: 207 tests in 16 files, all passing (re-run 2026-12-04 for v62). The game-rule tests are in `src/game/*.test.ts`; the art-anchor tests run against the real `public/art/manifest.json`.
+- `npm run check:submission` (`tools/submission-check.mjs`): 28 pass, 0 warn, 0 fail on v62. No warnings: every placeholder is filled or removed.
 - Art: 59 SVG files in `public/art/`, all made by `tools/art/*.py`; `bash tools/art/build.sh` rebuilds them byte for byte (checked again in v36).
 - Frame rate, production build, outside on the lane (v22, Kiro CLI through the Chrome DevTools MCP, MacBook Air M1): 58.7, 60.0, 53.9 and 59.9 fps at four places, p95 17.3 to 17.7 ms ([evidence](docs/evidence/kiro-cli-mcp-fps-phase1.txt)). After the v43 scenery (Kiro IDE through the Chrome DevTools MCP, canvas 2560×1146): 60 fps at the gate, by the old car and on the lane, 360 frames in 6 s at each place, p95 16.8 to 17.6 ms ([evidence](docs/evidence/v43/mcp-chrome-devtools-v43.txt)). **Not measured:** the hall with ghosts.
 - Browsers: checked in Chrome only (desktop, keyboard and mouse).

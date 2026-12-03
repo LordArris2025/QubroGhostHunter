@@ -3,7 +3,7 @@
 
 Built for **Kiroween 2026** (category: Costume Contest) with Kiro, Three.js, Vite, TypeScript and the Web Audio API. Static site, no backend, no data collected.
 
-## What it is (v61)
+## What it is (v62)
 A short first-person horror game in the browser, built on Malaysian folklore. You walk from a kampung graveyard lane into a ruined colonial manor and catch its ghosts (pontianak, toyol, orang minyak) with a flashlight and an electric rope.
 
 **Who it is for.** For players who want a scare of a few minutes with no install or login, and for players who have never met these ghosts outside Southeast Asia. It is entertainment with a cultural side, not a productivity tool.
@@ -66,7 +66,7 @@ Other commands: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`
 | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) | How Kiro was used |
 | [docs/kiro-log.md](docs/kiro-log.md) | Per-task log |
 | [docs/DEVPOST_SUBMISSION.md](docs/DEVPOST_SUBMISSION.md) | Draft of the Devpost text |
-| [docs/BLOG_POST.md](docs/BLOG_POST.md) | The Kiroween blog post: a draft for the optional blog prize, pictures in `docs/blog/` |
+| [docs/BLOG_POST.md](docs/BLOG_POST.md) | The story of how the game was built with Kiro, written as a blog post (not published; pictures in `docs/blog/`) |
 | [PRIVACY.md](PRIVACY.md) | Data handling |
 | [CREDITS.md](CREDITS.md) | Libraries, assets, licenses |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |

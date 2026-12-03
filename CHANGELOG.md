@@ -4,6 +4,11 @@ Rule: versions are whole numbers (v1, v2, v3 ...). Every change, however small, 
 number, a matching top entry here, and updated documents (see "Definition of done" in
 `.kiro/specs/qubro-ghost-hunter/tasks.md`). `package.json` carries the same number as `N.0.0`.
 
+## v62 (2026-12-04, the live game checked; the optional blog and social post not entered; documents only)
+- **Owner:** decided not to publish the blog post or a social post ("tak jadi lah buat blog"), so the Bonus Blog and Social Blitz prizes are not entered. `docs/BLOG_POST.md` and `docs/blog/` stay in the repository as the story of how the game was built. README, JUDGES and `docs/README.md` now call it that, and say it was not published. COMPLIANCE (the bonus rows, the warnings table and the checklist), `docs/DEVPOST_SUBMISSION.md` (its last two placeholders are gone) and TRACEABILITY (R23) say the same.
+- **Pages:** the owner turned GitHub Pages on, and the v61 push and a manual run both deployed. Checked on 2026-12-04 without a login: the game link returns 200, its script is the v61 build, all 60 art files return 200, and headless Chrome showed the title screen and the lane with the good ghost. COMPLIANCE's live-app row and TRACEABILITY (R22.1) are now verified, and the license row records that GitHub detects AGPL-3.0.
+- `check:submission` reports no warnings.
+- No code change. Tests: 207 in 16 files.
 ## v61 (2026-12-04, the log entry for v60; documents only)
 - The v60 zip was made before its entry in `docs/kiro-log.md` was written. Nothing may change after a zip without a new version, so v61 adds that entry. v61 has the same files as v60 plus the entries; the v60 zip is not pushed.
 - No code change. Tests: 207 in 16 files.

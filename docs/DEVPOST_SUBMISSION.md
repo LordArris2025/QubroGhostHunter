@@ -1,5 +1,5 @@
 # Devpost submission
-Keep this in step with the final build and the video (checked against v61).
+Keep this in step with the final build and the video (checked against v62).
 
 | Field | Value |
 |---|---|
@@ -13,7 +13,7 @@ Keep this in step with the final build and the video (checked against v61).
 | Image gallery | Upload the four pictures in `docs/ghosts/`: `pontianak.png`, `pontianak-over-the-roof.png`, `toyol.png`, `orang-minyak.png`. If there is room, add five from `docs/blog/`: `cover.png`, `good-ghost.png`, `yard-car.png`, `game-flow.png`, `system-diagram.png` |
 
 ## Description
-For judges: the criterion-by-criterion summary and the demo walkthrough are in [JUDGES.md](../JUDGES.md#two-minute-summary-by-judging-criterion-v39). This text matches the build as of v61.
+For judges: the criterion-by-criterion summary and the demo walkthrough are in [JUDGES.md](../JUDGES.md#two-minute-summary-by-judging-criterion-v39). This text matches the build as of v62.
 
 ### Inspiration
 Pontianak, toyol and orang minyak are well known in Malaysia and almost absent from games. We wanted a short horror game where the folklore is the rules, not only the costume, told with respect.
@@ -99,5 +99,4 @@ H shows help at any time, Esc pauses.
 
 ## Optional bonus entries
 
-- Social Blitz: post starting with `#KiroweenHackathon26`, URL: ADD_POST_URL_HERE
-- Bonus Blog: public blog post mentioning Kiroween 2026, URL: ADD_BLOG_URL_HERE (the draft is [BLOG_POST.md](BLOG_POST.md))
+Not entered (owner's choice, v62): no social post and no published blog post. In the form, leave the Social Blitz and Bonus Blog boxes unticked. The unpublished build story is in [BLOG_POST.md](BLOG_POST.md).
